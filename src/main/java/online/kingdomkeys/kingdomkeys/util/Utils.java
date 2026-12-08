@@ -3027,7 +3027,9 @@ public class Utils {
 			if (forceDesummon || (!heldStack.isEmpty() && (ItemStack.matches(heldStack, summonedStack)))) {
 				if (hasKeybladeID(offHeldStack) && getKeybladeID(offHeldStack).equals(getKeybladeID(extraChain))) {
 					extraChain.applyComponents(offHeldStack.getComponents());
-					playerData.equipKeychain(formToSummonFrom, extraChain);
+					//When summoning from the base form the extra chain is the Synch Blade one, it must go back to its own slot and never into the NONE (main) slot
+					ResourceLocation extraChainForm = formToSummonFrom.equals(DriveForm.NONE) ? DriveForm.SYNCH_BLADE : formToSummonFrom;
+					playerData.equipKeychain(extraChainForm, extraChain);
 					player.getInventory().setItem(extraSlotSummoned, ItemStack.EMPTY);
 					player.level().playSound(null, player.position().x(),player.position().y(),player.position().z(), ModSounds.unsummon.get(), SoundSource.MASTER, 1.0f, 1.0f);
 				}
