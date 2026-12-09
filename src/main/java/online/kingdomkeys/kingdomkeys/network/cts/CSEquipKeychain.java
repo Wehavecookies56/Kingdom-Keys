@@ -69,19 +69,21 @@ public record CSEquipKeychain(ResourceLocation slotToEquipTo, int slotToEquipFro
         // Just in case
         KeychainItem.ensureID(stackToEquip);
 
-        if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Keychain(player, playerData.getEquippedKeychain(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
+        if (playerData.canEquipKeychain(slotToEquipTo, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Keychain(player, playerData.getEquippedKeychain(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
             ItemStack stackPreviouslyEquipped = playerData.equipKeychain(slotToEquipTo, stackToEquip);
 
-            if (fromBag) {
-                bagInv.setStackInSlot(bagSlot, stackPreviouslyEquipped);
-            } else {
-                player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+            if (stackPreviouslyEquipped != null) {
+                if (fromBag) {
+                    bagInv.setStackInSlot(bagSlot, stackPreviouslyEquipped);
+                } else {
+                    player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+                }
+
+                PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
+                PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
+
+                Utils.RefreshAbilityAttributes(player, playerData);
             }
-
-            PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
-            PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
-
-            Utils.RefreshAbilityAttributes(player, playerData);
         }
     }
 

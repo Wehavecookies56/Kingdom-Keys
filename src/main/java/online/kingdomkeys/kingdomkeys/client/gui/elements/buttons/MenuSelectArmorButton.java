@@ -52,13 +52,15 @@ public class MenuSelectArmorButton extends MenuButtonBase {
 				if (slot != -1) {
 					Player player = Minecraft.getInstance().player;
 					PlayerData playerData = PlayerData.get(player);
-					if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Armour(player, playerData.getEquippedArmor(parent.slot), player.getInventory().getItem(slot), slot, parent.slot)).isCanceled()) {
+					ItemStack stackToEquip = player.getInventory().getItem(slot);
+					if (playerData.canEquipArmor(parent.slot, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Armour(player, playerData.getEquippedArmor(parent.slot), stackToEquip, slot, parent.slot)).isCanceled()) {
 						PacketHandler.sendToServer(new CSEquipArmor(parent.slot, slot));
 
-						ItemStack stackToEquip = player.getInventory().getItem(slot);
 						ItemStack stackPreviouslyEquipped = playerData.equipArmor(parent.slot, stackToEquip);
-						player.getInventory().setItem(slot, stackPreviouslyEquipped);
-						b.visible = false;
+						if (stackPreviouslyEquipped != null) {
+							player.getInventory().setItem(slot, stackPreviouslyEquipped);
+							b.visible = false;
+						}
 					}
 				} else {
 					Minecraft.getInstance().setScreen(new MenuEquipmentScreen());
@@ -123,7 +125,7 @@ public class MenuSelectArmorButton extends MenuButtonBase {
 					matrixStack.scale(0.5F, 0.5F, 1);
 					gui.blit(Constants.MENU_TEXTURE, 0, 0, 128, 34, 18, 28);
 					gui.blit(Constants.MENU_TEXTURE, 16, 0, ((width  * 2) - (17 * 2))+2, 28, 148, 34, 2, 28, 256, 256);
-					gui.blit(Constants.MENU_TEXTURE, ((width  * 2) - 17), 0, 148, 34, 17, 28);
+					gui.blit(Constants.MENU_TEXTURE, ((width * 2) - 17), 0, 148, 34, 17, 28);
 					RenderSystem.disableBlend();
 				}
 				matrixStack.popPose();

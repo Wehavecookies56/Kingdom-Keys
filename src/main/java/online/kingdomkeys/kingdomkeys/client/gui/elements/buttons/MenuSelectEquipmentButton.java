@@ -73,19 +73,21 @@ public class MenuSelectEquipmentButton extends MenuButtonBase {
 						stackToEquip = player.getInventory().getItem(slot);
 					}
 
-					if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Keychain(player, playerData.getEquippedKeychain(parent.form), stackToEquip, slot, parent.form)).isCanceled()) {
+					if (playerData.canEquipKeychain(parent.form, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Keychain(player, playerData.getEquippedKeychain(parent.form), stackToEquip, slot, parent.form)).isCanceled()) {
 						if (Utils.findSummoned(player.getInventory(), playerData.getEquippedKeychain(DriveForm.NONE)) > -1)
 							PacketHandler.sendToServer(new CSSummonKeyblade(true));
 						PacketHandler.sendToServer(new CSEquipKeychain(parent.form, slot));
 						ItemStack stackPreviouslyEquipped = playerData.equipKeychain(parent.form, stackToEquip);
 
-						if (fromBag) {
-							ItemStack keychainBag = Utils.getBag(player, BagItem.Type.KEYCHAINS_BAG);
-							if (keychainBag.getCapability(Capabilities.ItemHandler.ITEM) instanceof BagInventory bagInv) {
-								bagInv.setStackInSlot(Math.abs(slot - MenuEquipmentSelectorScreen.BAG_OFFSET), stackPreviouslyEquipped);
+						if (stackPreviouslyEquipped != null) {
+							if (fromBag) {
+								ItemStack keychainBag = Utils.getBag(player, BagItem.Type.KEYCHAINS_BAG);
+								if (keychainBag.getCapability(Capabilities.ItemHandler.ITEM) instanceof BagInventory bagInv) {
+									bagInv.setStackInSlot(Math.abs(slot - MenuEquipmentSelectorScreen.BAG_OFFSET), stackPreviouslyEquipped);
+								}
+							} else {
+								player.getInventory().setItem(slot, stackPreviouslyEquipped);
 							}
-						} else {
-							player.getInventory().setItem(slot, stackPreviouslyEquipped);
 						}
 					}
 				} else {

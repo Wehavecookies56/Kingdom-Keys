@@ -63,13 +63,15 @@ public class MenuSelectPotionButton extends MenuButtonBase {
 						stackToEquip = player.getInventory().getItem(slot);
 					}
 
-					if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Item(player, playerData.getEquippedItem(parent.slot), stackToEquip, slot, parent.slot)).isCanceled()) {
+					if (playerData.canEquipItem(parent.slot, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Item(player, playerData.getEquippedItem(parent.slot), stackToEquip, slot, parent.slot)).isCanceled()) {
 						PacketHandler.sendToServer(new CSEquipItems(parent.slot, slot));
 						ItemStack stackPreviouslyEquipped = playerData.equipItem(parent.slot, stackToEquip);
-						if (fromBag) {
-							bagInv.setStackInSlot(bagSlot, stackPreviouslyEquipped);
-						} else {
-							player.getInventory().setItem(slot, stackPreviouslyEquipped);
+						if (stackPreviouslyEquipped != null) {
+							if (fromBag) {
+								bagInv.setStackInSlot(bagSlot, stackPreviouslyEquipped);
+							} else {
+								player.getInventory().setItem(slot, stackPreviouslyEquipped);
+							}
 						}
 					}
 				} else {

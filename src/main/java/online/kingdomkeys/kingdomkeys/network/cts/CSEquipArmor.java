@@ -34,15 +34,17 @@ public record CSEquipArmor(int slotToEquipTo, int slotToEquipFrom) implements Pa
     public void handle(IPayloadContext context) {
         Player player = context.player();
         PlayerData playerData = PlayerData.get(player);
-        if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Armour(player, playerData.getEquippedArmor(slotToEquipTo), player.getInventory().getItem(slotToEquipFrom), slotToEquipFrom, slotToEquipTo)).isCanceled()) {
-            ItemStack stackToEquip = player.getInventory().getItem(slotToEquipFrom);
+        ItemStack stackToEquip = player.getInventory().getItem(slotToEquipFrom);
+        if (playerData.canEquipArmor(slotToEquipTo, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Armour(player, playerData.getEquippedArmor(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
             ItemStack stackPreviouslyEquipped = playerData.equipArmor(slotToEquipTo, stackToEquip);
-            player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+            if (stackPreviouslyEquipped != null) {
+                player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
 
-            PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
-            PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
+                PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
+                PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
 
-            Utils.RefreshAbilityAttributes(player, playerData);
+                Utils.RefreshAbilityAttributes(player, playerData);
+            }
         }
     }
 
