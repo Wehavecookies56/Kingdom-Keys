@@ -56,7 +56,8 @@ public class MenuSelectAccessoryButton extends MenuButtonBase {
 				if (slot != -1) {
 					Player player = Minecraft.getInstance().player;
 					PlayerData playerData = PlayerData.get(player);
-					if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Accessory(player, playerData.getEquippedAccessory(parent.slot), player.getInventory().getItem(slot), slot, parent.slot)).isCanceled()) {
+					ItemStack stackToEquip = player.getInventory().getItem(slot);
+					if (playerData.canEquipAccessory(parent.slot, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Accessory(player, playerData.getEquippedAccessory(parent.slot), stackToEquip, slot, parent.slot)).isCanceled()) {
 						int oldItemAP = 0;
 						int newItemAP = 0;
 
@@ -64,8 +65,8 @@ public class MenuSelectAccessoryButton extends MenuButtonBase {
 							oldItemAP = ((KKAccessoryItem) playerData.getEquippedAccessory(parent.slot).getItem()).getAp();
 						}
 
-						if (!ItemStack.matches(player.getInventory().getItem(slot), ItemStack.EMPTY)) {
-							newItemAP = ((KKAccessoryItem) player.getInventory().getItem(slot).getItem()).getAp();
+						if (!ItemStack.matches(stackToEquip, ItemStack.EMPTY)) {
+							newItemAP = ((KKAccessoryItem) stackToEquip.getItem()).getAp();
 						}
 
 						int newMax = playerData.getMaxAP(true) - oldItemAP + newItemAP;
@@ -73,9 +74,10 @@ public class MenuSelectAccessoryButton extends MenuButtonBase {
 
 						if (newMax >= consumed) {
 							PacketHandler.sendToServer(new CSEquipAccessories(parent.slot, slot));
-							ItemStack stackToEquip = player.getInventory().getItem(slot);
 							ItemStack stackPreviouslyEquipped = playerData.equipAccessory(parent.slot, stackToEquip);
-							player.getInventory().setItem(slot, stackPreviouslyEquipped);
+							if (stackPreviouslyEquipped != null) {
+								player.getInventory().setItem(slot, stackPreviouslyEquipped);
+							}
 						} else {
 							player.playSound(ModSounds.error.get(), 1, 1);
 							Minecraft.getInstance().setScreen(new PopupWarningScreen(parent, Component.translatable(Strings.WarningInformation), Component.translatable(Strings.WarningAP, consumed - newMax), new Color(112, 31, 35)));

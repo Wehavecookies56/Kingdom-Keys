@@ -63,17 +63,19 @@ public record CSEquipItems(int slotToEquipTo, int slotToEquipFrom) implements Pa
             stackToEquip = player.getInventory().getItem(slotToEquipFrom);
         }
 
-        if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Item(player, playerData.getEquippedItem(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
+        if (playerData.canEquipItem(slotToEquipTo, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Item(player, playerData.getEquippedItem(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
             ItemStack stackPreviouslyEquipped = playerData.equipItem(slotToEquipTo, stackToEquip);
 
-            if (fromBag) {
-                bagInv.setStackInSlot(bagSlot, stackPreviouslyEquipped);
-            } else {
-                player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
-            }
+            if (stackPreviouslyEquipped != null) {
+                if (fromBag) {
+                    bagInv.setStackInSlot(bagSlot, stackPreviouslyEquipped);
+                } else {
+                    player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+                }
 
-            PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
-            PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
+                PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
+                PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
+            }
         }
     }
 

@@ -41,13 +41,15 @@ public class MenuSelectKeybladeArmorButton extends MenuButtonBase {
 				if (slot != -1) {
 					Player player = Minecraft.getInstance().player;
 					PlayerData playerData = PlayerData.get(player);
-					if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Pauldron(player, playerData.getEquippedKBArmor(parent.slot), player.getInventory().getItem(slot), slot, parent.slot)).isCanceled()) {
+					ItemStack stackToEquip = player.getInventory().getItem(slot);
+					if (playerData.canEquipKBArmor(parent.slot, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Pauldron(player, playerData.getEquippedKBArmor(parent.slot), stackToEquip, slot, parent.slot)).isCanceled()) {
 						PacketHandler.sendToServer(new CSSummonArmor(true));
 
 						PacketHandler.sendToServer(new CSEquipShoulderArmor(parent.slot, slot));
-						ItemStack stackToEquip = player.getInventory().getItem(slot);
 						ItemStack stackPreviouslyEquipped = playerData.equipKBArmor(parent.slot, stackToEquip);
-						player.getInventory().setItem(slot, stackPreviouslyEquipped);
+						if (stackPreviouslyEquipped != null) {
+							player.getInventory().setItem(slot, stackPreviouslyEquipped);
+						}
 					}
 				} else {
 					Minecraft.getInstance().setScreen(new MenuEquipmentScreen());

@@ -36,21 +36,23 @@ public record CSEquipAccessories(int slotToEquipTo, int slotToEquipFrom) impleme
         Player player = context.player();
         PlayerData playerData = PlayerData.get(player);
 
-        if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Accessory(player, playerData.getEquippedAccessory(slotToEquipTo), player.getInventory().getItem(slotToEquipFrom), slotToEquipFrom, slotToEquipTo)).isCanceled()) {
+        ItemStack stackToEquip = player.getInventory().getItem(slotToEquipFrom);
+        if (playerData.canEquipAccessory(slotToEquipTo, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Accessory(player, playerData.getEquippedAccessory(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
             int oldItemAP = 0;
             int newItemAP = 0;
             if (!ItemStack.matches(playerData.getEquippedAccessory(slotToEquipTo), ItemStack.EMPTY)) {
                 oldItemAP = ((KKAccessoryItem) playerData.getEquippedAccessory(slotToEquipTo).getItem()).getAp();
             }
 
-            if (!ItemStack.matches(player.getInventory().getItem(slotToEquipFrom), ItemStack.EMPTY)) {
-                newItemAP = ((KKAccessoryItem) player.getInventory().getItem(slotToEquipFrom).getItem()).getAp();
+            if (!ItemStack.matches(stackToEquip, ItemStack.EMPTY)) {
+                newItemAP = ((KKAccessoryItem) stackToEquip.getItem()).getAp();
             }
 
             if (playerData.getMaxAP(true) - oldItemAP + newItemAP >= Utils.getConsumedAP(playerData)) {
-                ItemStack stackToEquip = player.getInventory().getItem(slotToEquipFrom);
                 ItemStack stackPreviouslyEquipped = playerData.equipAccessory(slotToEquipTo, stackToEquip);
-                player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+                if (stackPreviouslyEquipped != null) {
+                    player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+                }
             }
             PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
             PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);

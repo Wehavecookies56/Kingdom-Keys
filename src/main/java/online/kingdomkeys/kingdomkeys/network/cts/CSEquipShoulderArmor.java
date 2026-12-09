@@ -33,13 +33,15 @@ public record CSEquipShoulderArmor(int slotToEquipTo, int slotToEquipFrom) imple
     public void handle(IPayloadContext context) {
         Player player = context.player();
         PlayerData playerData = PlayerData.get(player);
-        if (!NeoForge.EVENT_BUS.post(new EquipmentEvent.Pauldron(player, playerData.getEquippedKBArmor(slotToEquipTo), player.getInventory().getItem(slotToEquipFrom), slotToEquipFrom, slotToEquipTo)).isCanceled()) {
-            ItemStack stackToEquip = player.getInventory().getItem(slotToEquipFrom);
+        ItemStack stackToEquip = player.getInventory().getItem(slotToEquipFrom);
+        if (playerData.canEquipKBArmor(slotToEquipTo, stackToEquip) && !NeoForge.EVENT_BUS.post(new EquipmentEvent.Pauldron(player, playerData.getEquippedKBArmor(slotToEquipTo), stackToEquip, slotToEquipFrom, slotToEquipTo)).isCanceled()) {
             ItemStack stackPreviouslyEquipped = playerData.equipKBArmor(slotToEquipTo, stackToEquip);
-            player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
-            PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
-            PacketHandler.syncToAllAround(player, playerData);
-            PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
+            if (stackPreviouslyEquipped != null) {
+                player.getInventory().setItem(slotToEquipFrom, stackPreviouslyEquipped);
+                PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
+                PacketHandler.syncToAllAround(player, playerData);
+                PacketHandler.sendTo(new SCOpenEquipmentScreen(), (ServerPlayer) player);
+            }
         }
     }
 
