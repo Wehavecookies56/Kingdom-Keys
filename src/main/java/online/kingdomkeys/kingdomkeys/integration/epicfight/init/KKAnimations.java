@@ -146,6 +146,17 @@ public class KKAnimations {
                     entitypatch.getClientAnimator().baseLayer.copyLayerTo(entitypatch.getClientAnimator().baseLayer.getLayer(Layer.Priority.HIGHEST), playbackSpeed);
                 }
             }
+
+            @Override
+            protected net.minecraft.world.phys.Vec3 getCoordVector(LivingEntityPatch entitypatch, AssetAccessor assetAccessor) {
+                return net.minecraft.world.phys.Vec3.ZERO;
+            }
+
+            @Override
+            protected void bindPhaseState(AttackAnimation.Phase phase) {
+                super.bindPhaseState(phase);
+                this.stateSpectrumBlueprint.removeState(EntityState.MOVEMENT_LOCKED);
+            }
         }.addProperty(AnimationProperty.ActionAnimationProperty.STOP_MOVEMENT, false)
                 .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 1.0F)
                 .addEvents(AnimationEvent.InTimeEvent.create(.1f, (ep, animation, arr) -> WisdomProjectile.shoot(ep, Armatures.BIPED.get().toolR), AnimationEvent.Side.BOTH),
