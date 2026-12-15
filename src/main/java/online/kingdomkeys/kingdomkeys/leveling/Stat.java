@@ -61,7 +61,8 @@ public class Stat {
             }
         }
         double percentageModified = value * (percentageModifiers / 100);
-        return modified + percentageModified;
+        // Just in case somehow the modifier sets them below zero
+        return Math.max(0, modified + percentageModified);
     }
 
     public double get() {

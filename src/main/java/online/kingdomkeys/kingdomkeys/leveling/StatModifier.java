@@ -17,6 +17,7 @@ public class StatModifier {
         this.name = name;
         this.amount = amount;
         this.stackable = stackable;
+        this.percentage = percentage;
     }
 
     public CompoundTag serialize() {

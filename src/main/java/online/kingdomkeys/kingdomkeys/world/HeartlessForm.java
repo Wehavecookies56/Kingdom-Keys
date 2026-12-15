@@ -252,6 +252,19 @@ public class HeartlessForm {
 		}
 		if (was == null || (was == HUMAN) != (form == HUMAN)) {
 			if (!player.level().isClientSide) {
+				if (was == null && player instanceof ServerPlayer joined) {
+					PlayerData data = PlayerData.get(player);
+					if (!ModConfigs.playerSpawnHeartless) {
+						// System turned off: nobody stays a Heartless, and without a Nobody there is no memory to give the stats back
+						if (returnToFullHumanState(data)) {
+							heartless = false;
+							PacketHandler.syncToAllAround(joined, data);
+						}
+					} else {
+						// Also when they are human again: the loss stays until the memory is used
+						refreshLoss(data);
+					}
+				}
 				if (heartless) {
 					addSink(player);
 				} else {
@@ -643,6 +656,33 @@ public class HeartlessForm {
 			return;
 		}
 		stat.addModifier(STAT_LOSS, -percent, false, true);
+	}
+
+	/**
+	 * Back to full human with nothing owed or lost, no Nobody and no light
+	 * @return true if there was anything to undo
+	 */
+	private static boolean returnToFullHumanState(PlayerData data) {
+		boolean changed = data.isHeartless() || hasLostStats(data) || data.isNobodyOwed() || data.getLightPos() != null;
+		if (!changed) {
+			return false;
+		}
+		data.setHeartless(false);
+		data.setLight(null, null);
+		data.setNobodyOwed(false);
+		data.setNobodyId(null);
+		data.setNobodyMissingTicks(0);
+		recoverStats(data);
+		return true;
+	}
+
+	// Saves from before the percentage flag was stored hold the loss as a flat amount: put it back as a percentage
+	private static void refreshLoss(PlayerData data) {
+		if (!hasLostStats(data)) {
+			return;
+		}
+		recoverStats(data);
+		loseStats(data);
 	}
 
 	public static boolean hasLostStats(PlayerData data) {
