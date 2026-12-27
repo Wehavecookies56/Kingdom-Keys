@@ -75,6 +75,14 @@ public class GummiWeaponBlock extends GummiBlockBase {
         return stats != null ? stats.fuelPerShot() : 0;
     }
 
+    /** Ticks between two shots of the same weapon */
+    public static final int DEFAULT_COOLDOWN = 14;
+
+    public int getCooldown() {
+        GummiStats stats = stats();
+        return stats != null && stats.cooldown() > 0 ? stats.cooldown() : DEFAULT_COOLDOWN;
+    }
+
     public void castShot(Player player, Level level, float dmg, Vec3 pos, float xOff, float yOff, float speed, Vec3 direction) {
         if (player == null){
             castShotFromRedstone(level, xOff, yOff, dmg, pos, speed/2F);
@@ -138,7 +146,7 @@ public class GummiWeaponBlock extends GummiBlockBase {
         return shotType.getRootType() == ShotType.GRAVITY ? GRAVITY_SHOT_SPEED : SHOT_SPEED;
     }
 
-    public void shoot(Player player, Level level, GummiShipEntity ship, Vec3 finalPos, Vec3 dir) {
+    public void shoot(Player player, Level level, GummiShipEntity ship, Vec3 finalPos, Vec3 dir, boolean silent) {
         float speed = getShotSpeed();
         //Dir calculation if they are blocks so it is not null
         if (dir == null && finalPos != null && level != null) {
@@ -155,31 +163,31 @@ public class GummiWeaponBlock extends GummiBlockBase {
         switch (shotType) {
             case FIRE, FIRA, FIRAGA -> {
                 castShot(player, level, damage(1), finalPos, 0, 0, speed, dir);
-                level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, 1F);
             }
             case BLIZZARD -> {
                 castShot(player, level, damage(2), finalPos, 0, -3, speed, rotateDirection(dir, -3, 0));
                 castShot(player, level, damage(2), finalPos, 0, +3, speed, rotateDirection(dir, +3, 0));
-                level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, 1F);
             }
             case BLIZZARA -> {
                 castShot(player, level, damage(3), finalPos, -8, 0, speed, rotateDirection(dir, 0, +8));
                 castShot(player, level, damage(3), finalPos, 0, 12, speed, rotateDirection(dir, -12, 0));
                 castShot(player, level, damage(3), finalPos, 0, -12, speed, rotateDirection(dir, +12, 0));
-                level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, 1F);
             }
             case BLIZZAGA -> {
                 castShot(player, level, damage(4), finalPos, 0, 8, speed, rotateDirection(dir, -8, 0));
                 castShot(player, level, damage(4), finalPos, 0, -8, speed, rotateDirection(dir, +8, 0));
                 castShot(player, level, damage(4), finalPos, 8, 0, speed, rotateDirection(dir, 0, -8));
                 castShot(player, level, damage(4), finalPos, -8, 0, speed, rotateDirection(dir, 0, +8));
-                level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, 1F);
             }
 
             case GRAVITY, GRAVIRA, GRAVIGA -> {
                 castShot(player, level, damage(1), finalPos, 0, 0, speed, dir);
-                level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, 0.9F);
             }
+        }
+
+        ShotType root = shotType.getRootType();
+        if (!silent && root != ShotType.WATER) {
+            level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, root == ShotType.GRAVITY ? 0.9F : 1F);
         }
 
         if (ship != null)
@@ -209,7 +217,7 @@ public class GummiWeaponBlock extends GummiBlockBase {
             boolean oldPowered = state.getValue(ACTIVE);
             level.setBlockAndUpdate(pos, state.setValue(ACTIVE, powered));
             if (!level.isClientSide() && !oldPowered && powered) {
-                shoot(null, level, null, new Vec3(pos.getX(), pos.getY(), pos.getZ()), null);
+                shoot(null, level, null, new Vec3(pos.getX(), pos.getY(), pos.getZ()), null, false);
             }
         }
     }

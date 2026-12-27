@@ -69,6 +69,7 @@ import online.kingdomkeys.kingdomkeys.block.FlowmotionRailBlock;
 import online.kingdomkeys.kingdomkeys.block.ModBlocks;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiPlacementType;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiWeaponBlock;
 import online.kingdomkeys.kingdomkeys.client.ClientUtils;
 import online.kingdomkeys.kingdomkeys.client.Reversal;
 import online.kingdomkeys.kingdomkeys.client.TrailRenderer;
@@ -922,9 +923,10 @@ public class ClientEvents {
 
 		if(ship.getFuel() > 0) {
 			if(!ship.shipStats.firepower().isEmpty()){
-				int baseTicks = 14;
+				int baseTicks = GummiWeaponBlock.DEFAULT_COOLDOWN;
 				int weaponCount = Math.max(1, ship.shipStats.firepower().size());
-				int delayTicks = Math.max(1, Math.round(baseTicks / (float)weaponCount));
+				// Firing together, the ship itself keeps the cooldown of each weapon
+				int delayTicks = ModConfigs.SERVER.gummiWeaponsFireTogether.get() ? 1 : Math.max(1, Math.round(baseTicks / (float)weaponCount));
 
 				if (EpicFightUtils.isAttacking() && timeSinceLastshot <= 0) {
 					timeSinceLastshot = delayTicks;

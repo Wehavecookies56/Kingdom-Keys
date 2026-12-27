@@ -22,6 +22,8 @@
   * Flying forward needs an engine at the back, climbing needs one underneath, and the same for the other directions. Turning needs none.
   * The boost needs an engine pushing forward, and the roll only moves the ship sideways with an engine pushing that way.
   * Only the flames of the engines pushing the way the ship moves grow, instead of all of them. The rest stay low.
+* ServerConfig gummiWeaponsFireTogether (off by default) makes all the weapons of a Gummi Ship fire at once, each one again after its own cooldown, instead of taking turns.
+  * Datapacks can change the cooldown of each weapon with "cooldown", in ticks, in its gummi_stats file. Fire weapons are the fastest and gravity ones the slowest.
 * ServerConfig gummiHangarUpgradePrices sets the munny price of each Gummi Hangar level and, with the amount of prices, the highest level they can be upgraded to.
   * Fewer prices limit the size of the ships, and more prices allow bigger ones, up to 25x25x25. By default it is the same as before.
   * Hangars that are already over the limit keep their level.

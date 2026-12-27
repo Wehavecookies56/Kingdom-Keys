@@ -34,12 +34,12 @@ public class GummiStatsProvider implements DataProvider {
 			}
 		}
 
-		stats.put("gummi_fire", weapon(40).firepower(36).fuelPerShot(35).build());
-		stats.put("gummi_fira", weapon(50).firepower(47).fuelPerShot(41).build());
-		stats.put("gummi_blizzard", weapon(70).firepower(54).fuelPerShot(71).build());
-		stats.put("gummi_blizzara", weapon(110).firepower(90).fuelPerShot(108).build());
-		stats.put("gummi_gravity", weapon(70).firepower(80).fuelPerShot(145).build());
-		stats.put("gummi_gravira", weapon(110).firepower(130).fuelPerShot(155).build());
+		stats.put("gummi_fire", weapon(40).firepower(36).fuelPerShot(35).cooldown(4).build());
+		stats.put("gummi_fira", weapon(50).firepower(47).fuelPerShot(41).cooldown(5).build());
+		stats.put("gummi_blizzard", weapon(70).firepower(54).fuelPerShot(71).cooldown(6).build());
+		stats.put("gummi_blizzara", weapon(110).firepower(90).fuelPerShot(108).cooldown(8).build());
+		stats.put("gummi_gravity", weapon(70).firepower(80).fuelPerShot(145).cooldown(9).build());
+		stats.put("gummi_gravira", weapon(110).firepower(130).fuelPerShot(155).cooldown(12).build());
 		stats.put("gummi_water", weapon(50).firepower(36).build());
 		stats.put("gummi_watera", weapon(70).firepower(45).build());
 

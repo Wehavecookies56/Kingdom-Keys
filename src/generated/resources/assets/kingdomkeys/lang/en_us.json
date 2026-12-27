@@ -3238,6 +3238,7 @@
   "kingdomkeys.config.gummi_hangar_upgrade_prices": "Hangar upgrade prices",
   "kingdomkeys.config.gummi_placement_preview": "Gummi block placement preview",
   "kingdomkeys.config.gummi_ship_loss": "Destroyed Gummi Ship",
+  "kingdomkeys.config.gummi_weapons_fire_together": "Fire all weapons at once",
   "kingdomkeys.config.heart_multiplier": "Hearts Multiplier",
   "kingdomkeys.config.heartless_light_distance": "Heartless light distance",
   "kingdomkeys.config.heartless_spawning_mode": "Heartless spawning mode",

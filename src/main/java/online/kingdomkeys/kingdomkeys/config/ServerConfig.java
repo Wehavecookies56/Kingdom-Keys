@@ -15,7 +15,7 @@ public class ServerConfig {
     public ModConfigSpec.EnumValue<ModConfigs.GummiShipLoss> gummiShipLoss;
 
     public ModConfigSpec.DoubleValue xpMultiplier, xpCurveFactor, magicXPMultiplier, heartMultiplier, partyXPShare, perMagicCooldownMultiplier;
-    public ModConfigSpec.BooleanValue requireSynthTier, requireSynthTierShop, requireMeldingTier, projectorHasShop, savepointGlobal, getExpFromShop, orgJoinByRobes, allowBoosts, allowPartyKO, wayfinderParty, hostileMobsLevel, dragonLevel, gummiShipFuelSystem, gummiEnemies, gummiCrashDamage, gummiDirectionalEngines, gummiHangarAutoBuild, softLockOnMode, allowCastMagicIfTooExpensive, allowAllOrgLimits, perMagicCooldown, shotlockMinigames, staffCrownsUpdate, storyProgress, heartlessChaseLight;
+    public ModConfigSpec.BooleanValue requireSynthTier, requireSynthTierShop, requireMeldingTier, projectorHasShop, savepointGlobal, getExpFromShop, orgJoinByRobes, allowBoosts, allowPartyKO, wayfinderParty, hostileMobsLevel, dragonLevel, gummiShipFuelSystem, gummiEnemies, gummiCrashDamage, gummiWeaponsFireTogether, gummiDirectionalEngines, gummiHangarAutoBuild, softLockOnMode, allowCastMagicIfTooExpensive, allowAllOrgLimits, perMagicCooldown, shotlockMinigames, staffCrownsUpdate, storyProgress, heartlessChaseLight;
 
     ServerConfig(final ModConfigSpec.Builder builder) {
         builder.push("general");
@@ -213,6 +213,11 @@ public class ServerConfig {
                 .comment("Set whether Gummi Ships can only move the ways their engines push them: without an engine pushing up they can't raise, and so on. Turning needs none")
                 .translation(KingdomKeys.MODID + ".config.gummi_directional_engines")
                 .define("gummiDirectionalEngines", false);
+
+        gummiWeaponsFireTogether = builder
+                .comment("Set whether all the weapons of a Gummi Ship fire at once, each one again after its own cooldown (set in its gummi_stats file). If false they take turns, faster the more weapons there are up to one shot per tick")
+                .translation(KingdomKeys.MODID + ".config.gummi_weapons_fire_together")
+                .define("gummiWeaponsFireTogether", false);
 
         gummiHangarAutoBuild = builder
                 .comment("Set whether a Gummi Hangar showing a blueprint builds it on its own, spending stored energy and taking the blocks from any container placed against it")

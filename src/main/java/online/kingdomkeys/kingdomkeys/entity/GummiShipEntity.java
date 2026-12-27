@@ -176,8 +176,9 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	/** Speed the sight is drawn for: that of the fastest weapon, as each one may need a different lead */
 	public float getSightSpeed() {
 		float fastest = 0F;
-		for (Vec3 pos : getShipStats().firepower()) {
-			if (structure.getBlocks()[(int) pos.x][(int) pos.y][(int) pos.z].getBlock() instanceof GummiWeaponBlock weapon) {
+		for (int i = 0; i < getShipStats().firepower().size(); i++) {
+			GummiWeaponBlock weapon = getWeapon(i);
+			if (weapon != null) {
 				fastest = Math.max(fastest, weapon.getShotSpeed());
 			}
 		}
@@ -185,26 +186,62 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	}
 
 	int weaponCounter = 0;
+	// Game time at which each weapon can shoot again, only used when they all fire together
+	private long[] weaponReady = new long[0];
+
 	public void fire(Player player, boolean rightClick) {
 		if (getFuel() <= 0 || shipStats == null || shipStats.firepower().isEmpty())
 			return;
-		if (weaponCounter >= shipStats.firepower().size())
-			weaponCounter = 0;
+
+		GummiEnemyEntity target = aimTarget(player, 1F);
+		int weapons = shipStats.firepower().size();
+
+		if (!ModConfigs.SERVER.gummiWeaponsFireTogether.get()) {
+			if (weaponCounter >= weapons)
+				weaponCounter = 0;
+			if (fireWeapon(player, weaponCounter, target, false))
+				weaponCounter++;
+			return;
+		}
+
+		if (weaponReady.length != weapons)
+			weaponReady = new long[weapons];
+
+		// One sound for each kind of weapon: a big ship would play dozens at once
+		Set<GummiWeaponBlock.ShotType> heard = EnumSet.noneOf(GummiWeaponBlock.ShotType.class);
+		for (int i = 0; i < weapons; i++) {
+			GummiWeaponBlock weapon = getWeapon(i);
+			if (weapon == null || level().getGameTime() < weaponReady[i])
+				continue;
+			if (fireWeapon(player, i, target, heard.contains(weapon.shotType))) {
+				heard.add(weapon.shotType);
+				weaponReady[i] = level().getGameTime() + weapon.getCooldown();
+			}
+		}
+	}
+
+	@Nullable
+	private GummiWeaponBlock getWeapon(int index) {
+		Vec3 pos = getShipStats().firepower().get(index);
+		return structure.getBlocks()[(int) pos.x][(int) pos.y][(int) pos.z].getBlock() instanceof GummiWeaponBlock weapon ? weapon : null;
+	}
+
+	/** False if there was no fuel for it */
+	private boolean fireWeapon(Player player, int index, GummiEnemyEntity target, boolean silent) {
+		GummiWeaponBlock weapon = getWeapon(index);
+		if (weapon == null || getFuel() <= weapon.getFuelPerShot())
+			return false;
 
 		boolean xEven = Utils.isStructureEven(structure)[0];
 		boolean zEven = Utils.isStructureEven(structure)[1];
 
-		Vec3 weaponPos = shipStats.firepower().get(weaponCounter);
-		BlockState weapon = structure.getBlocks()[(int) weaponPos.x][(int) weaponPos.y][(int) weaponPos.z];
-		if (!(weapon.getBlock() instanceof GummiWeaponBlock weaponBlock))
-			return;
-
-		Quarter quarter = weapon.getValue(GummiWeaponBlock.QUARTER);
+		Vec3 weaponPos = shipStats.firepower().get(index);
+		Quarter quarter = structure.getBlocks()[(int) weaponPos.x][(int) weaponPos.y][(int) weaponPos.z].getValue(GummiWeaponBlock.QUARTER);
 
 		float xOff = 0, zOff = 0;
-		if(weapon.getBlock() instanceof GummiWeaponBlock mb && mb.isMultiBlock()){
-			xOff = mb.getOffsetToCannon()[0];
-			zOff = mb.getOffsetToCannon()[2];
+		if(weapon.isMultiBlock()){
+			xOff = weapon.getOffsetToCannon()[0];
+			zOff = weapon.getOffsetToCannon()[2];
 		}
 
 		if(quarter == Quarter.TOP){
@@ -216,15 +253,10 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 				.xRot(-this.getXRot() * ((float) Math.PI / 180F))
 				.yRot(-this.getYRot() * ((float) Math.PI / 180F));
 		Vec3 weaponPosWorld = posInShip.add(getX(), getY(), getZ());
-		Vec3 targetPoint = aimPoint(player, aimTarget(player, 1F), weaponBlock.getShotSpeed(), 1F);
-		Vec3 compensatedDir = targetPoint.subtract(weaponPosWorld).normalize();
+		Vec3 direction = aimPoint(player, target, weapon.getShotSpeed(), 1F).subtract(weaponPosWorld).normalize();
 
-		if (weapon.getBlock() instanceof GummiWeaponBlock wpn && getFuel() > wpn.getFuelPerShot()) {
-			wpn.shoot(player, player.level(), this, weaponPosWorld, compensatedDir);
-			weaponCounter++;
-			if (weaponCounter >= shipStats.firepower().size())
-				weaponCounter = 0;
-		}
+		weapon.shoot(player, player.level(), this, weaponPosWorld, direction, silent);
+		return true;
 	}
 
 	/** Whether the engines are on, even if idle */

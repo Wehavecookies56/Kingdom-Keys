@@ -1,5 +1,6 @@
 {
   "armor": 1,
+  "cooldown": 4,
   "cost": 40,
   "firepower": 36,
   "fuel_per_shot": 35,

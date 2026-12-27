@@ -119,6 +119,7 @@ public class LanguageENUS extends KKLanguageProvider {
         addConfigKey(ModConfigs.getServerConfig().gummiEnemies, "Gummi enemies");
         addConfigKey(ModConfigs.getServerConfig().gummiCrashDamage, "Gummi crash damage");
         addConfigKey(ModConfigs.getServerConfig().gummiDirectionalEngines, "Directional engines");
+        addConfigKey(ModConfigs.getServerConfig().gummiWeaponsFireTogether, "Fire all weapons at once");
         addConfigKey(ModConfigs.getServerConfig().gummiShipLoss, "Destroyed Gummi Ship");
         addConfigKey(ModConfigs.getServerConfig().gummiFuelDoublingWeight, "Gummi weight for double fuel");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarAutoBuild, "Hangar builds blueprints");

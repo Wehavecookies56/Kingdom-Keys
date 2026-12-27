@@ -3238,6 +3238,7 @@
   "kingdomkeys.config.gummi_hangar_upgrade_prices": "Precios de mejora del hangar",
   "kingdomkeys.config.gummi_placement_preview": "Vista previa al colocar bloques Gummi",
   "kingdomkeys.config.gummi_ship_loss": "Nave Gummi destruida",
+  "kingdomkeys.config.gummi_weapons_fire_together": "Disparar todas las armas a la vez",
   "kingdomkeys.config.heart_multiplier": "Multiplicador de Corazones",
   "kingdomkeys.config.heartless_light_distance": "Distancia de la luz del Sincorazón",
   "kingdomkeys.config.heartless_spawning_mode": "Modo de aparición de Sincorazón",

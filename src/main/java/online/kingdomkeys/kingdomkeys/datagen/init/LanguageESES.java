@@ -121,6 +121,7 @@ public class LanguageESES extends KKLanguageProvider {
         addConfigKey(ModConfigs.getServerConfig().gummiEnemies, "Enemigos Gummi en el espacio");
         addConfigKey(ModConfigs.getServerConfig().gummiCrashDamage, "Daño por choque de la Nave Gummi");
         addConfigKey(ModConfigs.getServerConfig().gummiDirectionalEngines, "Motores direccionales");
+        addConfigKey(ModConfigs.getServerConfig().gummiWeaponsFireTogether, "Disparar todas las armas a la vez");
         addConfigKey(ModConfigs.getServerConfig().gummiShipLoss, "Nave Gummi destruida");
         addConfigKey(ModConfigs.getServerConfig().gummiFuelDoublingWeight, "Peso Gummi para doble combustible");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarAutoBuild, "El hangar construye los planos");
