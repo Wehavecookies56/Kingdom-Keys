@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "facing=east,quarter=bottom,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "y": 180
+    },
+    "facing=east,quarter=bottom,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "y": 180
+    },
+    "facing=east,quarter=left,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,quarter=left,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,quarter=right,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,quarter=right,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,quarter=top,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,quarter=top,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,quarter=bottom,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "y": 90
+    },
+    "facing=north,quarter=bottom,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "y": 90
+    },
+    "facing=north,quarter=left,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,quarter=left,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,quarter=right,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,quarter=right,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,quarter=top,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,quarter=top,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,quarter=bottom,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "y": 270
+    },
+    "facing=south,quarter=bottom,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "y": 270
+    },
+    "facing=south,quarter=left,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,quarter=left,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,quarter=right,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,quarter=right,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,quarter=top,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,quarter=top,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,quarter=bottom,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying"
+    },
+    "facing=west,quarter=bottom,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip"
+    },
+    "facing=west,quarter=left,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 270
+    },
+    "facing=west,quarter=left,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 270
+    },
+    "facing=west,quarter=right,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 90
+    },
+    "facing=west,quarter=right,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 90
+    },
+    "facing=west,quarter=top,steep=false": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip_lying",
+      "x": 180
+    },
+    "facing=west,quarter=top,steep=true": {
+      "model": "kingdomkeys:block/gummi/shell_gummi_steep_wedge_tip",
+      "x": 180
+    }
+  }
+}

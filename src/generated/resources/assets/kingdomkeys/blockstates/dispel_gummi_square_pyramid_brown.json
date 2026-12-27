@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "kingdomkeys:block/gummi/dispel_gummi_square_pyramid",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "kingdomkeys:block/gummi/dispel_gummi_square_pyramid",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kingdomkeys:block/gummi/dispel_gummi_square_pyramid",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "kingdomkeys:block/gummi/dispel_gummi_square_pyramid",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "kingdomkeys:block/gummi/dispel_gummi_square_pyramid"
+    },
+    "facing=west": {
+      "model": "kingdomkeys:block/gummi/dispel_gummi_square_pyramid",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
