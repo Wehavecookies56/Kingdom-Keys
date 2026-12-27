@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "gravity_spell": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomkeys:spellgravity"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:rising_water_bucket_from_gravity"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "gravity_spell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:rising_water_bucket_from_gravity"
+    ]
+  }
+}

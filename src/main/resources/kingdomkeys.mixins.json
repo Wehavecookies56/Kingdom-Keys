@@ -20,6 +20,7 @@
     "client.ChatComponentMixin",
     "client.ClientLevelMixin",
     "client.CreativeScreenMixin",
+    "client.FluidSpriteCacheMixin",
     "client.HumanoidArmorLayerFadeMixin",
     "client.InventoryScreenMixin",
     "client.ItemRendererMixin",

@@ -9,6 +9,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.ability.ModAbilities;
+import online.kingdomkeys.kingdomkeys.fluid.ModFluids;
 import online.kingdomkeys.kingdomkeys.item.card.*;
 import online.kingdomkeys.kingdomkeys.item.organization.*;
 import online.kingdomkeys.kingdomkeys.item.tier.KeybladeItemTier;
@@ -1182,7 +1183,8 @@ public class ModItems {
 			trainingDummy = createNewItem(Strings.trainingDummy, () -> new TrainingDummyItem(new Item.Properties())),
 			gummiMeteorFragment = createNewItem("gummi_meteor_fragment", new Item.Properties()),
 			memoryFromAnotherSelf = createNewItem("memory_from_another_self", () -> new MemoryFromAnotherSelfItem(new Item.Properties().rarity(Rarity.UNCOMMON))),
-			struggle_poster = createNewItem("struggle_poster", () -> new PosterItem(new Item.Properties().stacksTo(1)));
+			struggle_poster = createNewItem("struggle_poster", () -> new PosterItem(new Item.Properties().stacksTo(1))),
+			risingWaterBucket = createNewItem("rising_water_bucket", () -> new BucketItem(ModFluids.risingWater.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 	//endregion
 
 	//Helper method to create item with the properties and registry name

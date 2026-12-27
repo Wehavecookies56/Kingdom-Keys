@@ -127,6 +127,8 @@ public class ItemModels extends ItemModelProvider {
 				standardMaterial(path);
 			} else if (item instanceof BlockItem) {
 				blockLogic((BlockItem) item, path);
+			} else if (item instanceof BucketItem) {
+				getBuilder(path).parent(new ModelFile.UncheckedModelFile("item/generated")).texture("layer0", mcLoc("item/water_bucket")).texture("layer1", "item/" + path);
 			} else if (item instanceof KKRecordItem) {
 				standardDisc(path);
 			} else if (item instanceof KKArmorItem){

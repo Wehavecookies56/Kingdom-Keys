@@ -1103,6 +1103,8 @@ public class LanguageESES extends KKLanguageProvider {
         //Castle Oblivion
         addBlock(ModBlocks.cardDoor, "Puerta de Carta");
         addBlock(ModBlocks.structureWall, "Pared de Estructura");
+        addBlock(ModBlocks.risingWater, "Agua Ascendente");
+        addItem(ModItems.risingWaterBucket, "Cubo de Agua Ascendente");
         addBlock(ModBlocks.castleOblivionWall, "Bloque del Olvido");
         addBlock(ModBlocks.castleOblivionWallChiseled, "Bloque del Olvido chiselado");
         addBlock(ModBlocks.castleOblivionWall2, "Bloque del Olvido oscuro");

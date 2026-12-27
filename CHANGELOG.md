@@ -21,6 +21,10 @@
 * ServerConfig gummiHangarUpgradePrices sets the munny price of each Gummi Hangar level and, with the amount of prices, the highest level they can be upgraded to.
   * Fewer prices limit the size of the ships, and more prices allow bigger ones, up to 25x25x25. By default it is the same as before.
   * Hangars that are already over the limit keep their level.
+* Rising Water: works like water but its waterfalls flow upwards.
+  * Its bucket is crafted with a water bucket and a Gravity or Zero Gravity spell.
+  * It lifts players and mobs at the same speed they would sink in normal water, and its current pulls towards the waterfall.
+  * Sneak to go down.
 
 ## Changed:
 * Stored Gummi Ships are saved per player instead of in the Gummiphone, so there is no limit of one and losing the phone does not lose them.

@@ -6,6 +6,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -13,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.block.gummi.*;
+import online.kingdomkeys.kingdomkeys.fluid.ModFluids;
 import online.kingdomkeys.kingdomkeys.item.ModItems;
 
 import java.util.ArrayList;
@@ -25,6 +27,8 @@ import java.util.stream.Stream;
 public class ModBlocks {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(KingdomKeys.MODID);
+
+    public static final Supplier<LiquidBlock> risingWater = BLOCKS.register("rising_water", () -> new LiquidBlock(ModFluids.risingWater.get(), Block.Properties.ofFullCopy(Blocks.WATER)));
 
     public static final Supplier<Block>
             normalBlox = createNewBlock("normal_blox", Block.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.0F, 10.0F)),

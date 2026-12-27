@@ -6,6 +6,8 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -47,6 +49,7 @@ import online.kingdomkeys.kingdomkeys.data.GlobalData;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
 import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
 import online.kingdomkeys.kingdomkeys.entity.ModEntities;
+import online.kingdomkeys.kingdomkeys.fluid.ModFluids;
 import online.kingdomkeys.kingdomkeys.handler.ClientEvents;
 import online.kingdomkeys.kingdomkeys.handler.InputHandler;
 import online.kingdomkeys.kingdomkeys.item.KeybladeItem;
@@ -261,6 +264,10 @@ public class ClientSetup {
 		NeoForge.EVENT_BUS.register(new WorldMapRenderer());
 		NeoForge.EVENT_BUS.register(new CameraFrame());
 
+		event.enqueueWork(() -> {
+			ItemBlockRenderTypes.setRenderLayer(ModFluids.risingWater.get(), RenderType.translucent());
+			ItemBlockRenderTypes.setRenderLayer(ModFluids.flowingRisingWater.get(), RenderType.translucent());
+		});
 	}
 
 	@OnlyIn(Dist.CLIENT)

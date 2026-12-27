@@ -6,6 +6,7 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.neoforged.neoforge.client.model.generators.*;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -287,6 +288,8 @@ public class BlockStates extends BlockStateProvider {
 
 					return builder.build();
 				});
+			} else if (block instanceof LiquidBlock) {
+				getVariantBuilder(block).partialState().setModels(new ConfiguredModel(models().getExistingFile(mcLoc("block/water"))));
 			} else if (block instanceof StruggleBoardBlock board) {
 				struggleBoard(board, name);
 			} else if (block instanceof FlowmotionRailBlock rail) {

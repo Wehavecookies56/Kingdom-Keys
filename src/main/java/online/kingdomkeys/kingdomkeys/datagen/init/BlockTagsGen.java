@@ -7,6 +7,7 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -62,7 +63,7 @@ public class BlockTagsGen extends BlockTagsProvider {
             final Block block = itemRegistryObject.get();
             String name = Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block)).getPath();
 
-            if (block instanceof Block) {
+            if (!(block instanceof LiquidBlock)) {
 				if(block instanceof GummiBlockBase gummi){
 					add(GUMMI_BLOCK, block);
                     if(gummi instanceof GummiWeaponBlock || gummi instanceof GummiCockpitBlock){

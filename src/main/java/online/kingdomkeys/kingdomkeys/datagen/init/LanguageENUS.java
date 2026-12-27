@@ -825,6 +825,8 @@ public class LanguageENUS extends KKLanguageProvider {
         //Castle Oblivion
         addBlock(ModBlocks.cardDoor, "Card Door");
         addBlock(ModBlocks.structureWall, "Structure Wall");
+        addBlock(ModBlocks.risingWater, "Rising Water");
+        addItem(ModItems.risingWaterBucket, "Rising Water Bucket");
         addBlock(ModBlocks.castleOblivionWall, "Oblivion Block");
         addBlock(ModBlocks.castleOblivionWallChiseled, "Chiseled Oblivion Block");
         addBlock(ModBlocks.castleOblivionWall2, "Dark Oblivion Block");

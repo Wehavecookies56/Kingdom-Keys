@@ -402,6 +402,17 @@ public class Recipes extends RecipeProvider {
              .unlockedBy("stopga_spell", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.stopraSpell.get()))
              .save(consumer);
 */
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.risingWaterBucket.get())
+				.requires(Items.WATER_BUCKET)
+				.requires(ModItems.gravitySpell.get())
+				.unlockedBy("gravity_spell", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.gravitySpell.get()))
+				.save(consumer, KingdomKeys.rl("rising_water_bucket_from_gravity"));
+
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.risingWaterBucket.get())
+				.requires(Items.WATER_BUCKET)
+				.requires(ModItems.zeroGravitySpell.get())
+				.unlockedBy("zero_gravity_spell", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.zeroGravitySpell.get()))
+				.save(consumer, KingdomKeys.rl("rising_water_bucket_from_zero_gravity"));
 
 		// blox
 		ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.normalBlox.get())
