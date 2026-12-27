@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:stonecutting",
+  "group": "kingdomkeys_gummi_blocks",
+  "ingredient": [
+    {
+      "item": "kingdomkeys:shell_gummi_cube_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_wedge_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_inner_corner_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_cylinder_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_pie_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_round_corner_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_cone_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_dome_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_square_pyramid_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_square_pyramid_base_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_square_pyramid_tip_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_steep_wedge_base_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_steep_wedge_tip_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_triangular_pyramid_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_triangular_pyramid_base_pink"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_triangular_pyramid_tip_pink"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:shell_gummi_pyramid_pink"
+  }
+}

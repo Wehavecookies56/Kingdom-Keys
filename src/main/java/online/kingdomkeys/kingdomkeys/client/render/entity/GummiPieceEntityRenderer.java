@@ -27,7 +27,7 @@ public class GummiPieceEntityRenderer extends EntityRenderer<GummiPieceEntity> {
 
 			matrix.scale(scale, scale, scale);
 			matrix.translate(-0.5, -0.5, -0.5);
-			ClientUtils.renderSingleBlock(entity.getState(), matrix, buffer, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, 1F);
+			ClientUtils.renderSingleBlock(entity.getState(), matrix, buffer, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, ClientUtils.shipHologramRenderType, 1F);
 		}
 		matrix.popPose();
 

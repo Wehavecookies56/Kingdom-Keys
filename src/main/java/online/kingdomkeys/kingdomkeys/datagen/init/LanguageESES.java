@@ -57,6 +57,7 @@ public class LanguageESES extends KKLanguageProvider {
         addConfigKey(ModConfigs.getClientConfig().seasonalEvents, "Activar eventos de temporada");
         addConfigKey(ModConfigs.getClientConfig().shoulderSurfingDecoupled, "Shoulder Surfing: cámara desacoplada sin objetivo fijado");
         addConfigKey(ModConfigs.getClientConfig().auto3rdPersonShip, "3a persona automática en Nave Gummi");
+        addConfigKey(ModConfigs.getClientConfig().gummiPlacementPreview, "Vista previa al colocar bloques Gummi");
         addConfigKey(ModConfigs.getClientConfig().hideSkinLayerUnderArmor, "Ocultar capa de la skin bajo la armadura");
         addConfigKey(ModConfigs.getClientConfig().showGuiToggle, "Cambiar visibilidad del HUD");
         addConfigKey(ModConfigs.getClientConfig().hiddenMagic, "Magias ocultas en el Menú de Comandos");
@@ -1149,6 +1150,15 @@ public class LanguageESES extends KKLanguageProvider {
         addTintedBlock(ModBlocks.gummiSteepWedgeTips, "Gummi Angular (Punta de cuña empinada %s)");
         addTintedBlock(ModBlocks.gummiShellSteepWedgeTips, "Gummi Escudo (Punta de cuña empinada %s)");
         addTintedBlock(ModBlocks.gummiDispelSteepWedgeTips, "Gummi Antimagia (Punta de cuña empinada %s)");
+        addTintedBlock(ModBlocks.gummiTriangularPyramids, "Gummi Angular (Pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiShellTriangularPyramids, "Gummi Escudo (Pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiDispelTriangularPyramids, "Gummi Antimagia (Pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiTriangularPyramidBases, "Gummi Angular (Base de pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiShellTriangularPyramidBases, "Gummi Escudo (Base de pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiDispelTriangularPyramidBases, "Gummi Antimagia (Base de pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiTriangularPyramidTips, "Gummi Angular (Punta de pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiShellTriangularPyramidTips, "Gummi Escudo (Punta de pirámide triangular %s)");
+        addTintedBlock(ModBlocks.gummiDispelTriangularPyramidTips, "Gummi Antimagia (Punta de pirámide triangular %s)");
         //Tubulares
         addTintedBlock(ModBlocks.gummiCylinders, "Gummi Tubular (Cilindro %s)");
         addTintedBlock(ModBlocks.gummiShellCylinders, "Gummi Escudo (Cilindro %s)");

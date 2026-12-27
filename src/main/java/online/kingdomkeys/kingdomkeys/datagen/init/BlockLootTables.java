@@ -119,6 +119,9 @@ public class BlockLootTables extends BlockLootSubProvider {
 						ModBlocks.gummiSquarePyramidTips,
 						ModBlocks.gummiSteepWedgeBases,
 						ModBlocks.gummiSteepWedgeTips,
+						ModBlocks.gummiTriangularPyramids,
+						ModBlocks.gummiTriangularPyramidBases,
+						ModBlocks.gummiTriangularPyramidTips,
 
 						ModBlocks.gummiShellCubes,
 						ModBlocks.gummiShellWedges,
@@ -134,6 +137,9 @@ public class BlockLootTables extends BlockLootSubProvider {
 						ModBlocks.gummiShellSquarePyramidTips,
 						ModBlocks.gummiShellSteepWedgeBases,
 						ModBlocks.gummiShellSteepWedgeTips,
+						ModBlocks.gummiShellTriangularPyramids,
+						ModBlocks.gummiShellTriangularPyramidBases,
+						ModBlocks.gummiShellTriangularPyramidTips,
 
 						ModBlocks.gummiDispelCubes,
 						ModBlocks.gummiDispelWedges,
@@ -149,6 +155,9 @@ public class BlockLootTables extends BlockLootSubProvider {
 						ModBlocks.gummiDispelSquarePyramidTips,
 						ModBlocks.gummiDispelSteepWedgeBases,
 						ModBlocks.gummiDispelSteepWedgeTips,
+						ModBlocks.gummiDispelTriangularPyramids,
+						ModBlocks.gummiDispelTriangularPyramidBases,
+						ModBlocks.gummiDispelTriangularPyramidTips,
 
 						ModBlocks.gummiBubbleHelms,
 						ModBlocks.gummiMiniHelms,

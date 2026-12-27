@@ -34,6 +34,9 @@ public class GummiBlockProperties {
         SQUARE_PYRAMID,
         SQUARE_PYRAMID_BASE,
         SQUARE_PYRAMID_TIP,
+        TRIANGULAR_PYRAMID,
+        TRIANGULAR_PYRAMID_BASE,
+        TRIANGULAR_PYRAMID_TIP,
         STEEP_WEDGE_BASE,
         STEEP_WEDGE_TIP,
         AERO_WEDGE,
@@ -42,6 +45,11 @@ public class GummiBlockProperties {
         /** Not the same shape once laid on its back, so an edge placement needs to tell both ways apart */
         public boolean canLie() {
             return this == STEEP_WEDGE_BASE || this == STEEP_WEDGE_TIP;
+        }
+
+        /** Not the same seen from its four sides, so a face placement needs to know which way it is turned */
+        public boolean isTriangular() {
+            return this == TRIANGULAR_PYRAMID || this == TRIANGULAR_PYRAMID_BASE || this == TRIANGULAR_PYRAMID_TIP;
         }
     }
 

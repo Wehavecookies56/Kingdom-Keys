@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:gummi_cube_white",
+              "kingdomkeys:gummi_wedge_white",
+              "kingdomkeys:gummi_pyramid_white",
+              "kingdomkeys:gummi_inner_corner_white",
+              "kingdomkeys:gummi_cylinder_white",
+              "kingdomkeys:gummi_pie_white",
+              "kingdomkeys:gummi_round_corner_white",
+              "kingdomkeys:gummi_dome_white",
+              "kingdomkeys:gummi_square_pyramid_white",
+              "kingdomkeys:gummi_square_pyramid_base_white",
+              "kingdomkeys:gummi_square_pyramid_tip_white",
+              "kingdomkeys:gummi_steep_wedge_base_white",
+              "kingdomkeys:gummi_steep_wedge_tip_white",
+              "kingdomkeys:gummi_triangular_pyramid_white",
+              "kingdomkeys:gummi_triangular_pyramid_base_white",
+              "kingdomkeys:gummi_triangular_pyramid_tip_white",
+              "kingdomkeys:gummi_aero_square_white",
+              "kingdomkeys:gummi_aero_triangle_white"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:gummi_cone_white_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:gummi_cone_white_from_stonecutting"
+    ]
+  }
+}

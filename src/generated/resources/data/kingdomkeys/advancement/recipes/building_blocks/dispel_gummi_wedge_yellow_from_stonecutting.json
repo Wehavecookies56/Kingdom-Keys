@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:dispel_gummi_cube_yellow",
+              "kingdomkeys:dispel_gummi_pyramid_yellow",
+              "kingdomkeys:dispel_gummi_inner_corner_yellow",
+              "kingdomkeys:dispel_gummi_cylinder_yellow",
+              "kingdomkeys:dispel_gummi_pie_yellow",
+              "kingdomkeys:dispel_gummi_round_corner_yellow",
+              "kingdomkeys:dispel_gummi_cone_yellow",
+              "kingdomkeys:dispel_gummi_dome_yellow",
+              "kingdomkeys:dispel_gummi_square_pyramid_yellow",
+              "kingdomkeys:dispel_gummi_square_pyramid_base_yellow",
+              "kingdomkeys:dispel_gummi_square_pyramid_tip_yellow",
+              "kingdomkeys:dispel_gummi_steep_wedge_base_yellow",
+              "kingdomkeys:dispel_gummi_steep_wedge_tip_yellow",
+              "kingdomkeys:dispel_gummi_triangular_pyramid_yellow",
+              "kingdomkeys:dispel_gummi_triangular_pyramid_base_yellow",
+              "kingdomkeys:dispel_gummi_triangular_pyramid_tip_yellow"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:dispel_gummi_wedge_yellow_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:dispel_gummi_wedge_yellow_from_stonecutting"
+    ]
+  }
+}

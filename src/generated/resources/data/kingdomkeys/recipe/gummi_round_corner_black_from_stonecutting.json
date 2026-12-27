@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:stonecutting",
+  "group": "kingdomkeys_gummi_blocks",
+  "ingredient": [
+    {
+      "item": "kingdomkeys:gummi_cube_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_wedge_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_pyramid_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_inner_corner_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_cylinder_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_pie_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_cone_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_dome_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_square_pyramid_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_square_pyramid_base_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_square_pyramid_tip_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_steep_wedge_base_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_steep_wedge_tip_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_triangular_pyramid_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_triangular_pyramid_base_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_triangular_pyramid_tip_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_aero_square_black"
+    },
+    {
+      "item": "kingdomkeys:gummi_aero_triangle_black"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:gummi_round_corner_black"
+  }
+}

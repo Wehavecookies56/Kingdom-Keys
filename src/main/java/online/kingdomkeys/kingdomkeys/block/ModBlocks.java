@@ -151,6 +151,9 @@ public class ModBlocks {
             gummiSquarePyramidTips = new ArrayList<>(),
             gummiSteepWedgeBases = new ArrayList<>(),
             gummiSteepWedgeTips = new ArrayList<>(),
+            gummiTriangularPyramids = new ArrayList<>(),
+            gummiTriangularPyramidBases = new ArrayList<>(),
+            gummiTriangularPyramidTips = new ArrayList<>(),
 
             gummiShellCubes = new ArrayList<>(),
             gummiShellWedges = new ArrayList<>(),
@@ -166,6 +169,9 @@ public class ModBlocks {
             gummiShellSquarePyramidTips = new ArrayList<>(),
             gummiShellSteepWedgeBases = new ArrayList<>(),
             gummiShellSteepWedgeTips = new ArrayList<>(),
+            gummiShellTriangularPyramids = new ArrayList<>(),
+            gummiShellTriangularPyramidBases = new ArrayList<>(),
+            gummiShellTriangularPyramidTips = new ArrayList<>(),
 
             gummiDispelCubes = new ArrayList<>(),
             gummiDispelWedges = new ArrayList<>(),
@@ -181,6 +187,9 @@ public class ModBlocks {
             gummiDispelSquarePyramidTips = new ArrayList<>(),
             gummiDispelSteepWedgeBases = new ArrayList<>(),
             gummiDispelSteepWedgeTips = new ArrayList<>(),
+            gummiDispelTriangularPyramids = new ArrayList<>(),
+            gummiDispelTriangularPyramidBases = new ArrayList<>(),
+            gummiDispelTriangularPyramidTips = new ArrayList<>(),
 
             gummiBubbleHelms = new ArrayList<>(),
             gummiMiniHelms = new ArrayList<>(),
@@ -195,9 +204,9 @@ public class ModBlocks {
         ;
 
     public static Supplier<List<Supplier<Block>>> gummiBlocks = () -> Stream.of(
-            gummiCubes, gummiWedges, gummiPyramids, gummiInnerCorners, gummiCylinders, gummiPies, gummiRoundCorners, gummiCones, gummiDomes, gummiSquarePyramids, gummiSquarePyramidBases, gummiSquarePyramidTips, gummiSteepWedgeBases, gummiSteepWedgeTips,
-            gummiShellCubes, gummiShellWedges, gummiShellPyramids, gummiShellInnerCorners, gummiShellCylinders, gummiShellPies, gummiShellRoundCorners, gummiShellCones, gummiShellDomes, gummiShellSquarePyramids, gummiShellSquarePyramidBases, gummiShellSquarePyramidTips, gummiShellSteepWedgeBases, gummiShellSteepWedgeTips,
-            gummiDispelCubes, gummiDispelWedges, gummiDispelPyramids, gummiDispelInnerCorners, gummiDispelCylinders, gummiDispelPies, gummiDispelRoundCorners, gummiDispelCones, gummiDispelDomes, gummiDispelSquarePyramids, gummiDispelSquarePyramidBases, gummiDispelSquarePyramidTips, gummiDispelSteepWedgeBases, gummiDispelSteepWedgeTips
+            gummiCubes, gummiWedges, gummiPyramids, gummiInnerCorners, gummiCylinders, gummiPies, gummiRoundCorners, gummiCones, gummiDomes, gummiSquarePyramids, gummiSquarePyramidBases, gummiSquarePyramidTips, gummiSteepWedgeBases, gummiSteepWedgeTips, gummiTriangularPyramids, gummiTriangularPyramidBases, gummiTriangularPyramidTips,
+            gummiShellCubes, gummiShellWedges, gummiShellPyramids, gummiShellInnerCorners, gummiShellCylinders, gummiShellPies, gummiShellRoundCorners, gummiShellCones, gummiShellDomes, gummiShellSquarePyramids, gummiShellSquarePyramidBases, gummiShellSquarePyramidTips, gummiShellSteepWedgeBases, gummiShellSteepWedgeTips, gummiShellTriangularPyramids, gummiShellTriangularPyramidBases, gummiShellTriangularPyramidTips,
+            gummiDispelCubes, gummiDispelWedges, gummiDispelPyramids, gummiDispelInnerCorners, gummiDispelCylinders, gummiDispelPies, gummiDispelRoundCorners, gummiDispelCones, gummiDispelDomes, gummiDispelSquarePyramids, gummiDispelSquarePyramidBases, gummiDispelSquarePyramidTips, gummiDispelSteepWedgeBases, gummiDispelSteepWedgeTips, gummiDispelTriangularPyramids, gummiDispelTriangularPyramidBases, gummiDispelTriangularPyramidTips
     ).flatMap(Collection::stream).toList();
 
     static {
@@ -215,6 +224,9 @@ public class ModBlocks {
         createNewGummiBlock("gummi_square_pyramid_tip", gummiSquarePyramidTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.SQUARE_PYRAMID_TIP));
         createNewGummiBlock("gummi_steep_wedge_base", gummiSteepWedgeBases, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.STEEP_WEDGE_BASE));
         createNewGummiBlock("gummi_steep_wedge_tip", gummiSteepWedgeTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.STEEP_WEDGE_TIP));
+        createNewGummiBlock("gummi_triangular_pyramid", gummiTriangularPyramids, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID));
+        createNewGummiBlock("gummi_triangular_pyramid_base", gummiTriangularPyramidBases, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_BASE));
+        createNewGummiBlock("gummi_triangular_pyramid_tip", gummiTriangularPyramidTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_TIP));
 
         createNewGummiBlock("shell_gummi_cube", gummiShellCubes, GummiBlockProperties.of());
         createNewGummiBlock("shell_gummi_wedge", gummiShellWedges, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.WEDGE));
@@ -230,6 +242,9 @@ public class ModBlocks {
         createNewGummiBlock("shell_gummi_square_pyramid_tip", gummiShellSquarePyramidTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.SQUARE_PYRAMID_TIP));
         createNewGummiBlock("shell_gummi_steep_wedge_base", gummiShellSteepWedgeBases, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.STEEP_WEDGE_BASE));
         createNewGummiBlock("shell_gummi_steep_wedge_tip", gummiShellSteepWedgeTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.STEEP_WEDGE_TIP));
+        createNewGummiBlock("shell_gummi_triangular_pyramid", gummiShellTriangularPyramids, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID));
+        createNewGummiBlock("shell_gummi_triangular_pyramid_base", gummiShellTriangularPyramidBases, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_BASE));
+        createNewGummiBlock("shell_gummi_triangular_pyramid_tip", gummiShellTriangularPyramidTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_TIP));
 
         createNewGummiBlock("dispel_gummi_cube", gummiDispelCubes, GummiBlockProperties.of());
         createNewGummiBlock("dispel_gummi_wedge", gummiDispelWedges, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.WEDGE));
@@ -245,6 +260,9 @@ public class ModBlocks {
         createNewGummiBlock("dispel_gummi_square_pyramid_tip", gummiDispelSquarePyramidTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.SQUARE_PYRAMID_TIP));
         createNewGummiBlock("dispel_gummi_steep_wedge_base", gummiDispelSteepWedgeBases, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.STEEP_WEDGE_BASE));
         createNewGummiBlock("dispel_gummi_steep_wedge_tip", gummiDispelSteepWedgeTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.STEEP_WEDGE_TIP));
+        createNewGummiBlock("dispel_gummi_triangular_pyramid", gummiDispelTriangularPyramids, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID));
+        createNewGummiBlock("dispel_gummi_triangular_pyramid_base", gummiDispelTriangularPyramidBases, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_BASE));
+        createNewGummiBlock("dispel_gummi_triangular_pyramid_tip", gummiDispelTriangularPyramidTips, GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_TIP));
 
         Vec3 seat1 = new Vec3(0.5F, 0F, 0F); //first is 0.5F positive (to the center, first row)
         Vec3 seat2 = new Vec3(0F, 0F, 1F);//second is right behind the 0,0 block

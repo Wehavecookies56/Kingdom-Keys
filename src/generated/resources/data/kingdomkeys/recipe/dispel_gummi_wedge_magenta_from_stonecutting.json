@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:stonecutting",
+  "group": "kingdomkeys_gummi_blocks",
+  "ingredient": [
+    {
+      "item": "kingdomkeys:dispel_gummi_cube_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_pyramid_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_inner_corner_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_cylinder_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_pie_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_round_corner_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_cone_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_dome_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_square_pyramid_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_square_pyramid_base_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_square_pyramid_tip_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_steep_wedge_base_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_steep_wedge_tip_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_triangular_pyramid_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_triangular_pyramid_base_magenta"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_triangular_pyramid_tip_magenta"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:dispel_gummi_wedge_magenta"
+  }
+}

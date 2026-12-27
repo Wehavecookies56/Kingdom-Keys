@@ -2,6 +2,7 @@ package online.kingdomkeys.kingdomkeys.datagen.init;
 
 import com.mojang.authlib.properties.PropertyMap;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.DataGenerator;
@@ -32,9 +33,9 @@ public class Recipes extends RecipeProvider {
 	DataGenerator dataGenerator;
 
 	//Stonecutter recipes
-	public static final List<List<Supplier<Block>>> gummiBlocks = List.of(ModBlocks.gummiCubes, ModBlocks.gummiWedges, ModBlocks.gummiPyramids, ModBlocks.gummiInnerCorners, ModBlocks.gummiCylinders, ModBlocks.gummiPies, ModBlocks.gummiRoundCorners, ModBlocks.gummiCones, ModBlocks.gummiDomes, ModBlocks.gummiSquarePyramids, ModBlocks.gummiSquarePyramidBases, ModBlocks.gummiSquarePyramidTips, ModBlocks.gummiSteepWedgeBases, ModBlocks.gummiSteepWedgeTips, ModBlocks.gummiAeroSquares, ModBlocks.gummiAeroTriangles);
-	public static final List<List<Supplier<Block>>> gummiShellBlocks = List.of(ModBlocks.gummiShellCubes, ModBlocks.gummiShellWedges, ModBlocks.gummiShellPyramids, ModBlocks.gummiShellInnerCorners, ModBlocks.gummiShellCylinders, ModBlocks.gummiShellPies, ModBlocks.gummiShellRoundCorners, ModBlocks.gummiShellCones, ModBlocks.gummiShellDomes, ModBlocks.gummiShellSquarePyramids, ModBlocks.gummiShellSquarePyramidBases, ModBlocks.gummiShellSquarePyramidTips, ModBlocks.gummiShellSteepWedgeBases, ModBlocks.gummiShellSteepWedgeTips);
-	public static final List<List<Supplier<Block>>> gummiDispelBlocks = List.of(ModBlocks.gummiDispelCubes, ModBlocks.gummiDispelWedges, ModBlocks.gummiDispelPyramids, ModBlocks.gummiDispelInnerCorners, ModBlocks.gummiDispelCylinders, ModBlocks.gummiDispelPies, ModBlocks.gummiDispelRoundCorners, ModBlocks.gummiDispelCones, ModBlocks.gummiDispelDomes, ModBlocks.gummiDispelSquarePyramids, ModBlocks.gummiDispelSquarePyramidBases, ModBlocks.gummiDispelSquarePyramidTips, ModBlocks.gummiDispelSteepWedgeBases, ModBlocks.gummiDispelSteepWedgeTips);
+	public static final List<List<Supplier<Block>>> gummiBlocks = List.of(ModBlocks.gummiCubes, ModBlocks.gummiWedges, ModBlocks.gummiPyramids, ModBlocks.gummiInnerCorners, ModBlocks.gummiCylinders, ModBlocks.gummiPies, ModBlocks.gummiRoundCorners, ModBlocks.gummiCones, ModBlocks.gummiDomes, ModBlocks.gummiSquarePyramids, ModBlocks.gummiSquarePyramidBases, ModBlocks.gummiSquarePyramidTips, ModBlocks.gummiSteepWedgeBases, ModBlocks.gummiSteepWedgeTips, ModBlocks.gummiTriangularPyramids, ModBlocks.gummiTriangularPyramidBases, ModBlocks.gummiTriangularPyramidTips, ModBlocks.gummiAeroSquares, ModBlocks.gummiAeroTriangles);
+	public static final List<List<Supplier<Block>>> gummiShellBlocks = List.of(ModBlocks.gummiShellCubes, ModBlocks.gummiShellWedges, ModBlocks.gummiShellPyramids, ModBlocks.gummiShellInnerCorners, ModBlocks.gummiShellCylinders, ModBlocks.gummiShellPies, ModBlocks.gummiShellRoundCorners, ModBlocks.gummiShellCones, ModBlocks.gummiShellDomes, ModBlocks.gummiShellSquarePyramids, ModBlocks.gummiShellSquarePyramidBases, ModBlocks.gummiShellSquarePyramidTips, ModBlocks.gummiShellSteepWedgeBases, ModBlocks.gummiShellSteepWedgeTips, ModBlocks.gummiShellTriangularPyramids, ModBlocks.gummiShellTriangularPyramidBases, ModBlocks.gummiShellTriangularPyramidTips);
+	public static final List<List<Supplier<Block>>> gummiDispelBlocks = List.of(ModBlocks.gummiDispelCubes, ModBlocks.gummiDispelWedges, ModBlocks.gummiDispelPyramids, ModBlocks.gummiDispelInnerCorners, ModBlocks.gummiDispelCylinders, ModBlocks.gummiDispelPies, ModBlocks.gummiDispelRoundCorners, ModBlocks.gummiDispelCones, ModBlocks.gummiDispelDomes, ModBlocks.gummiDispelSquarePyramids, ModBlocks.gummiDispelSquarePyramidBases, ModBlocks.gummiDispelSquarePyramidTips, ModBlocks.gummiDispelSteepWedgeBases, ModBlocks.gummiDispelSteepWedgeTips, ModBlocks.gummiDispelTriangularPyramids, ModBlocks.gummiDispelTriangularPyramidBases, ModBlocks.gummiDispelTriangularPyramidTips);
 
 	//Other blocks that shouldn't be stonecutted alongside normal blocks
 	public static final List<List<Supplier<Block>>> gummiDifferentBlocks = List.of(ModBlocks.gummiBubbleHelms, ModBlocks.gummiMiniHelms);
@@ -1489,42 +1490,9 @@ public class Recipes extends RecipeProvider {
 		);
 
 		//Stonecutter
-		for (int i = 0; i < gummiBlocks.size(); i++) {
-			for (int j = 0; j < gummiBlocks.size(); j++) {
-				if (i != j) {
-					for (int k = 0; k < dyes.size(); k++) {
-						SingleItemRecipeBuilder.stonecutting(Ingredient.of(gummiBlocks.get(i).get(k).get()), RecipeCategory.BUILDING_BLOCKS, gummiBlocks.get(j).get(k).get())
-								.group(KingdomKeys.MODID + "_gummi_blocks")
-								.unlockedBy("has_" + Utils.getBlockRegistryName(gummiBlocks.get(i).get(k).get()).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(gummiBlocks.get(i).get(k).get()))
-								.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(gummiBlocks.get(j).get(k).get()).getPath() + "_from_" + Utils.getBlockRegistryName(gummiBlocks.get(i).get(k).get()).getPath().replace("_" + DyeColor.values()[k].getName(), "").replace("gummi_", "")));
-					}
-				}
-			}
-		}
-		for (int i = 0; i < gummiShellBlocks.size(); i++) {
-			for (int j = 0; j < gummiShellBlocks.size(); j++) {
-				if (i != j) {
-					for (int k = 0; k < dyes.size(); k++) {
-						SingleItemRecipeBuilder.stonecutting(Ingredient.of(gummiShellBlocks.get(i).get(k).get()), RecipeCategory.BUILDING_BLOCKS, gummiShellBlocks.get(j).get(k).get())
-								.group(KingdomKeys.MODID + "_gummi_blocks")
-								.unlockedBy("has_" + Utils.getBlockRegistryName(gummiShellBlocks.get(i).get(k).get()).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(gummiShellBlocks.get(i).get(k).get()))
-								.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(gummiShellBlocks.get(j).get(k).get()).getPath() + "_from_" + Utils.getBlockRegistryName(gummiShellBlocks.get(i).get(k).get()).getPath().replace("_" + DyeColor.values()[k].getName(), "").replace("gummi_", "")));
-					}
-				}
-			}
-		}
-		for (int i = 0; i < gummiDispelBlocks.size(); i++) {
-			for (int j = 0; j < gummiDispelBlocks.size(); j++) {
-				if (i != j) {
-					for (int k = 0; k < dyes.size(); k++) {
-						SingleItemRecipeBuilder.stonecutting(Ingredient.of(gummiDispelBlocks.get(i).get(k).get()), RecipeCategory.BUILDING_BLOCKS, gummiDispelBlocks.get(j).get(k).get())
-								.group(KingdomKeys.MODID + "_gummi_blocks")
-								.unlockedBy("has_" + Utils.getBlockRegistryName(gummiDispelBlocks.get(i).get(k).get()).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(gummiDispelBlocks.get(i).get(k).get()))
-								.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(gummiDispelBlocks.get(j).get(k).get()).getPath() + "_from_" + Utils.getBlockRegistryName(gummiDispelBlocks.get(i).get(k).get()).getPath().replace("_" + DyeColor.values()[k].getName(), "").replace("gummi_", "")));
-					}
-				}
-			}
-		}
+		addStonecutting(consumer, gummiBlocks);
+		addStonecutting(consumer, gummiShellBlocks);
+		addStonecutting(consumer, gummiDispelBlocks);
 
 		//Meteor fragment to cube
 		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, new ItemStack(ModBlocks.gummiCubes.getFirst().get()))
@@ -1600,6 +1568,22 @@ public class Recipes extends RecipeProvider {
 						.group(KingdomKeys.MODID + "_gummi_blocks")
 						.unlockedBy("has_" + Utils.getBlockRegistryName(blocks.get(i).get()).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(blocks.get(i).get()))
 						.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(blocks.get(i).get()).getPath() + "_from_dye"));
+			}
+		}
+	}
+
+	/** One recipe per block that takes any other shape of its colour: one per pair of shapes would be thousands of files */
+	private void addStonecutting(RecipeOutput consumer, List<List<Supplier<Block>>> shapes) {
+		for (List<Supplier<Block>> shape : shapes) {
+			for (int i = 0; i < shape.size(); i++) {
+				int colour = i;
+				Block result = shape.get(colour).get();
+				Block[] others = shapes.stream().filter(other -> other != shape).map(other -> other.get(colour).get()).toArray(Block[]::new);
+
+				SingleItemRecipeBuilder.stonecutting(Ingredient.of(others), RecipeCategory.BUILDING_BLOCKS, result)
+						.group(KingdomKeys.MODID + "_gummi_blocks")
+						.unlockedBy("has_other_shape", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(others)))
+						.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(result).getPath() + "_from_stonecutting"));
 			}
 		}
 	}

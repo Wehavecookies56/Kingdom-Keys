@@ -17,9 +17,11 @@ import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -40,12 +42,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
@@ -53,6 +57,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -92,6 +97,7 @@ import online.kingdomkeys.kingdomkeys.entity.mob.MarluxiaEntity;
 import online.kingdomkeys.kingdomkeys.entity.mob.RaysOnDefeat;
 import online.kingdomkeys.kingdomkeys.integration.epicfight.EpicFightUtils;
 import online.kingdomkeys.kingdomkeys.integration.shouldersurfing.KKShoulderSurfing;
+import online.kingdomkeys.kingdomkeys.item.ICreativeTab;
 import online.kingdomkeys.kingdomkeys.item.KeybladeItem;
 import online.kingdomkeys.kingdomkeys.item.ModItems;
 import online.kingdomkeys.kingdomkeys.item.UnionApprenticeArmorItem;
@@ -524,10 +530,16 @@ public class ClientEvents {
 		if (player == null || mc.level == null || mc.options.hideGui)
 			return;
 
-		if (!(player.getMainHandItem().getItem() instanceof BlockItem blockItem) || event.getTarget().getDirection() == Direction.DOWN || event.getTarget().getDirection() == Direction.UP)
+		if (!(player.getMainHandItem().getItem() instanceof BlockItem blockItem))
 			return;
 
-		if(blockItem.getBlock() instanceof GummiBlockBase blockBase && (blockBase.getPlacementType() == GummiPlacementType.EDGE || blockBase.getPlacementType() == GummiPlacementType.CORNER)) {
+		if (ModConfigs.gummiPlacementPreview && blockItem.getBlock() instanceof ICreativeTab tab && tab.getTab() == ICreativeTab.Tab.GUMMI)
+			renderPlacementPreview(event, player, blockItem.getBlock());
+
+		if (event.getTarget().getDirection() == Direction.DOWN || event.getTarget().getDirection() == Direction.UP)
+			return;
+
+		if(blockItem.getBlock() instanceof GummiBlockBase blockBase && (blockBase.isPlacedByQuarter() || blockBase.getPlacementType() == GummiPlacementType.CORNER)) {
 			BlockPos pos = event.getTarget().getBlockPos();
 			Direction face = event.getTarget().getDirection();
 
@@ -561,12 +573,35 @@ public class ClientEvents {
 
 				if (blockItem.getBlock() instanceof GummiBlockBase gummiBlockBase && gummiBlockBase.getPlacementType() == GummiPlacementType.CORNER)
 					ClientUtils.drawPlusOnFace(poseStack, builder, x + dx, y + dy, z + dz, face);
-				else if (blockItem.getBlock() instanceof GummiBlockBase gummiBlockBase && gummiBlockBase.getPlacementType() == GummiPlacementType.EDGE)
+				else if (blockItem.getBlock() instanceof GummiBlockBase gummiBlockBase && gummiBlockBase.isPlacedByQuarter())
 					ClientUtils.drawXOnFace(poseStack, builder, x + dx, y + dy, z + dz, face);
 
 			}
 			poseStack.popPose();
 		}
+	}
+
+	/** Asks the block for the state it would be placed with, so whatever does not fit has no preview */
+	private void renderPlacementPreview(RenderHighlightEvent.Block event, LocalPlayer player, Block block) {
+		BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, player.getMainHandItem(), event.getTarget());
+		BlockState state = context.canPlace() ? block.getStateForPlacement(context) : null;
+		BlockPos pos = context.getClickedPos();
+
+		if (state == null || !player.level().isUnobstructed(state, pos, CollisionContext.of(player)))
+			return;
+
+		PoseStack poseStack = event.getPoseStack();
+		Vec3 offset = Vec3.atLowerCornerOf(pos).subtract(event.getCamera().getPosition());
+
+		poseStack.pushPose();
+		{
+			poseStack.translate(offset.x, offset.y, offset.z);
+			ClientUtils.renderSingleBlock(state, poseStack, event.getMultiBufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, ClientUtils.PLACEMENT_PREVIEW, 0.5F);
+		}
+		poseStack.popPose();
+
+		// Drawn now so the outline goes on top of it
+		Minecraft.getInstance().renderBuffers().bufferSource().endBatch(ClientUtils.PLACEMENT_PREVIEW);
 	}
 
 	@SubscribeEvent

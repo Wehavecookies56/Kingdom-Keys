@@ -1045,10 +1045,16 @@ public class ClientUtils {
 
     public static final RenderType shipHologramRenderType = RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
 
+    /** Like the ship hologram but without writing depth, which would hide the block outline behind it */
+    public static final RenderType PLACEMENT_PREVIEW = RenderType.create(KingdomKeys.MODID + ":placement_preview", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
+            RenderType.CompositeState.builder().setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER).setTextureState(new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY).setLightmapState(RenderStateShard.LIGHTMAP).setOverlayState(RenderStateShard.OVERLAY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).createCompositeState(false));
+
     /**
      * Copied from {@link net.minecraft.client.renderer.block.BlockRenderDispatcher#renderSingleBlock(BlockState, PoseStack, MultiBufferSource, int, int, ModelData, RenderType)} modified to use alpha
      */
-    public static void renderSingleBlock(BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, ModelData modelData, float alpha) {
+    public static void renderSingleBlock(BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, ModelData modelData, RenderType renderType, float alpha) {
         RenderShape rendershape = state.getRenderShape();
         if (rendershape != RenderShape.INVISIBLE) {
             switch (rendershape) {
@@ -1059,8 +1065,8 @@ public class ClientUtils {
                     float g = (float)(i >> 8 & 255) / 255.0F;
                     float b = (float)(i & 255) / 255.0F;
 
-                    VertexConsumer consumer = bufferSource.getBuffer(shipHologramRenderType);
-                    renderModel(poseStack.last(), consumer, state, bakedmodel, r, g, b, alpha, packedLight, packedOverlay, modelData, shipHologramRenderType);
+                    VertexConsumer consumer = bufferSource.getBuffer(renderType);
+                    renderModel(poseStack.last(), consumer, state, bakedmodel, r, g, b, alpha, packedLight, packedOverlay, modelData, renderType);
                     return;
                 case ENTITYBLOCK_ANIMATED:
                     ItemStack stack = new ItemStack(state.getBlock());

@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:stonecutting",
+  "group": "kingdomkeys_gummi_blocks",
+  "ingredient": [
+    {
+      "item": "kingdomkeys:gummi_cube_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_wedge_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_inner_corner_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_cylinder_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_pie_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_round_corner_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_cone_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_dome_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_square_pyramid_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_square_pyramid_base_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_square_pyramid_tip_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_steep_wedge_base_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_steep_wedge_tip_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_triangular_pyramid_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_triangular_pyramid_base_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_triangular_pyramid_tip_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_aero_square_purple"
+    },
+    {
+      "item": "kingdomkeys:gummi_aero_triangle_purple"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:gummi_pyramid_purple"
+  }
+}

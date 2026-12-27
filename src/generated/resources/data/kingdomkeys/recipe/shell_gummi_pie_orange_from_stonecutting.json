@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:stonecutting",
+  "group": "kingdomkeys_gummi_blocks",
+  "ingredient": [
+    {
+      "item": "kingdomkeys:shell_gummi_cube_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_wedge_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_pyramid_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_inner_corner_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_cylinder_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_round_corner_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_cone_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_dome_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_square_pyramid_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_square_pyramid_base_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_square_pyramid_tip_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_steep_wedge_base_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_steep_wedge_tip_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_triangular_pyramid_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_triangular_pyramid_base_orange"
+    },
+    {
+      "item": "kingdomkeys:shell_gummi_triangular_pyramid_tip_orange"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:shell_gummi_pie_orange"
+  }
+}

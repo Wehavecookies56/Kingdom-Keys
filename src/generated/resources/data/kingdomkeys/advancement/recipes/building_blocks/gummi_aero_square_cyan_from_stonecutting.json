@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:gummi_cube_cyan",
+              "kingdomkeys:gummi_wedge_cyan",
+              "kingdomkeys:gummi_pyramid_cyan",
+              "kingdomkeys:gummi_inner_corner_cyan",
+              "kingdomkeys:gummi_cylinder_cyan",
+              "kingdomkeys:gummi_pie_cyan",
+              "kingdomkeys:gummi_round_corner_cyan",
+              "kingdomkeys:gummi_cone_cyan",
+              "kingdomkeys:gummi_dome_cyan",
+              "kingdomkeys:gummi_square_pyramid_cyan",
+              "kingdomkeys:gummi_square_pyramid_base_cyan",
+              "kingdomkeys:gummi_square_pyramid_tip_cyan",
+              "kingdomkeys:gummi_steep_wedge_base_cyan",
+              "kingdomkeys:gummi_steep_wedge_tip_cyan",
+              "kingdomkeys:gummi_triangular_pyramid_cyan",
+              "kingdomkeys:gummi_triangular_pyramid_base_cyan",
+              "kingdomkeys:gummi_triangular_pyramid_tip_cyan",
+              "kingdomkeys:gummi_aero_triangle_cyan"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:gummi_aero_square_cyan_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:gummi_aero_square_cyan_from_stonecutting"
+    ]
+  }
+}

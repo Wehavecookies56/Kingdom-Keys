@@ -229,6 +229,29 @@ public class BlockStates extends BlockStateProvider {
 
 						return builder.build();
 					});
+				} else if (gummiBlockBase.getPlacementType() == GummiPlacementType.END && block.defaultBlockState().hasProperty(GummiBlockBase.QUARTER)) {
+					// Modelled pointing up with the flat side to the south, and to the east in the side model
+					getVariantBuilder(block).forAllStates(blockState -> {
+						Direction facing = blockState.getValue(GummiBlockBase.FACING);
+						Direction flatSide = GummiBlockBase.flatSide(facing, blockState.getValue(GummiBlockBase.QUARTER));
+						String modelPath = path;
+						int x;
+						Direction towards;
+
+						if (facing.getAxis().isVertical()) {
+							x = facing == Direction.UP ? 0 : 180;
+							towards = facing == Direction.UP ? flatSide : flatSide.getOpposite();
+						} else {
+							boolean forward = flatSide == Direction.UP || flatSide == facing.getClockWise();
+							x = forward ? 90 : 270;
+							towards = forward ? facing.getOpposite() : facing;
+							if (flatSide.getAxis().isHorizontal()) {
+								modelPath += "_side";
+							}
+						}
+
+						return ConfiguredModel.builder().modelFile(new ModelFile.ExistingModelFile(KingdomKeys.rl(modelPath), models().existingFileHelper)).rotationX(x).rotationY((int) towards.toYRot()).build();
+					});
 				} else if (gummiBlockBase.getPlacementType() == GummiPlacementType.END) {
 					getVariantBuilder(block).forAllStates(blockState -> {
 						ConfiguredModel.Builder<?> builder = ConfiguredModel.builder();

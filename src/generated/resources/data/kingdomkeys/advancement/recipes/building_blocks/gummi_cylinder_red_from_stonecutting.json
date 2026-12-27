@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:gummi_cube_red",
+              "kingdomkeys:gummi_wedge_red",
+              "kingdomkeys:gummi_pyramid_red",
+              "kingdomkeys:gummi_inner_corner_red",
+              "kingdomkeys:gummi_pie_red",
+              "kingdomkeys:gummi_round_corner_red",
+              "kingdomkeys:gummi_cone_red",
+              "kingdomkeys:gummi_dome_red",
+              "kingdomkeys:gummi_square_pyramid_red",
+              "kingdomkeys:gummi_square_pyramid_base_red",
+              "kingdomkeys:gummi_square_pyramid_tip_red",
+              "kingdomkeys:gummi_steep_wedge_base_red",
+              "kingdomkeys:gummi_steep_wedge_tip_red",
+              "kingdomkeys:gummi_triangular_pyramid_red",
+              "kingdomkeys:gummi_triangular_pyramid_base_red",
+              "kingdomkeys:gummi_triangular_pyramid_tip_red",
+              "kingdomkeys:gummi_aero_square_red",
+              "kingdomkeys:gummi_aero_triangle_red"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:gummi_cylinder_red_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:gummi_cylinder_red_from_stonecutting"
+    ]
+  }
+}

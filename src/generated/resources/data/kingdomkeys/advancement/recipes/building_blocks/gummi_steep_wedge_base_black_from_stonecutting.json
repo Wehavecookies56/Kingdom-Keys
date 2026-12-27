@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:gummi_cube_black",
+              "kingdomkeys:gummi_wedge_black",
+              "kingdomkeys:gummi_pyramid_black",
+              "kingdomkeys:gummi_inner_corner_black",
+              "kingdomkeys:gummi_cylinder_black",
+              "kingdomkeys:gummi_pie_black",
+              "kingdomkeys:gummi_round_corner_black",
+              "kingdomkeys:gummi_cone_black",
+              "kingdomkeys:gummi_dome_black",
+              "kingdomkeys:gummi_square_pyramid_black",
+              "kingdomkeys:gummi_square_pyramid_base_black",
+              "kingdomkeys:gummi_square_pyramid_tip_black",
+              "kingdomkeys:gummi_steep_wedge_tip_black",
+              "kingdomkeys:gummi_triangular_pyramid_black",
+              "kingdomkeys:gummi_triangular_pyramid_base_black",
+              "kingdomkeys:gummi_triangular_pyramid_tip_black",
+              "kingdomkeys:gummi_aero_square_black",
+              "kingdomkeys:gummi_aero_triangle_black"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:gummi_steep_wedge_base_black_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:gummi_steep_wedge_base_black_from_stonecutting"
+    ]
+  }
+}

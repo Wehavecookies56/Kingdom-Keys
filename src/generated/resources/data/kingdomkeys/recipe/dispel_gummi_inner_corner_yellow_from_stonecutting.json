@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:stonecutting",
+  "group": "kingdomkeys_gummi_blocks",
+  "ingredient": [
+    {
+      "item": "kingdomkeys:dispel_gummi_cube_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_wedge_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_pyramid_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_cylinder_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_pie_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_round_corner_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_cone_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_dome_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_square_pyramid_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_square_pyramid_base_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_square_pyramid_tip_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_steep_wedge_base_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_steep_wedge_tip_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_triangular_pyramid_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_triangular_pyramid_base_yellow"
+    },
+    {
+      "item": "kingdomkeys:dispel_gummi_triangular_pyramid_tip_yellow"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:dispel_gummi_inner_corner_yellow"
+  }
+}

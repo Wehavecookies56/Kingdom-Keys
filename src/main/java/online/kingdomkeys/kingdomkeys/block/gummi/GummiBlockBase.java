@@ -30,11 +30,13 @@ import online.kingdomkeys.kingdomkeys.lib.Corner;
 import online.kingdomkeys.kingdomkeys.lib.Quarter;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 public class GummiBlockBase extends BaseBlock implements ICreativeTab {
 
@@ -96,20 +98,32 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
 
         registerFacing(GummiBlockProperties.Shape.SLAB, List.of(new double[]{0, 0, 0, 1, 0.5, 1}));
 
-        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID, List.of(
+        List<double[]> centredPyramid = List.of(
                 new double[]{0, 0, 0, 1, 0.5, 1},
                 new double[]{0.25, 0.5, 0.25, 0.75, 1, 0.75}
-        ));
+        );
 
-        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID_BASE, List.of(
+        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID, centredPyramid);
+
+        registerFacing(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID, centredPyramid);
+
+        List<double[]> centredPyramidBase = List.of(
                 new double[]{0, 0, 0, 1, 0.5, 1},
                 new double[]{0.125, 0.5, 0.125, 0.875, 1, 0.875}
-        ));
+        );
 
-        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID_TIP, List.of(
+        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID_BASE, centredPyramidBase);
+
+        registerFacing(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_BASE, centredPyramidBase);
+
+        List<double[]> centredPyramidTip = List.of(
                 new double[]{0.25, 0, 0.25, 0.75, 0.5, 0.75},
                 new double[]{0.375, 0.5, 0.375, 0.625, 1, 0.625}
-        ));
+        );
+
+        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID_TIP, centredPyramidTip);
+
+        registerFacing(GummiBlockProperties.Shape.TRIANGULAR_PYRAMID_TIP, centredPyramidTip);
 
         registerCorner(GummiBlockProperties.Shape.PYRAMID, List.of(
                 new double[]{0, 0, 0.5, 0.5, 1, 1},
@@ -398,7 +412,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             case STANDARD -> List.of();
             case EDGE -> shape.canLie() ? List.of(HORIZONTAL_FACING, QUARTER, STEEP) : List.of(HORIZONTAL_FACING, QUARTER);
             case CORNER -> List.of(HALF, CORNER);
-            case END -> List.of(FACING);
+            case END -> shape.isTriangular() ? List.of(FACING, QUARTER) : List.of(FACING);
             case PILLAR -> List.of(AXIS);
             case MULTIBLOCK2x1x2 -> List.of(QUARTER, HORIZONTAL_FACING, X, Z);
             case MULTIBLOCK2x2x2 -> List.of(HORIZONTAL_FACING, X, Y, Z);
@@ -455,6 +469,11 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         return placementType;
     }
 
+    /** Whether the quarter of the wall aimed at decides how it is placed */
+    public boolean isPlacedByQuarter() {
+        return placementType == GummiPlacementType.EDGE || shape.isTriangular();
+    }
+
     public boolean isTinted() {
         return blocks != null && color != null;
     }
@@ -472,10 +491,8 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             BlockState newState = b.defaultBlockState();
             //TODO handle multiblocks (need to set all the blocks to change)
             newState = switch (placementType) {
-                case END -> newState.setValue(FACING, state.getValue(FACING));
                 case STANDARD -> newState;
-                case EDGE -> b.withPropertiesOf(state);
-                case CORNER -> newState.setValue(CORNER, state.getValue(CORNER)).setValue(HALF, state.getValue(HALF));
+                case END, EDGE, CORNER -> b.withPropertiesOf(state);
                 case PILLAR -> newState.setValue(AXIS, state.getValue(AXIS));
                 case MULTIBLOCK2x1x2 -> state;
                 case MULTIBLOCK2x2x2 -> state;
@@ -586,7 +603,10 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
 
                 yield this.defaultBlockState().setValue(CORNER, corner).setValue(HALF, half);
             }
-            case END -> this.defaultBlockState().setValue(FACING, direction);
+            case END -> {
+                Quarter quarter = direction.getAxis().isVertical() ? quarterOf(direction, facing.getOpposite()) : getQuarter(context);
+                yield this.defaultBlockState().setValue(FACING, direction).trySetValue(QUARTER, quarter);
+            }
             case PILLAR -> this.defaultBlockState().setValue(AXIS, direction.getAxis());
             case MULTIBLOCK2x1x2 -> {
                 Direction zDir = direction == Direction.UP || direction == Direction.DOWN ? facing.getClockWise() : Direction.UP;
@@ -883,7 +903,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 };
             }
             case END -> {
-                return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+                return turnEnd(state, rotation::rotate);
             }
             case PILLAR -> {
                 return rotatePillar(state, rotation);
@@ -893,6 +913,31 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             }
         }
         return super.rotate(state, rotation);
+    }
+
+    private static BlockState turnEnd(BlockState state, UnaryOperator<Direction> turn) {
+        Direction facing = turn.apply(state.getValue(FACING));
+
+        if (!state.hasProperty(QUARTER)) {
+            return state.setValue(FACING, facing);
+        }
+
+        Direction flatSide = turn.apply(flatSide(state.getValue(FACING), state.getValue(QUARTER)));
+        return state.setValue(FACING, facing).setValue(QUARTER, quarterOf(facing, flatSide));
+    }
+
+    /** Where the flat side of a triangular pyramid is, the corner opposite to it points the other way */
+    public static Direction flatSide(Direction facing, Quarter quarter) {
+        return switch (quarter) {
+            case TOP -> facing.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
+            case BOTTOM -> facing.getAxis().isVertical() ? Direction.SOUTH : Direction.DOWN;
+            case LEFT -> facing.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.WEST;
+            case RIGHT -> facing.getAxis() == Direction.Axis.X ? Direction.SOUTH : Direction.EAST;
+        };
+    }
+
+    private static Quarter quarterOf(Direction facing, Direction flatSide) {
+        return Arrays.stream(Quarter.values()).filter(quarter -> flatSide(facing, quarter) == flatSide).findFirst().orElseThrow();
     }
 
     private static BlockState rotatePillar(BlockState state, Rotation rotation) {
@@ -917,7 +962,10 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        if (placementType == GummiPlacementType.END || placementType == GummiPlacementType.MULTIBLOCK1x1x2 || placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
+        if (placementType == GummiPlacementType.END) {
+            return turnEnd(state, mirror::mirror);
+        }
+        if (placementType == GummiPlacementType.MULTIBLOCK1x1x2 || placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
             return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
         }
         return super.mirror(state, mirror);

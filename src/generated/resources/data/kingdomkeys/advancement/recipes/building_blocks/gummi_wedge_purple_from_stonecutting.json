@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:gummi_cube_purple",
+              "kingdomkeys:gummi_pyramid_purple",
+              "kingdomkeys:gummi_inner_corner_purple",
+              "kingdomkeys:gummi_cylinder_purple",
+              "kingdomkeys:gummi_pie_purple",
+              "kingdomkeys:gummi_round_corner_purple",
+              "kingdomkeys:gummi_cone_purple",
+              "kingdomkeys:gummi_dome_purple",
+              "kingdomkeys:gummi_square_pyramid_purple",
+              "kingdomkeys:gummi_square_pyramid_base_purple",
+              "kingdomkeys:gummi_square_pyramid_tip_purple",
+              "kingdomkeys:gummi_steep_wedge_base_purple",
+              "kingdomkeys:gummi_steep_wedge_tip_purple",
+              "kingdomkeys:gummi_triangular_pyramid_purple",
+              "kingdomkeys:gummi_triangular_pyramid_base_purple",
+              "kingdomkeys:gummi_triangular_pyramid_tip_purple",
+              "kingdomkeys:gummi_aero_square_purple",
+              "kingdomkeys:gummi_aero_triangle_purple"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:gummi_wedge_purple_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:gummi_wedge_purple_from_stonecutting"
+    ]
+  }
+}

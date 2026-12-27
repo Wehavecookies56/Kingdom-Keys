@@ -29,10 +29,13 @@
   * Its bucket is crafted with a water bucket and a Gravity or Zero Gravity spell.
   * It lifts players and mobs at the same speed they would sink in normal water, and its current pulls towards the waterfall.
   * Sneak to go down.
-* Five new gummi block shapes, in every color and with Shell and Dispel versions: Square Pyramid, Square Pyramid Base, Square Pyramid Tip, Steep Wedge Base and Steep Wedge Tip.
+* Eight new gummi block shapes, in every color and with Shell and Dispel versions: Square Pyramid, Square Pyramid Base, Square Pyramid Tip, Steep Wedge Base, Steep Wedge Tip, Triangular Pyramid, Triangular Pyramid Base and Triangular Pyramid Tip.
   * Each base and tip are the two halves of a shape two blocks tall, so placing the tip on the base completes it.
   * Sneak while placing a steep wedge to lay it on its back.
   * Like the other shapes, they are made in the stonecutter and can be dyed.
+* Hologram of the gummi block in hand, showing where and which way it will be placed. It also works with cockpits, engines, weapons and the hangar.
+  * There is no hologram when the block does not fit, like big engines without enough room.
+  * Can be turned off with ClientConfig gummiPlacementPreview.
 
 ## Changed:
 * Stored Gummi Ships are saved per player instead of in the Gummiphone, so there is no limit of one and losing the phone does not lose them.
@@ -43,6 +46,7 @@
 * The Ocean Between is now brighter.
 * Obtained item notifications add up when they are the same item (x3 and x2 show as a single x5), so the queue is shorter.
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.
+* Gummi blocks have a single stonecutter recipe each, which takes any other shape, instead of one per shape. Recipe ids now end in _from_stonecutting, for datapacks that change them.
 
 ## Fixed:
 * Gummi Ships Could get fully repaired when their chunk was reloaded or when travelling to another dimension.

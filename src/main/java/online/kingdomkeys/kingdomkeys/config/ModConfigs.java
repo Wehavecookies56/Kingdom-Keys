@@ -53,7 +53,7 @@ public class ModConfigs {
     }
 
     public static List<? extends Integer> hiddenMagic;
-    public static boolean cmHeaderTextVisible, cmClassicColors, snapChatToCommandMenu, hpShowHearts, summonTogether, auto3rdPersonShip, cmChangeColor, customFont, shoulderSurfingDecoupled, seasonalEvents, portrait3D, hideSkinLayerUnderArmor, lockOnKH1Bar, lockOnHideLabels, hideMobNameplates;
+    public static boolean cmHeaderTextVisible, cmClassicColors, snapChatToCommandMenu, hpShowHearts, summonTogether, auto3rdPersonShip, gummiPlacementPreview, cmChangeColor, customFont, shoulderSurfingDecoupled, seasonalEvents, portrait3D, hideSkinLayerUnderArmor, lockOnKH1Bar, lockOnHideLabels, hideMobNameplates;
 
     public static boolean bakeDisplayedModels, bakeHeldModels;
     public static double soundVolume;
@@ -373,6 +373,7 @@ public class ModConfigs {
         cmReactionEndRWidth = CLIENT.cmReactionEndRWidth.get();
 
         auto3rdPersonShip = CLIENT.auto3rdPersonShip.get();
+        gummiPlacementPreview = CLIENT.gummiPlacementPreview.get();
         cmChangeColor = CLIENT.cmChangeColor.get();
         if (KingdomKeys.shoulderSurfingLoaded) {
             shoulderSurfingDecoupled = CLIENT.shoulderSurfingDecoupled.get();

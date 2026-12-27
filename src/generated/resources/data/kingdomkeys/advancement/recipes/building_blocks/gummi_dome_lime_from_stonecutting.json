@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_other_shape": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kingdomkeys:gummi_cube_lime",
+              "kingdomkeys:gummi_wedge_lime",
+              "kingdomkeys:gummi_pyramid_lime",
+              "kingdomkeys:gummi_inner_corner_lime",
+              "kingdomkeys:gummi_cylinder_lime",
+              "kingdomkeys:gummi_pie_lime",
+              "kingdomkeys:gummi_round_corner_lime",
+              "kingdomkeys:gummi_cone_lime",
+              "kingdomkeys:gummi_square_pyramid_lime",
+              "kingdomkeys:gummi_square_pyramid_base_lime",
+              "kingdomkeys:gummi_square_pyramid_tip_lime",
+              "kingdomkeys:gummi_steep_wedge_base_lime",
+              "kingdomkeys:gummi_steep_wedge_tip_lime",
+              "kingdomkeys:gummi_triangular_pyramid_lime",
+              "kingdomkeys:gummi_triangular_pyramid_base_lime",
+              "kingdomkeys:gummi_triangular_pyramid_tip_lime",
+              "kingdomkeys:gummi_aero_square_lime",
+              "kingdomkeys:gummi_aero_triangle_lime"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kingdomkeys:gummi_dome_lime_from_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_other_shape"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomkeys:gummi_dome_lime_from_stonecutting"
+    ]
+  }
+}

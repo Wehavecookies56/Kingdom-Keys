@@ -319,7 +319,7 @@ public class GummiHangarRenderer implements BlockEntityRenderer<GummiHangarTileE
                             matrixStackIn.pushPose();
                             {
                                 matrixStackIn.translate(ghost.x(), ghost.y(), ghost.z());
-                                ClientUtils.renderSingleBlock(ghost.state(), matrixStackIn, bufferIn, 0xF000F0, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, 0.75F);
+                                ClientUtils.renderSingleBlock(ghost.state(), matrixStackIn, bufferIn, 0xF000F0, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, ClientUtils.shipHologramRenderType, 0.75F);
                             }
                             matrixStackIn.popPose();
                         }

@@ -53,6 +53,7 @@ public class LanguageENUS extends KKLanguageProvider {
         //CLIENT
         addConfigKey(ModConfigs.getClientConfig().summonTogether, "Summon weapon and armor together");
         addConfigKey(ModConfigs.getClientConfig().auto3rdPersonShip, "Auto 3rd person ship");
+        addConfigKey(ModConfigs.getClientConfig().gummiPlacementPreview, "Gummi block placement preview");
         addConfigKey(ModConfigs.getClientConfig().seasonalEvents, "Enable Seasonal Events");
         addConfigKey(ModConfigs.getClientConfig().hideSkinLayerUnderArmor, "Hide skin layer under armor");
         addConfigKey(ModConfigs.getClientConfig().showGuiToggle, "Toggle HUD visibility");
@@ -871,6 +872,15 @@ public class LanguageENUS extends KKLanguageProvider {
         addTintedBlock(ModBlocks.gummiSteepWedgeTips, "Angular/G-09 (Steep Wedge Tip %s)");
         addTintedBlock(ModBlocks.gummiShellSteepWedgeTips, "Angular/Shell-G-09 (Steep Wedge Tip %s)");
         addTintedBlock(ModBlocks.gummiDispelSteepWedgeTips, "Angular/Dispel-G-09 (Steep Wedge Tip %s)");
+        addTintedBlock(ModBlocks.gummiTriangularPyramids, "Angular/G-10 (Triangular Pyramid %s)");
+        addTintedBlock(ModBlocks.gummiShellTriangularPyramids, "Angular/Shell-G-10 (Triangular Pyramid %s)");
+        addTintedBlock(ModBlocks.gummiDispelTriangularPyramids, "Angular/Dispel-G-10 (Triangular Pyramid %s)");
+        addTintedBlock(ModBlocks.gummiTriangularPyramidBases, "Angular/G-11 (Triangular Pyramid Base %s)");
+        addTintedBlock(ModBlocks.gummiShellTriangularPyramidBases, "Angular/Shell-G-11 (Triangular Pyramid Base %s)");
+        addTintedBlock(ModBlocks.gummiDispelTriangularPyramidBases, "Angular/Dispel-G-11 (Triangular Pyramid Base %s)");
+        addTintedBlock(ModBlocks.gummiTriangularPyramidTips, "Angular/G-12 (Triangular Pyramid Tip %s)");
+        addTintedBlock(ModBlocks.gummiShellTriangularPyramidTips, "Angular/Shell-G-12 (Triangular Pyramid Tip %s)");
+        addTintedBlock(ModBlocks.gummiDispelTriangularPyramidTips, "Angular/Dispel-G-12 (Triangular Pyramid Tip %s)");
         //Cylindrical
         addTintedBlock(ModBlocks.gummiCylinders, "Cylindrical/G-01 (Cylinder %s)");
         addTintedBlock(ModBlocks.gummiShellCylinders, "Cylindrical/Shell-G-01 (Cylinder %s)");
