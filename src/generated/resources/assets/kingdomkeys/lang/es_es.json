@@ -2844,6 +2844,7 @@
   "kingdomkeys.config.get_exp_from_shop": "Obtener exp. de la tienda",
   "kingdomkeys.config.gummi_blocks_drop_percent": "Bloques Gummi soltados",
   "kingdomkeys.config.gummi_crash_damage": "Daño por choque de la Nave Gummi",
+  "kingdomkeys.config.gummi_directional_engines": "Motores direccionales",
   "kingdomkeys.config.gummi_enemies": "Enemigos Gummi en el espacio",
   "kingdomkeys.config.gummi_fuel_doubling_weight": "Peso Gummi para doble combustible",
   "kingdomkeys.config.gummi_fuel_system": "Sistema de combustible Gummi",

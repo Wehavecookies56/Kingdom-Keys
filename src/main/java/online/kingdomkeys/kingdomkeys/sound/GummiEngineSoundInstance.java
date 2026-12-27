@@ -48,7 +48,7 @@ public class GummiEngineSoundInstance extends AbstractTickableSoundInstance {
 	@Override
 	public void tick() {
 		// Getting on or off starts the sound over, as the other kind
-		if (ship.isRemoved() || own != isOwn() || (!ship.isVehicle() && volume <= 0.02F)) {
+		if (ship.isRemoved() || own != isOwn() || (!ship.isRunning() && volume <= 0.02F)) {
 			stop();
 			return;
 		}
@@ -57,8 +57,7 @@ public class GummiEngineSoundInstance extends AbstractTickableSoundInstance {
 		}
 		// Position delta, since only the pilot's client has a velocity for the ship
 		double speed = Math.sqrt(ship.distanceToSqr(ship.xo, ship.yo, ship.zo));
-		boolean running = ship.isVehicle() && ship.getFuel() > 0;
-		float targetVolume = !running ? 0F : ship.isThrusting() ? (own ? 0.45F : 0.6F) : (own ? 0.15F : 0.2F);
+		float targetVolume = !ship.isRunning() ? 0F : ship.isThrusting() ? (own ? 0.45F : 0.6F) : (own ? 0.15F : 0.2F);
 		volume = Mth.lerp(0.15F, volume, targetVolume);
 		pitch = Mth.lerp(0.1F, pitch, 0.75F + (float) Math.min(speed * 0.5, 0.9));
 	}

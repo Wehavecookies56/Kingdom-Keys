@@ -1,6 +1,8 @@
 package online.kingdomkeys.kingdomkeys.block.gummi;
 
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
@@ -36,6 +38,11 @@ public class GummiEngineBlock extends GummiBlockBase {
 
     public Flame getFlame() {
         return flame;
+    }
+
+    /** Where its flame comes out, which pushes the ship the other way */
+    public Direction getFlameDirection(BlockState state) {
+        return getPlacementType() == GummiPlacementType.MULTIBLOCK2x2x2 ? state.getValue(HORIZONTAL_FACING).getOpposite() : state.getValue(FACING);
     }
 
     @Override

@@ -2844,6 +2844,7 @@
   "kingdomkeys.config.get_exp_from_shop": "Get synthesis exp. from shop",
   "kingdomkeys.config.gummi_blocks_drop_percent": "Gummi blocks dropped",
   "kingdomkeys.config.gummi_crash_damage": "Gummi crash damage",
+  "kingdomkeys.config.gummi_directional_engines": "Directional engines",
   "kingdomkeys.config.gummi_enemies": "Gummi enemies",
   "kingdomkeys.config.gummi_fuel_doubling_weight": "Gummi weight for double fuel",
   "kingdomkeys.config.gummi_fuel_system": "Gummi fuel system",

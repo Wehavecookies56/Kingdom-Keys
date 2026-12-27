@@ -18,6 +18,10 @@
   * ServerConfig gummiShipLoss changes it: WRECK (default), DROP (breaks into its blocks, as before) or KEEP (comes back repaired and with its fuel).
 * The Gummiphone opens a menu with all your Gummi Ships, showing whether they are stored, away or wrecked, their health, fuel and last position.
   * Choosing one brings it to you, even from another dimension. It does not work right after taking damage or while someone is on board.
+* ServerConfig gummiDirectionalEngines (off by default) makes Gummi Ships move only the ways their engines push them.
+  * Flying forward needs an engine at the back, climbing needs one underneath, and the same for the other directions. Turning needs none.
+  * The boost needs an engine pushing forward, and the roll only moves the ship sideways with an engine pushing that way.
+  * Only the flames of the engines pushing the way the ship moves grow, instead of all of them. The rest stay low.
 * ServerConfig gummiHangarUpgradePrices sets the munny price of each Gummi Hangar level and, with the amount of prices, the highest level they can be upgraded to.
   * Fewer prices limit the size of the ships, and more prices allow bigger ones, up to 25x25x25. By default it is the same as before.
   * Hangars that are already over the limit keep their level.

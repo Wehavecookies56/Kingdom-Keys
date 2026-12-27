@@ -1,5 +1,6 @@
 package online.kingdomkeys.kingdomkeys.entity;
 
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiEngineBlock;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiPlacementType;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiWeaponBlock;
 import online.kingdomkeys.kingdomkeys.config.ModConfigs;
@@ -48,9 +50,11 @@ import online.kingdomkeys.kingdomkeys.world.worldmap.WorldMap;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class GummiShipEntity extends KKVehicleEntity implements IEntityWithComplexSpawn {
@@ -202,6 +206,11 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		}
 	}
 
+	/** Whether the engines are on, even if idle */
+	public boolean isRunning() {
+		return hasPassenger(Player.class::isInstance) && getFuel() > 0;
+	}
+
 	/** How much of its top speed the engines are giving, from 0 to 1 */
 	public float getEnginePower() {
 		float top = getEffectiveSpeed();
@@ -211,6 +220,22 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		// Only the pilot's client knows the throttle, the rest go by how far the ship moves: twice its speed a tick, once friction evens out
 		float speed = isControlledByLocalInstance() ? Math.abs(currentSpeed) : (float) Math.sqrt(distanceToSqr(xo, yo, zo)) / 2F;
 		return Math.min(speed / top, 1F);
+	}
+
+	/** Which way the ship is being pushed, along its own model: X to its right, Y up and Z backwards, each about 1 at top speed */
+	public Vec3 getThrust() {
+		float top = getEffectiveSpeed();
+		if (top <= 0 || getWeight() <= 0) {
+			return Vec3.ZERO;
+		}
+		if (isControlledByLocalInstance()) {
+			return new Vec3(currentStrafeSpeed + getRollPush(), currentVerticalSpeed, -currentSpeed).scale(1F / top);
+		}
+
+		Vec3 moved = position().subtract(xo, yo, zo).yRot(getYRot() * Mth.DEG_TO_RAD);
+		float pitch = getXRot() * Mth.DEG_TO_RAD;
+		double forward = moved.z / 2 / Mth.cos(pitch);
+		return new Vec3(-moved.x / 2, moved.y + forward * Mth.sin(pitch), -forward).scale(1F / top);
 	}
 
 	private static final byte BOOST_EVENT = 100;
@@ -662,6 +687,37 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		return rollDir * 360F * t * t * (3F - 2F * t);
 	}
 
+	private GummiStructure enginesFrom;
+	private final Set<Direction> pushes = EnumSet.noneOf(Direction.class);
+
+	/** Whether the ship can move that way, along its own model: north is forward and east is right */
+	public boolean canPush(Direction way) {
+		if (!ModConfigs.SERVER.gummiDirectionalEngines.get()) {
+			return true;
+		}
+		if (structure != enginesFrom) {
+			enginesFrom = structure;
+			pushes.clear();
+			if (structure != null) {
+				for (BlockState[][] plane : structure.getBlocks()) {
+					for (BlockState[] column : plane) {
+						for (BlockState state : column) {
+							if (state != null && state.getBlock() instanceof GummiEngineBlock engine) {
+								pushes.add(engine.getFlameDirection(state).getOpposite());
+							}
+						}
+					}
+				}
+			}
+		}
+		return pushes.contains(way);
+	}
+
+	/** Sideways push of the roll, positive to the right */
+	private float getRollPush() {
+		return rollTicks <= 0 || !canPush(rollDir > 0 ? Direction.EAST : Direction.WEST) ? 0F : rollDir * rollDodge * Mth.sin((rollDuration - rollTicks) / (float) rollDuration * Mth.PI);
+	}
+
 	// The ship's own friction wipes vertical motion every tick, so the boost upwards or downwards is handed out over a few
 	private float boostLift;
 
@@ -671,13 +727,23 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 
 	@Override
 	void controlBoat() {
+		if (level().isClientSide) {
+			detectRoll();
+		}
+
+		inputForward &= canPush(Direction.NORTH);
+		inputBackward &= canPush(Direction.SOUTH);
+		inputUp &= canPush(Direction.UP);
+		inputDown &= canPush(Direction.DOWN);
+		if (isFlightType3D()) { // They turn the ship in 2D
+			inputLeft &= canPush(Direction.WEST);
+			inputRight &= canPush(Direction.EAST);
+		}
+
 		boolean thrusting = inputLeft || inputRight || inputUp || inputDown || inputForward || inputBackward;
 		if (level().isClientSide && thrusting != pilotThrusting) {
 			pilotThrusting = thrusting;
 			PacketHandler.sendToServer(new CSGummiThrottlePacket(getId(), thrusting));
-		}
-		if (level().isClientSide) {
-			detectRoll();
 		}
 
 		if(getFuel() <= 0){
@@ -837,9 +903,8 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 			}
 
 			if (rollTicks > 0) {
-				float t = (rollDuration - rollTicks) / (float) rollDuration;
 				Vec3 right = this.calculateViewVector(0F, this.getYRot()).cross(new Vec3(0, 1, 0)).normalize();
-				this.setDeltaMovement(this.getDeltaMovement().add(right.scale(rollDir * rollDodge * Mth.sin(t * Mth.PI))));
+				this.setDeltaMovement(this.getDeltaMovement().add(right.scale(getRollPush())));
 			}
 		}
 	}

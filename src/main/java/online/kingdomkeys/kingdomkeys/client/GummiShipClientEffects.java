@@ -78,7 +78,7 @@ public class GummiShipClientEffects {
 
 		ENGINES.values().removeIf(GummiEngineSoundInstance::isStopped);
 		for (Entity entity : mc.level.entitiesForRendering()) {
-			if (entity instanceof GummiShipEntity ship && ship.isVehicle() && ship.getFuel() > 0 && !ENGINES.containsKey(ship.getId())) {
+			if (entity instanceof GummiShipEntity ship && ship.isRunning() && !ENGINES.containsKey(ship.getId())) {
 				GummiEngineSoundInstance sound = new GummiEngineSoundInstance(ship);
 				ENGINES.put(ship.getId(), sound);
 				mc.getSoundManager().play(sound);

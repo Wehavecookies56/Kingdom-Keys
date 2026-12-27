@@ -25,6 +25,7 @@ import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiEngineBlock;
 import online.kingdomkeys.kingdomkeys.client.GummiShipClientEffects;
+import online.kingdomkeys.kingdomkeys.config.ModConfigs;
 import online.kingdomkeys.kingdomkeys.entity.GummiShipEntity;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 import online.kingdomkeys.kingdomkeys.util.Utils;
@@ -48,7 +49,9 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 	private static final class CachedShipMesh {
 		final Map<RenderType, VertexBuffer> buffers;
 		final List<Exhaust> engineLocalPositions;
-		float flameLength, flameTime;
+		/** One for each way an engine can point, by its ordinal */
+		final float[] flameLengths = new float[6];
+		float flameTime;
 		final GummiStructure builtFrom;
 		final boolean xEven;
 		final boolean zEven;
@@ -105,7 +108,8 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 
 		CachedShipMesh cached = MESH_CACHE.get(entityIn.getId());
 		if (cached == null || cached.builtFrom != entityIn.structure) {
-			if (cached != null) cached.close();
+			if (cached != null)
+				cached.close();
 			cached = buildCache(entityIn, packedLightIn);
 			MESH_CACHE.put(entityIn.getId(), cached);
 		}
@@ -143,19 +147,32 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 		matrixStackIn.popPose();
 	}
 
-	// How long the flame is with the engines idle, at full power and boosting
+	// How long the flame is with the engine idle, at full power and boosting
 	private static final float IDLE_LENGTH = 0.5F, FULL_LENGTH = 2.5F, BOOST_LENGTH = 7F;
 	private static final int FLAME_SIDES = 12;
 
 	private void drawFlames(GummiShipEntity ship, CachedShipMesh cached, float partialTicks, PoseStack poseStack) {
 		float time = ship.tickCount + partialTicks;
-		boolean running = ship.isVehicle() && ship.getFuel() > 0;
+		boolean running = ship.isRunning();
 		boolean ownBoost = Minecraft.getInstance().player.getVehicle() == ship && GummiShipClientEffects.isBoosting();
-		float wanted = !running ? 0F : ownBoost || ship.isBoosting() ? BOOST_LENGTH : Mth.lerp(ship.getEnginePower(), IDLE_LENGTH, FULL_LENGTH);
+		boolean boosting = ownBoost || ship.isBoosting();
+		boolean directional = ModConfigs.SERVER.gummiDirectionalEngines.get();
+		Vec3 thrust = ship.getThrust();
 		// Eased by the time passed, so it grows the same at any frame rate
-		cached.flameLength = Mth.lerp(Mth.clamp((time - cached.flameTime) * 0.3F, 0F, 1F), cached.flameLength, wanted);
+		float ease = Mth.clamp((time - cached.flameTime) * 0.3F, 0F, 1F);
 		cached.flameTime = time;
-		if (cached.flameLength < 0.05F || cached.engineLocalPositions.isEmpty()) {
+		for (Direction out : Direction.values()) {
+			// An engine pushes the ship away from its flame
+			float power = directional ? (float) -thrust.dot(step(out)) : ship.getEnginePower();
+			float wanted = 0F;
+			if (running && boosting && (!directional || out == Direction.SOUTH)) {
+				wanted = BOOST_LENGTH;
+			} else if (running) {
+				wanted = Mth.lerp(Mth.clamp(power, 0F, 1F), IDLE_LENGTH, FULL_LENGTH);
+			}
+			cached.flameLengths[out.ordinal()] = Mth.lerp(ease, cached.flameLengths[out.ordinal()], wanted);
+		}
+		if (cached.engineLocalPositions.stream().noneMatch(exhaust -> cached.flameLengths[exhaust.out().ordinal()] >= 0.05F)) {
 			return;
 		}
 
@@ -163,9 +180,13 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 		BufferBuilder consumer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 		for (int e = 0; e < cached.engineLocalPositions.size(); e++) {
 			Exhaust exhaust = cached.engineLocalPositions.get(e);
+			float flameLength = cached.flameLengths[exhaust.out().ordinal()];
+			if (flameLength < 0.05F) {
+				continue;
+			}
 			GummiEngineBlock.FlameColours colours = exhaust.flame().colours();
 			float radius = exhaust.flame().radius();
-			float length = cached.flameLength * (0.6F + radius) * (1F + 0.08F * Mth.sin(time * 2.3F + e * 1.7F));
+			float length = flameLength * (0.6F + radius) * (1F + 0.08F * Mth.sin(time * 2.3F + e * 1.7F));
 
 			poseStack.pushPose();
 			{
@@ -238,14 +259,13 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 	@Nullable
 	private static Exhaust getExhaust(GummiEngineBlock engine, BlockState state, Vec3 center) {
 		GummiEngineBlock.Flame flame = engine.getFlame();
+		Direction out = engine.getFlameDirection(state);
 		switch (engine.getPlacementType()) {
 			case MULTIBLOCK2x2x2 -> {
 				if (state.getValue(GummiBlockBase.X) != 0 || state.getValue(GummiBlockBase.Y) != 0 || state.getValue(GummiBlockBase.Z) != 0) {
 					return null;
 				}
-				Direction facing = state.getValue(GummiBlockBase.HORIZONTAL_FACING);
-				Direction out = facing.getOpposite();
-				Vec3 corner = step(Direction.UP).add(step(facing.getClockWise())).scale(0.5D);
+				Vec3 corner = step(Direction.UP).add(step(out.getCounterClockWise())).scale(0.5D);
 				return new Exhaust(center.add(step(out).scale(flame.depth())).add(corner), out, flame);
 			}
 			case MULTIBLOCK1x1x3 -> {
@@ -253,12 +273,10 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 				if (state.getValue(GummiBlockBase.LENGTH) != 2) {
 					return null;
 				}
-				Direction facing = state.getValue(GummiBlockBase.FACING);
-				return new Exhaust(center.add(step(facing).scale(flame.depth())), facing, flame);
+				return new Exhaust(center.add(step(out).scale(flame.depth())), out, flame);
 			}
 			default -> {
-				Direction facing = state.getValue(GummiBlockBase.FACING);
-				return new Exhaust(center.add(step(facing).scale(flame.depth())), facing, flame);
+				return new Exhaust(center.add(step(out).scale(flame.depth())), out, flame);
 			}
 		}
 	}
