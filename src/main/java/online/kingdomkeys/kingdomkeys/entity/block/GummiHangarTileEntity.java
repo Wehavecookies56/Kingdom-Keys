@@ -134,15 +134,8 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 	public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
 		super.loadAdditional(compound, provider);
 		CompoundTag invCompound = compound.getCompound("inv");
+		invCompound.putInt("Size", NUMBER_OF_SLOTS); // Hangars from older versions were saved with fewer slots
 		itemStackHandler.deserializeNBT(provider, invCompound);
-
-        if (itemStackHandler.getSlots() < NUMBER_OF_SLOTS) {
-            ItemStackHandler newHandler = new ItemStackHandler(NUMBER_OF_SLOTS);
-            for (int i = 0; i < itemStackHandler.getSlots(); i++) {
-                newHandler.setStackInSlot(i, itemStackHandler.getStackInSlot(i));
-            }
-            itemStackHandler.setSize(NUMBER_OF_SLOTS);
-        }
 
 		if (compound.contains("LastShipName"))
 			lastShipName = compound.getString("LastShipName");

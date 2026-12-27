@@ -72,6 +72,7 @@ import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.damagesource.StopDamageSource;
 import online.kingdomkeys.kingdomkeys.data.CastleOblivionData;
 import online.kingdomkeys.kingdomkeys.data.GlobalData;
+import online.kingdomkeys.kingdomkeys.data.GummiShipData;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
 import online.kingdomkeys.kingdomkeys.data.WorldData;
 import online.kingdomkeys.kingdomkeys.driveform.DriveForm;
@@ -198,6 +199,11 @@ public class EntityEvents {
 
 	@SubscribeEvent
 	public void onEntityJoinWorld(EntityJoinLevelEvent e) {
+		if (e.getEntity() instanceof GummiShipEntity ship && !e.getLevel().isClientSide() && GummiShipData.get(ship.getServer()).isReplaced(ship)) {
+			ship.ejectPassengers();
+			e.setCanceled(true);
+			return;
+		}
 		if(e.getEntity() instanceof ItemEntity itemEntity) {
 			if (!(itemEntity.getItem().getItem() instanceof MapCardItem))
 				return;
@@ -832,7 +838,8 @@ public class EntityEvents {
 
 		//If in ground reset
 		if (player.onGround()) {
-			if (player.hasEffect(MobEffects.GLOWING)) player.removeEffect(MobEffects.GLOWING);
+			// Only the glowing of the wall grab, which is the one with amplifier 1
+			if (player.hasEffect(MobEffects.GLOWING) && player.getEffect(MobEffects.GLOWING).getAmplifier() == 1) player.removeEffect(MobEffects.GLOWING);
 			playerData.setAirDashed(false);
 			playerData.setBounced(false);
 			playerData.setHangingWallTicks(0);
@@ -1175,40 +1182,13 @@ public class EntityEvents {
 					PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
 				}
 			}
-
-			//KO Method
-			WorldData worldData = WorldData.get(player.getServer());
-			if (worldData != null && worldData.getPartyFromMember(player.getUUID()) != null) { //If the player gets hit and data is not null
-				Party p = worldData.getPartyFromMember(player.getUUID());
-				if (Utils.anyPartyMemberOnExcept(player, p, (ServerLevel) player.level())) { //If there's a party member on at this point
-					if (ModConfigs.SERVER.allowPartyKO.get()) { //If KO is allowed
-						if (player.getHealth() - event.getNewDamage() <= 0) { //If gets hit by a mortal attack
-							if (!player.hasEffect(ModMobEffects.KO)) { // We only set KO if player gets hit enough to kill them (but doesn't kill them yet) while not KO already
-								event.setNewDamage(0);
-								player.removeAllEffects();
-								player.setHealth(player.getMaxHealth());
-								player.invulnerableTime = 40;
-								player.getFoodData().setFoodLevel(10);
-								player.getFoodData().setExhaustion(0);
-								player.getFoodData().setSaturation(0);
-								MobEffectInstance koInstance = new MobEffectInstance(ModMobEffects.KO, MobEffectInstance.INFINITE_DURATION, 0, false, false, false);
-								player.addEffect(koInstance);
-								player.level().playSound(null, player.blockPosition(), ModSounds.playerDeathHardcore.get(), SoundSource.PLAYERS);
-							}
-						}
-						return;
-					} else { //If config does not allow prevent KO from being applied
-						player.removeEffect(ModMobEffects.KO);
-					}
-				}
-			}
 		}
 
 		// This is outside as it should apply the formula if you have been hit by non player too
 		if (event.getEntity() instanceof Player player) {
 			PlayerData playerData = PlayerData.get(player);
 
-			float damage = event.getNewDamage() * 100 / (100 + playerData.getDefense(true));
+			float damage = event.getNewDamage() * (100F / (100 + playerData.getDefense(true)));
 			if (player.hasEffect(ModMobEffects.AERO)) {
 				MobEffectInstance aero = player.getEffect(ModMobEffects.AERO);
 
@@ -1253,6 +1233,26 @@ public class EntityEvents {
 
 			PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
 			PacketHandler.sendTo(new SCSyncGlobalData(player), (ServerPlayer) player);
+
+			//KO Method
+			Party p = WorldData.get(player.getServer()).getPartyFromMember(player.getUUID());
+			if (p != null && Utils.anyPartyMemberOnExcept(player, p, (ServerLevel) player.level())) { //If there's a party member on at this point
+				if (!ModConfigs.SERVER.allowPartyKO.get()) {
+					player.removeEffect(ModMobEffects.KO);
+				} else if (damage >= player.getHealth() + player.getAbsorptionAmount() && !player.hasEffect(ModMobEffects.KO)) { // We only set KO if player gets hit enough to kill them (but doesn't kill them yet) while not KO already
+					event.setNewDamage(0);
+					player.removeAllEffects();
+					player.setHealth(player.getMaxHealth());
+					player.invulnerableTime = 40;
+					player.getFoodData().setFoodLevel(10);
+					player.getFoodData().setExhaustion(0);
+					player.getFoodData().setSaturation(0);
+					MobEffectInstance koInstance = new MobEffectInstance(ModMobEffects.KO, MobEffectInstance.INFINITE_DURATION, 0, false, false, false);
+					player.addEffect(koInstance);
+					player.level().playSound(null, player.blockPosition(), ModSounds.playerDeathHardcore.get(), SoundSource.PLAYERS);
+					return;
+				}
+			}
 
 			if (!player.isDamageSourceBlocked(event.getSource())) event.setNewDamage(damage <= 0 ? 1 : damage);
 		}
@@ -1400,7 +1400,7 @@ public class EntityEvents {
 					for (DropModifier dropModifier : modifiers) {
 						boolean shouldDrop = true;
 						if (dropModifier.getChance() < 100) {
-							shouldDrop = Utils.randomWithRange(1, 100) < dropModifier.getChance();
+							shouldDrop = Utils.randomWithRange(1, 100) <= dropModifier.getChance();
 						}
 						if (shouldDrop) {
 							level.addFreshEntity(new ItemEntity(level, entity.getX(), entity.getY(), entity.getZ(), dropModifier.getItem()));
@@ -1526,22 +1526,20 @@ public class EntityEvents {
 							clampedXP += 1500;
 						}
 
-						if (playerData.getNumberOfAbilitiesEquipped(ModAbilities.EXPERIENCE_BOOST) > 0 && player.getHealth() <= player.getMaxHealth() / 2) {
-							clampedXP *= (1 + playerData.getNumberOfAbilitiesEquipped(ModAbilities.EXPERIENCE_BOOST));
-							clampedMagicXP *= (1 + playerData.getNumberOfAbilitiesEquipped(ModAbilities.EXPERIENCE_BOOST));
-						}
+						int xpBoost = player.getHealth() <= player.getMaxHealth() / 2 ? 1 + playerData.getNumberOfAbilitiesEquipped(ModAbilities.EXPERIENCE_BOOST) : 1;
+						clampedMagicXP *= xpBoost;
 
 						Utils.addMagicExperience(player, clampedMagicXP);
 						Utils.addShotlockExperience(player, clampedMagicXP);
-						playerData.addExperience(player, clampedXP, true, true);
-						player.level().addFreshEntity(new XPEntity(mob.level(), player, mob, clampedXP));
+						playerData.addExperience(player, clampedXP, true, true); // Applies Experience Boost itself
+						player.level().addFreshEntity(new XPEntity(mob.level(), player, mob, clampedXP * xpBoost));
 					}
 
 					double x = entity.getX();
 					double y = entity.getY();
 					double z = entity.getZ();
 
-					if (entity.level().random.nextInt(100) <= ModConfigs.munnyDropProbability) {
+					if (entity.level().random.nextInt(100) < ModConfigs.munnyDropProbability) {
 						int num = (int) Utils.randomWithRange(5, entity.getMaxHealth() / 5);
 						num = (int) (num + playerData.getNumberOfAbilitiesEquipped(ModAbilities.JACKPOT) * 1.2);
 						// reduce munny value by 2 for each level of drive converter
@@ -1549,25 +1547,25 @@ public class EntityEvents {
 						entity.level().addFreshEntity(new MunnyEntity(event.getEntity().level(), x, y, z, num));
 					}
 
-					if (entity.level().random.nextInt(100) <= ModConfigs.hpDropProbability) {
+					if (entity.level().random.nextInt(100) < ModConfigs.hpDropProbability) {
 						int num = (int) Utils.randomWithRange(entity.getMaxHealth() / 10, entity.getMaxHealth() / 5);
 						num = (int) (num + playerData.getNumberOfAbilitiesEquipped(ModAbilities.JACKPOT) * 1.2);
 						entity.level().addFreshEntity(new HPOrbEntity(event.getEntity().level(), x, y, z, num));
 					}
 
-					if (entity.level().random.nextInt(100) <= ModConfigs.mpDropProbability) {
+					if (entity.level().random.nextInt(100) < ModConfigs.mpDropProbability) {
 						int num = (int) Utils.randomWithRange(entity.getMaxHealth() / 10, entity.getMaxHealth() / 5);
 						num = (int) (num + playerData.getNumberOfAbilitiesEquipped(ModAbilities.JACKPOT) * 1.2);
 						entity.level().addFreshEntity(new MPOrbEntity(event.getEntity().level(), x, y, z, num));
 					}
 
-					if (entity.level().random.nextInt(100) <= ModConfigs.driveDropProbability) {
+					if (entity.level().random.nextInt(100) < ModConfigs.driveDropProbability) {
 						int num = (int) (Utils.randomWithRange(entity.getMaxHealth() * 0.1F, entity.getMaxHealth() * 0.25F) * ModConfigs.drivePointsMultiplier);
 						num = (int) (num + num * playerData.getNumberOfAbilitiesEquipped(ModAbilities.JACKPOT) * 0.5);
 						entity.level().addFreshEntity(new DriveOrbEntity(event.getEntity().level(), x, y, z, num));
 					}
 
-					if (entity.level().random.nextInt(100) <= ModConfigs.focusDropProbability) {
+					if (entity.level().random.nextInt(100) < ModConfigs.focusDropProbability) {
 						int num = (int) (Utils.randomWithRange(entity.getMaxHealth() * 0.1F, entity.getMaxHealth() * 0.25F) * ModConfigs.focusPointsMultiplier);
 						num = (int) (num + num * playerData.getNumberOfAbilitiesEquipped(ModAbilities.JACKPOT) * 0.25);
 						entity.level().addFreshEntity(new FocusOrbEntity(event.getEntity().level(), x, y, z, num));
@@ -1605,7 +1603,7 @@ public class EntityEvents {
 								recipeTier = ModItems.recipeS.get();
 							} else if (num2 < 200) {
 								recipeTier = ModItems.recipeSS.get();
-							} else if (num2 == 200) {
+							} else {
 								recipeTier = ModItems.recipeSSS.get();
 							}
 						}
@@ -1695,9 +1693,9 @@ public class EntityEvents {
 			Player oPlayer = event.getOriginal();
 			Player nPlayer = event.getEntity();
 
-			nPlayer.setHealth(PlayerData.get(oPlayer).getMaxHP());
 			nPlayer.getAttribute(Attributes.MAX_HEALTH).setBaseValue(PlayerData.get(oPlayer).getMaxHP());
 			Utils.RefreshAbilityAttributes(nPlayer, PlayerData.get(nPlayer));
+			nPlayer.setHealth(event.isWasDeath() ? nPlayer.getMaxHealth() : oPlayer.getHealth());
 
 			PacketHandler.sendTo(new SCSyncWorldData(nPlayer.getServer()), (ServerPlayer) nPlayer);
 		}
@@ -1710,7 +1708,7 @@ public class EntityEvents {
 
 			WorldData newWorldData = WorldData.get(nPlayer.getServer());
 			final PlayerData playerData = PlayerData.get(nPlayer);
-			nPlayer.setHealth(playerData.getMaxHP());
+			if (!event.isEndConquered()) nPlayer.setHealth(playerData.getMaxHP());
 			Utils.RefreshAbilityAttributes(nPlayer, playerData);
 
 			PacketHandler.sendTo(new SCSyncPlayerData(nPlayer), (ServerPlayer) nPlayer);

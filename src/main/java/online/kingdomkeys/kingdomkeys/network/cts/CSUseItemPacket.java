@@ -1,6 +1,7 @@
 package online.kingdomkeys.kingdomkeys.network.cts;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -43,17 +44,21 @@ public record CSUseItemPacket(int slot, String target) implements Packet {
 
 		Player player = context.player();
 		PlayerData playerData = PlayerData.get(player);
-		KKPotionItem potion = (KKPotionItem) playerData.getEquippedItem(slot).getItem();
+		ItemStack equipped = playerData.getEquippedItem(slot);
+		if (equipped == null || !(equipped.getItem() instanceof KKPotionItem potion)) {
+			return;
+		}
+
+		Player targetEntity = target.isEmpty() ? player : Utils.getPlayerByName(player.level(), target);
+		if (targetEntity == null) {
+			player.displayClientMessage(Component.translatable("argument.entity.notfound.player"), true);
+			return;
+		}
 
         if (NeoForge.EVENT_BUS.post(new ItemUseEvent(player, potion)).isCanceled())
             return;
 
-		if (target.equals("")) {
-			potion.potionEffect(player);
-		} else {
-			Player targetEntity = Utils.getPlayerByName(player.level(), target.toLowerCase());
-			potion.potionEffect(targetEntity);
-		}
+		potion.potionEffect(targetEntity);
 		//AT maybe one day
 		//playerData.equipItem(slot, Utils.takeFromBag(player, BagItem.Type.CONSUMABLES_BAG, potion));
 		playerData.equipItem(slot, ItemStack.EMPTY);

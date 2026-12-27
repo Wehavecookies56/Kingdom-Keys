@@ -117,10 +117,12 @@ public class LanguageENUS extends KKLanguageProvider {
         addConfigKey(ModConfigs.getServerConfig().gummiShipFuelSystem, "Gummi fuel system");
         addConfigKey(ModConfigs.getServerConfig().gummiEnemies, "Gummi enemies");
         addConfigKey(ModConfigs.getServerConfig().gummiCrashDamage, "Gummi crash damage");
+        addConfigKey(ModConfigs.getServerConfig().gummiShipLoss, "Destroyed Gummi Ship");
         addConfigKey(ModConfigs.getServerConfig().gummiFuelDoublingWeight, "Gummi weight for double fuel");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarAutoBuild, "Hangar builds blueprints");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarBuildCost, "Energy per placed block");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarBuildDelay, "Ticks between placements");
+        addConfigKey(ModConfigs.getServerConfig().gummiHangarUpgradePrices, "Hangar upgrade prices");
         addConfigKey(ModConfigs.getServerConfig().partyRangeLimit, "Party range limit");
         addConfigKey(ModConfigs.getServerConfig().partyMembersLimit, "Party members limit");
         addConfigKey(ModConfigs.getServerConfig().requireSynthTier, "Require Synthesis tier");
@@ -267,10 +269,22 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Gummi_Phone + ".call_ship", "Call Gummi Ship: ");
         add(Gummi_Phone + ".health", "Health: ");
         add(Gummi_Phone + ".fuel", "Fuel: ");
-        add(Gummi_Phone + ".no_ship", "No Gummi Ship stored");
+        add(Gummi_Phone + ".no_ship", "You don't have any Gummi Ship");
         add(Gummi_Phone + ".store_hint", "Sneak + left click on your Gummi Ship to store it");
-        add(Gummi_Phone + ".already_stored", "There's already a gummi ship stored in your gummi phone");
-        add(Gummi_Phone + ".stored", "Stored gummi ship in your gummi phone");
+        add(Gummi_Phone + ".stored", "Gummi Ship stored");
+        add(Gummi_Phone + ".title", "Gummi Ships");
+        add(Gummi_Phone + ".open_hint", "Right click to choose one of your ships");
+        add(Gummi_Phone + ".state.away", "Away");
+        add(Gummi_Phone + ".state.stored", "Stored");
+        add(Gummi_Phone + ".state.wrecked", "Wrecked");
+        add(Gummi_Phone + ".not_yours", "The Gummi Ship in this phone belongs to another player");
+        add(Gummi_Phone + ".called", "Your Gummi Ship has arrived");
+        add(Gummi_Phone + ".wreck_recovered", "Recovered your wrecked Gummi Ship. Repair it at a hangar");
+        add(Gummi_Phone + ".wrecked", "Your Gummi Ship %s was destroyed. Call it with your Gummiphone to recover it");
+        add(Gummi_Phone + ".nothing_to_call", "That Gummi Ship is no longer available");
+        add(Gummi_Phone + ".occupied", "Someone is on board of your Gummi Ship");
+        add(Gummi_Phone + ".no_room", "There is no room for your Gummi Ship here");
+        add(Gummi_Phone + ".in_combat", "You can't call a Gummi Ship while taking damage");
 
 
         //Gummi Ship HUD

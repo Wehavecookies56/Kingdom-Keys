@@ -2313,6 +2313,7 @@ public class Utils {
 						break;
 				}
 			}
+			c++;
 		}
 		return res;
 	}
@@ -2499,13 +2500,18 @@ public class Utils {
 	}
 
 	final static int[] bagCosts = {10000,20000,40000,80000};
-	final static int[] hangarCosts = {15000,30000,70000,130000,9999999};
 
 	public static int getBagCosts(int bagLevel) {
 		return bagCosts[bagLevel];
 	}
+
+	public static int getMaxHangarLevel() {
+		return ModConfigs.SERVER.gummiHangarUpgradePrices.get().size() - 1;
+	}
+
+	/** Price to upgrade a hangar from this level to the next one */
 	public static int getHangarCosts(int hangarLevel) {
-		return hangarCosts[hangarLevel];
+		return ModConfigs.SERVER.gummiHangarUpgradePrices.get().get(hangarLevel + 1);
 	}
 
 	public static String getHangarSizeFromLevel(int level) {

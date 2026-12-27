@@ -29,6 +29,7 @@ import online.kingdomkeys.kingdomkeys.ability.AbilityData;
 import online.kingdomkeys.kingdomkeys.ability.ModAbilities;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiStats;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiStatsLoader;
+import online.kingdomkeys.kingdomkeys.client.gui.container.GummiPhoneScreen;
 import online.kingdomkeys.kingdomkeys.client.gui.*;
 import online.kingdomkeys.kingdomkeys.client.gui.castle_oblivion.CardPackScreen;
 import online.kingdomkeys.kingdomkeys.client.gui.castle_oblivion.MapCardRouletteScreen;
@@ -115,6 +116,10 @@ public class ClientPacketHandler {
 
     public static void openShortcutsCustomize() {
         Minecraft.getInstance().setScreen(new MenuCustomizeShortcutsScreen());
+    }
+
+    public static void openGummiPhone(SCOpenGummiPhone message) {
+        Minecraft.getInstance().setScreen(new GummiPhoneScreen(message));
     }
 
     public static void openAlignment(boolean byMemory) {

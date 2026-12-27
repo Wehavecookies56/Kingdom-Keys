@@ -29,6 +29,7 @@ public class PacketHandler {
 		client(SCAeroSoundPacket.TYPE, SCAeroSoundPacket.STREAM_CODEC);
 		client(SCCombatWindowsPacket.TYPE, SCCombatWindowsPacket.STREAM_CODEC);
 		client(SCDeleteSavePointScreenshot.TYPE, SCDeleteSavePointScreenshot.STREAM_CODEC);
+		client(SCOpenGummiPhone.TYPE, SCOpenGummiPhone.STREAM_CODEC);
 		client(SCOpenAlignmentScreen.TYPE, SCOpenAlignmentScreen.STREAM_CODEC);
 		client(SCOpenChoiceScreen.TYPE, SCOpenChoiceScreen.STREAM_CODEC);
 		client(SCOpenUnionScreen.TYPE, SCOpenUnionScreen.STREAM_CODEC);
@@ -163,6 +164,7 @@ public class PacketHandler {
 		server(CSRequestPlayerDataFromServer.TYPE, CSRequestPlayerDataFromServer.STREAM_CODEC);
 		server(CSOpenMenu.TYPE, CSOpenMenu.STREAM_CODEC);
 		server(CSBuildGummiShip.TYPE, CSBuildGummiShip.STREAM_CODEC);
+		server(CSCallGummiShip.TYPE, CSCallGummiShip.STREAM_CODEC);
 		server(CSLoadGummiShipFile.TYPE, CSLoadGummiShipFile.STREAM_CODEC);
 		server(CSEditGummiShip.TYPE, CSEditGummiShip.STREAM_CODEC);
 		server(CSImportExportGummiShip.TYPE, CSImportExportGummiShip.STREAM_CODEC);

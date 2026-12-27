@@ -199,6 +199,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 			CompoundTag entryTag = new CompoundTag();
 			entryTag.putString("key", pair.getKey().toString());
 			entryTag.putInt("value", pair.getValue());
+			entryTag.putString("magic", getReactionMagic(pair.getKey()).toString());
 			rcList.add(entryTag);
 		}
 		storage.put("reaction_commands", rcList);
@@ -387,7 +388,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 
 		storage.putInt("tutorial_flags", tutorialFlags);
 
-		storage.put("overflow", ItemStack.CODEC.listOf().encodeStart(NbtOps.INSTANCE, overflow.stream().toList()).getPartialOrThrow());
+		storage.put("overflow", ItemStack.CODEC.listOf().encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), overflow.stream().toList()).getPartialOrThrow());
 		return storage;
 	}
 
@@ -503,12 +504,16 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 		}
 
 		reactionMap.clear();
+		reactionMagics.clear();
 		ListTag rcList = nbt.getList("reaction_commands", Tag.TAG_COMPOUND);
 		for (int i = 0; i < rcList.size(); i++) {
 			CompoundTag entryTag = rcList.getCompound(i);
 			String key = entryTag.getString("key");
 			int value = entryTag.getInt("value");
 			this.getReactionCommands().put(KingdomKeys.rl(key), value);
+			if (entryTag.contains("magic")) {
+				setReactionMagic(KingdomKeys.rl(key), ResourceLocation.parse(entryTag.getString("magic")));
+			}
 		}
 
 		equippedKeychains.clear();
@@ -627,7 +632,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 		this.crownRotationZ = nbt.getFloat("crown_rotation_z");
 
 		CompoundTag airStepCompound = nbt.getCompound("airstep_pos_compound");
-		this.setAirStep(new BlockPos((int)airStepCompound.getDouble("x"), (int)airStepCompound.getDouble("y"), (int)airStepCompound.getDouble("z")));
+		this.setAirStep(BlockPos.containing(airStepCompound.getDouble("x"), airStepCompound.getDouble("y"), airStepCompound.getDouble("z")));
 
 		discoveredSavePoints.clear();
 		CompoundTag savePoints = nbt.getCompound("save_points");
@@ -692,7 +697,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 		this.setTutorialFlags(nbt.getInt("tutorial_flags"));
 
 		if (nbt.contains("overflow")) {
-			this.overflow = new ArrayDeque<>(ItemStack.CODEC.listOf().parse(NbtOps.INSTANCE, nbt.get("overflow")).getPartialOrThrow());
+			this.overflow = new ArrayDeque<>(ItemStack.CODEC.listOf().parse(provider.createSerializationContext(NbtOps.INSTANCE), nbt.get("overflow")).getPartialOrThrow());
 		} else {
 			this.overflow = new ArrayDeque<>();
 		}
@@ -720,6 +725,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 	private final Map<ResourceLocation, Integer> magicCooldowns = new HashMap<>();
 
 	LinkedHashMap<ResourceLocation, Integer> reactionMap = new LinkedHashMap<>();
+	private final Map<ResourceLocation, ResourceLocation> reactionMagics = new HashMap<>();
 
 	private final List<ResourceLocation> reactionTickScratch = new ArrayList<>();
 	List<ResourceLocation> pAbilitiesList = new ArrayList<>();
@@ -2792,6 +2798,15 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 		}
 	}
 
+
+	/** The spell that made a magic reaction command appear, the base one of its element by default */
+	public ResourceLocation getReactionMagic(ResourceLocation command) {
+		return reactionMagics.getOrDefault(command, command);
+	}
+
+	public void setReactionMagic(ResourceLocation command, ResourceLocation magic) {
+		reactionMagics.put(command, magic);
+	}
 
 	public boolean removeReactionCommand(ResourceLocation command) {
 		if(this.reactionMap.containsKey(command)) {

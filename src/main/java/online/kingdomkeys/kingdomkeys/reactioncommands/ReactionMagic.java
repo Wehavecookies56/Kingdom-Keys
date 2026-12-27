@@ -11,26 +11,15 @@ import online.kingdomkeys.kingdomkeys.magic.Magic;
 import online.kingdomkeys.kingdomkeys.magic.ModMagic;
 
 public class ReactionMagic extends ReactionCommand {
-	ResourceLocation magic;
-
 	public ReactionMagic(ResourceLocation registryName) {
 		super(registryName, false, 20*20, 0x8800FF);
-		this.magic = registryName;		
-	}
-	
-	public String getMagicName() {
-		return magic.toString();
-	}
-
-	public void setMagic(ResourceLocation magic) {
-		this.magic = magic;
 	}
 	
     @OnlyIn(Dist.CLIENT)
 	@Override
 	public String getTranslationKey() {
 		PlayerData playerData = PlayerData.get(Minecraft.getInstance().player);
-	    Magic mag = ModMagic.registry.get(magic);
+	    Magic mag = ModMagic.registry.get(playerData.getReactionMagic(getRegistryName()));
 	    if(mag.getGMAbility().isPresent() && playerData.getNumberOfAbilitiesEquipped(mag.getGMAbility().get().getRegistryName()) > 0) { //Get if the player has the -za
 		    Magic current = mag;
 		    Magic next = current.getNextTierMagic();
@@ -51,8 +40,8 @@ public class ReactionMagic extends ReactionCommand {
 	
 	@Override
 	public void onUse(Player player, LivingEntity target, LivingEntity lockedOnEntity) {
-		Magic mag = ModMagic.registry.get(magic);
 		PlayerData playerData = PlayerData.get(player);
+		Magic mag = ModMagic.registry.get(playerData.getReactionMagic(getRegistryName()));
 
 		//Get if player has za, if so get the next magic till it returns null and return the last non null value
 		//If doesn't have za get the immediately next magic

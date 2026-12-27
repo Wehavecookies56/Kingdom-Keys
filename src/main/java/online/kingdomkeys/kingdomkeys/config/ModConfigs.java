@@ -161,6 +161,10 @@ public class ModConfigs {
         };
     }
 
+    public enum GummiShipLoss {
+        WRECK, DROP, KEEP
+    }
+
     public enum ShowType {
         SHOW, HIDE, WEAPON
     }

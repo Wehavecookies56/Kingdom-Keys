@@ -10,7 +10,9 @@ public class ServerConfig {
 
     public ModConfigSpec.IntValue gummiHangarBuildCost, gummiHangarBuildDelay, gummiHangarBaseCost, gummiHangarLevelCost, finalMixVariantChance, partyRangeLimit, partyMembersLimit, shotlockMaxDist, wayfinderCD, wayfinderCDCall, struggleArenaRange, heartlessLightDistance, lockOnReach, heartlessStatLoss, nobodyLostMinutes, gummiFuelDoublingWeight;
 
-    public ModConfigSpec.ConfigValue<List<? extends Integer>> statsMultiplier;
+    public ModConfigSpec.ConfigValue<List<? extends Integer>> statsMultiplier, gummiHangarUpgradePrices;
+
+    public ModConfigSpec.EnumValue<ModConfigs.GummiShipLoss> gummiShipLoss;
 
     public ModConfigSpec.DoubleValue xpMultiplier, xpCurveFactor, magicXPMultiplier, heartMultiplier, partyXPShare, perMagicCooldownMultiplier;
     public ModConfigSpec.BooleanValue requireSynthTier, requireSynthTierShop, requireMeldingTier, projectorHasShop, savepointGlobal, getExpFromShop, orgJoinByRobes, allowBoosts, allowPartyKO, wayfinderParty, hostileMobsLevel, dragonLevel, gummiShipFuelSystem, gummiEnemies, gummiCrashDamage, gummiHangarAutoBuild, softLockOnMode, allowCastMagicIfTooExpensive, allowAllOrgLimits, perMagicCooldown, shotlockMinigames, staffCrownsUpdate, storyProgress, heartlessChaseLight;
@@ -197,6 +199,11 @@ public class ServerConfig {
                 .translation(KingdomKeys.MODID + ".config.gummi_enemies")
                 .define("gummiEnemies", true);
 
+        gummiShipLoss = builder
+                .comment("What happens to a destroyed Gummi Ship. WRECK: its owner can call it back almost broken and without fuel. DROP: it breaks into its blocks. KEEP: its owner can call it back repaired and with its fuel")
+                .translation(KingdomKeys.MODID + ".config.gummi_ship_loss")
+                .defineEnum("gummiShipLoss", ModConfigs.GummiShipLoss.WRECK);
+
         gummiCrashDamage = builder
                 .comment("Set whether crashing into meteorites in the Ocean Between damages a Gummi Ship")
                 .translation(KingdomKeys.MODID + ".config.gummi_crash_damage")
@@ -216,6 +223,12 @@ public class ServerConfig {
                 .comment("Ticks a Gummi Hangar waits between rounds of placing blocks on its own. Each round places one block per hangar level")
                 .translation(KingdomKeys.MODID + ".config.gummi_hangar_build_delay")
                 .defineInRange("gummiHangarBuildDelay", 20, 1, 1200);
+
+        // 11 at most because the hangar block has levels 0 to 10
+        gummiHangarUpgradePrices = builder
+                .comment("Munny price of each Gummi Hangar level. The first one is the level it is placed with, so its price is not used. The amount of prices sets the highest level hangars can be upgraded to, and with it the size of the ships: 5 blocks for the first level and 2 more for each one after it, up to 11 levels (25 blocks). Hangars that are already over the limit keep their level")
+                .translation(KingdomKeys.MODID + ".config.gummi_hangar_upgrade_prices")
+                .defineList(List.of("gummiHangarUpgradePrices"), () -> List.of(0, 15000, 30000, 70000, 130000), () -> 200000, o -> o instanceof Integer price && price >= 0, ModConfigSpec.Range.of(1, 11));
 
         gummiHangarBaseCost = builder
                 .comment("Base cost a gummi hangar has without any cost limit upgrade")

@@ -40,9 +40,10 @@ public record CSTakeMaterials(ItemStack stack, int amount, String inv, String na
 			int amountToTake = Math.min(playerData.getMaterialAmount(stack.getItem()), amount);
 			ItemStack toAdd = stack.copy();
 			toAdd.setCount(amountToTake);
-			playerData.removeMaterial(stack.getItem(), amountToTake);
-			playerData.removeTotalMaterial(stack.getItem(), amountToTake);
 			player.getInventory().add(toAdd);
+			int taken = amountToTake - toAdd.getCount(); // What did not fit stays in the count
+			playerData.removeMaterial(stack.getItem(), taken);
+			playerData.removeTotalMaterial(stack.getItem(), taken);
 		}
 		PacketHandler.sendTo(new SCOpenMaterialsScreen(playerData.serializeNBT(player.level().registryAccess()), inv, name, moogle), (ServerPlayer) player);
 	}

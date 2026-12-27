@@ -17,7 +17,7 @@ import online.kingdomkeys.kingdomkeys.lib.KKSupplier;
 import online.kingdomkeys.kingdomkeys.network.PacketHandler;
 import online.kingdomkeys.kingdomkeys.network.stc.SCSyncPlayerData;
 import online.kingdomkeys.kingdomkeys.reactioncommands.ModReactionCommands;
-import online.kingdomkeys.kingdomkeys.reactioncommands.ReactionMagic;
+import online.kingdomkeys.kingdomkeys.reactioncommands.ReactionCommand;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import java.util.Optional;
@@ -233,12 +233,12 @@ public abstract class Magic implements KKRegistryObject {
 
 			if (getMagicData() != null && getRCProb(casterData)) {
 				if (getGMAbility().isPresent()) {
-					ReactionMagic reactionCommand = (ReactionMagic) ModReactionCommands.registry.get(getMagicRC());
+					ReactionCommand reactionCommand = ModReactionCommands.registry.get(getMagicRC());
 
 					if (reactionCommand != null) {
 						int duration = (int) (reactionCommand.getDuration() + reactionCommand.getDuration() * (casterData.getNumberOfAbilitiesEquipped(ModAbilities.GRAND_MAGIC_EXTENDER) * 0.25F));
 
-						reactionCommand.setMagic(getRegistryName());
+						casterData.setReactionMagic(getMagicRC(), getRegistryName());
 						casterData.addReactionCommand(getMagicRC(), caster, duration);
 					}
 				}

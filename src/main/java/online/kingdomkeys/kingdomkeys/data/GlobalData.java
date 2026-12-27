@@ -72,6 +72,7 @@ public class GlobalData implements INBTSerializable<CompoundTag> {
 	}
 
 	private int level, stopModelTicks;
+	private int zeroGravityDuration; // Not saved, only used to delay the hovering a couple of ticks
 	ArrayList<Float> stopDmg = new ArrayList<>();
 	private UUID stopCaster;
 	private boolean castleOblivionMarker;
@@ -128,5 +129,15 @@ public class GlobalData implements INBTSerializable<CompoundTag> {
 
 	public void setStopModelTicks(int ticks) {
 		this.stopModelTicks = ticks;		
+	}
+
+
+	public int getZeroGravityDuration() {
+		return zeroGravityDuration;
+	}
+
+
+	public void setZeroGravityDuration(int duration) {
+		this.zeroGravityDuration = duration;
 	}
 }

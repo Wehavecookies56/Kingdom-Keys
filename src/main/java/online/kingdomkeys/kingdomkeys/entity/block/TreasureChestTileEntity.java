@@ -194,7 +194,7 @@ public class TreasureChestTileEntity extends BlockEntity {
 		super.loadAdditional(pTag, provider);
 
 		if (pTag.contains("treasure")) {
-			this.treasure = ItemStack.CODEC.listOf().parse(NbtOps.INSTANCE, pTag.get("treasure")).getPartialOrThrow();
+			this.treasure = ItemStack.CODEC.listOf().parse(provider.createSerializationContext(NbtOps.INSTANCE), pTag.get("treasure")).getPartialOrThrow();
 		}
 		this.trapEntity = pTag.contains("trap_entity") ? BuiltInRegistries.ENTITY_TYPE.byNameCodec().parse(NbtOps.INSTANCE, pTag.get("trap_entity")).getPartialOrThrow() : null;
 		this.lootTable = pTag.contains("loot_table") ? ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(pTag.getString("loot_table"))) : null;
@@ -207,7 +207,7 @@ public class TreasureChestTileEntity extends BlockEntity {
 	@Override
 	protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider provider) {
 		super.saveAdditional(pTag, provider);
-		pTag.put("treasure", ItemStack.CODEC.listOf().encodeStart(NbtOps.INSTANCE, treasure).getPartialOrThrow());
+		pTag.put("treasure", ItemStack.CODEC.listOf().encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), treasure).getPartialOrThrow());
 		if (isTrapped()) {
 			pTag.put("trap_entity", BuiltInRegistries.ENTITY_TYPE.byNameCodec().encodeStart(NbtOps.INSTANCE, trapEntity).getPartialOrThrow());
 		}

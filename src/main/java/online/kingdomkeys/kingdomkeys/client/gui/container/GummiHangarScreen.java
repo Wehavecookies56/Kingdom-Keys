@@ -209,7 +209,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 		BlockPos origin = menu.TE.getBlockPos();
 		BlockState hangar = minecraft.level.getBlockState(origin);
 		int level = hangar.getValue(GummiHangarBlock.LEVEL);
-		if (level < 4) {
+		if (level < Utils.getMaxHangarLevel()) {
 			if(PlayerData.get(minecraft.player).getMunny() >= Utils.getHangarCosts(level)) {
 				PacketHandler.sendToServer(new CSUpgradeGummiHangarPacket(menu.containerId));
 				onClose();
@@ -267,7 +267,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 		BlockPos origin = menu.TE.getBlockPos();
 		BlockState hangar = minecraft.level.getBlockState(origin);
 
-		upgradeButton.visible = hangar.getValue(GummiHangarBlock.LEVEL) < 4;
+		upgradeButton.visible = hangar.getValue(GummiHangarBlock.LEVEL) < Utils.getMaxHangarLevel();
 
         autoBuild.setMessage(autoBuildLabel());
         autoBuild.active = ModConfigs.SERVER.gummiHangarAutoBuild.get() && hasContainer(origin);

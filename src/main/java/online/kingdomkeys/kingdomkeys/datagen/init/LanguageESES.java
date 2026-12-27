@@ -119,10 +119,12 @@ public class LanguageESES extends KKLanguageProvider {
         addConfigKey(ModConfigs.getServerConfig().gummiShipFuelSystem, "Sistema de combustible Gummi");
         addConfigKey(ModConfigs.getServerConfig().gummiEnemies, "Enemigos Gummi en el espacio");
         addConfigKey(ModConfigs.getServerConfig().gummiCrashDamage, "Daño por choque de la Nave Gummi");
+        addConfigKey(ModConfigs.getServerConfig().gummiShipLoss, "Nave Gummi destruida");
         addConfigKey(ModConfigs.getServerConfig().gummiFuelDoublingWeight, "Peso Gummi para doble combustible");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarAutoBuild, "El hangar construye los planos");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarBuildCost, "Energía por bloque colocado");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarBuildDelay, "Ticks entre colocaciones");
+        addConfigKey(ModConfigs.getServerConfig().gummiHangarUpgradePrices, "Precios de mejora del hangar");
         addConfigKey(ModConfigs.getServerConfig().partyRangeLimit, "Límite de rango de grupo");
         addConfigKey(ModConfigs.getServerConfig().partyMembersLimit, "Límite de miembros de grupo");
         addConfigKey(ModConfigs.getServerConfig().requireSynthTier, "Requerir nivel de síntesis");
@@ -318,10 +320,22 @@ public class LanguageESES extends KKLanguageProvider {
         add("kingdomkeys.gummi.phone.call_ship", "Llamar nave Gummi: ");
         add("kingdomkeys.gummi.phone.health", "Salud: ");
         add("kingdomkeys.gummi.phone.fuel", "Combustible: ");
-        add("kingdomkeys.gummi.phone.no_ship", "No hay ninguna nave Gummi guardada");
+        add("kingdomkeys.gummi.phone.no_ship", "No tienes ninguna nave Gummi");
         add("kingdomkeys.gummi.phone.store_hint", "Agáchate + clic izquierdo en tu nave Gummi para guardarla");
-        add("kingdomkeys.gummi.phone.already_stored", "Ya hay una nave Gummi guardada en tu teléfono Gummi");
-        add("kingdomkeys.gummi.phone.stored", "Nave Gummi guardada en tu teléfono Gummi");
+        add("kingdomkeys.gummi.phone.stored", "Nave Gummi guardada");
+        add("kingdomkeys.gummi.phone.title", "Naves Gummi");
+        add("kingdomkeys.gummi.phone.open_hint", "Clic derecho para elegir una de tus naves");
+        add("kingdomkeys.gummi.phone.state.away", "Fuera");
+        add("kingdomkeys.gummi.phone.state.stored", "Guardada");
+        add("kingdomkeys.gummi.phone.state.wrecked", "Averiada");
+        add("kingdomkeys.gummi.phone.not_yours", "La nave Gummi de este teléfono es de otro jugador");
+        add("kingdomkeys.gummi.phone.called", "Tu nave Gummi ha llegado");
+        add("kingdomkeys.gummi.phone.wreck_recovered", "Has recuperado tu nave Gummi averiada. Repárala en un hangar");
+        add("kingdomkeys.gummi.phone.wrecked", "Tu nave Gummi %s ha sido destruida. Llámala con tu Gumífono para recuperarla");
+        add("kingdomkeys.gummi.phone.nothing_to_call", "Esa nave Gummi ya no está disponible");
+        add("kingdomkeys.gummi.phone.occupied", "Hay alguien a bordo de tu nave Gummi");
+        add("kingdomkeys.gummi.phone.no_room", "No hay sitio para tu nave Gummi aquí");
+        add("kingdomkeys.gummi.phone.in_combat", "No puedes llamar a una nave Gummi mientras recibes daño");
 
 
         //Gummi Ship HUD

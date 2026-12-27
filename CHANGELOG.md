@@ -13,8 +13,19 @@
 * Custom sky for the Ocean Between, with nebulae, twinkling stars and shooting stars.
 * Gummi Ship engine sound that changes pitch with speed, and a boost sound for the boost key and speed rings.
 * Wider FOV (follows the FOV Effects option) and speed lines while boosting.
+* Destroyed Gummi Ships are no longer lost: their owner can call them back with the Gummiphone, almost broken and without fuel.
+  * It also works for ships that fall into the void.
+  * ServerConfig gummiShipLoss changes it: WRECK (default), DROP (breaks into its blocks, as before) or KEEP (comes back repaired and with its fuel).
+* The Gummiphone opens a menu with all your Gummi Ships, showing whether they are stored, away or wrecked, their health, fuel and last position.
+  * Choosing one brings it to you, even from another dimension. It does not work right after taking damage or while someone is on board.
+* ServerConfig gummiHangarUpgradePrices sets the munny price of each Gummi Hangar level and, with the amount of prices, the highest level they can be upgraded to.
+  * Fewer prices limit the size of the ships, and more prices allow bigger ones, up to 25x25x25. By default it is the same as before.
+  * Hangars that are already over the limit keep their level.
 
 ## Changed:
+* Stored Gummi Ships are saved per player instead of in the Gummiphone, so there is no limit of one and losing the phone does not lose them.
+  * A ship already stored in a Gummiphone moves to its owner when they use it.
+* Gummi Ships can be taken out without clicking on a block, like in the Ocean Between.
 * Gummi Ship engines have a glowing flame instead of flame particles. It grows with the engine power in use, and gets much longer while boosting.
   * Small engines (Vernier and Thruster) burn reddish orange and the bigger ones violet.
 * The Ocean Between is now brighter.
@@ -22,4 +33,24 @@
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.
 
 ## Fixed:
+* Gummi Ships Could get fully repaired when their chunk was reloaded or when travelling to another dimension.
 * Crash or failed import when loading a ship file that is not a cube (different width, height and depth).
+* Enchanted items could be lost, or fail to save, inside treasure chests and in the items waiting for inventory space.
+* Gummi Hangars from older versions lost their blueprint and fuel when loading the world.
+* Taking more materials than fit in the inventory deleted the rest. Now they stay in storage.
+* Using a map card from the cards bag consumed the whole stack instead of one card.
+* While in a party with another member online, players took full damage as if they had no defense, resistances or protection abilities, so they were knocked out by hits they should have survived.
+* Experience Boost was applied twice to the experience from kills.
+* Luxord's cards always dealt the minimum damage without Lucky Strike. Now it adds 20% per ability on top of the magic damage.
+* Accessories over the maximum allowed still gave their AP, strength and magic.
+* In multiplayer, on rare occasions a player's Grand Magic could turn into another player's.
+* Zero Gravity did not hold targets properly when several were affected at once.
+* Mobs of the highest levels could drop Tier D recipes instead of SSS ones.
+* Glowing from any source was removed when touching the ground. Now only the one from the wall grab is.
+* Drops set to 0% in the config still had a 1% chance, and the drops from Castle Oblivion rooms had 1% less than configured.
+* Shotlock cooldown went down faster in singleplayer and with other players nearby.
+* Air Step position was one block off in negative coordinates.
+* Opening and closing doors with a keyblade had the sounds swapped.
+* Coming back from the End healed the player completely.
+* Party invitations did not reach players in other dimensions.
+* Using a potion on a player who is no longer online failed without any message.

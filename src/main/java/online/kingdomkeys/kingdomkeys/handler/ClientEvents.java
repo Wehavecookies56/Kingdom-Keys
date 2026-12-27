@@ -1605,10 +1605,8 @@ public class ClientEvents {
 				focusGaugeTemp = playerData.getFocus();
 				playerData.setShotlockEnemies(new ArrayList<>());
 			}
-		} else {
-			if(cooldownTicks > 0) {
-				cooldownTicks--;
-			}
+		} else if (player == mc.player && cooldownTicks > 0) {
+			cooldownTicks--;
 		}
 	}
 

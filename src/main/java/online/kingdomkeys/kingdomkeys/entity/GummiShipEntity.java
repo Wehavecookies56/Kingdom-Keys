@@ -35,8 +35,8 @@ import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiPlacementType;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiWeaponBlock;
 import online.kingdomkeys.kingdomkeys.config.ModConfigs;
+import online.kingdomkeys.kingdomkeys.data.GummiShipData;
 import online.kingdomkeys.kingdomkeys.datagen.init.BlockTagsGen;
-import online.kingdomkeys.kingdomkeys.item.ModComponents;
 import online.kingdomkeys.kingdomkeys.item.ModItems;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 import online.kingdomkeys.kingdomkeys.lib.Quarter;
@@ -46,10 +46,12 @@ import online.kingdomkeys.kingdomkeys.network.cts.CSGummiThrottlePacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 import online.kingdomkeys.kingdomkeys.world.worldmap.WorldMap;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class GummiShipEntity extends KKVehicleEntity implements IEntityWithComplexSpawn {
 
@@ -281,18 +283,9 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 				}
 				if(source.getEntity() instanceof Player player && structure != null){
 					if(player.isCrouching() && structure.getOwnerID().equals(player.getUUID()) && player.getMainHandItem().getItem() == ModItems.gummiPhone.get()){
-						ItemStack stack = player.getMainHandItem();
-						if(stack.has(ModComponents.GUMMI_STRUCTURE)){
-							player.displayClientMessage(Component.translatable("kingdomkeys.gummi.phone.already_stored"), true);
-						} else {
-							stack.set(ModComponents.GUMMI_STRUCTURE, structure);
-							stack.set(ModComponents.GUMMI_DAMAGE, getDamage());
-							stack.set(ModComponents.GUMMI_FUEL, getFuel());
-
-							player.displayClientMessage(Component.translatable("kingdomkeys.gummi.phone.stored"), true);
-							((ServerLevel) level()).sendParticles(ParticleTypes.FIREWORK, this.getX(), this.getY() + 1, this.getZ(), getRealSize().getX() * getRealSize().getY() * getRealSize().getZ(), 0, 0, 0, 0.2);
-							this.kill();
-						}
+						player.displayClientMessage(Component.translatable("kingdomkeys.gummi.phone.stored"), true);
+						sparkle();
+						GummiShipData.get(getServer()).keep(this, GummiShipData.State.STORED);
 						return false;
 					}
 				}
@@ -301,12 +294,8 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 				this.markHurt();
 				this.setDamage(this.getDamage() + amount);
 				this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
-				boolean flag = source.getEntity() instanceof Player player && player.getAbilities().instabuild && player.isCrouching();
-				if (flag) { //If creative player hits a ship
-					this.destroy(source);
-				}
-				//If accumulated damage > defense
-				if (this.getDamage() > getArmour()) {//&& !this.shouldSourceDestroy(source)) {
+				//If creative player hits a ship or accumulated damage > defense
+				if (dismantledBy(source) || this.getDamage() > getArmour()) {//&& !this.shouldSourceDestroy(source)) {
 					this.destroy(source);
 				}
 
@@ -374,7 +363,69 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 			}
 		}
 
-		destroy(this.getDropItems());
+		if (dismantledBy(source) || !becomeWreck()) {
+			destroy(this.getDropItems());
+		}
+	}
+
+	private static boolean dismantledBy(DamageSource source) {
+		return source.getEntity() instanceof Player player && player.getAbilities().instabuild && player.isCrouching();
+	}
+
+	/** Keeps the ship for its owner instead of losing it. False if the config wants it to drop its blocks */
+	private boolean becomeWreck() {
+		ModConfigs.GummiShipLoss loss = ModConfigs.SERVER.gummiShipLoss.get();
+		if (loss == ModConfigs.GummiShipLoss.DROP || getOwnerID() == null) {
+			return false;
+		}
+
+		hazardDamage = 0;
+		if (loss == ModConfigs.GummiShipLoss.WRECK) {
+			setDamage(getArmour() * 0.9F);
+			setFuel(0);
+		} else {
+			setDamage(0);
+		}
+		GummiShipData.get(getServer()).keep(this, loss == ModConfigs.GummiShipLoss.WRECK ? GummiShipData.State.WRECKED : GummiShipData.State.STORED);
+
+		Player owner = getServer().getPlayerList().getPlayer(getOwnerID());
+		if (owner != null) {
+			owner.sendSystemMessage(Component.translatable("kingdomkeys.gummi.phone.wrecked", structure.getName()));
+		}
+		return true;
+	}
+
+	@Override
+	protected void onBelowWorld() {
+		if (level().isClientSide || structure == null || !becomeWreck()) {
+			super.onBelowWorld();
+		}
+	}
+
+	/** When it is taken in or out with the phone */
+	public void sparkle() {
+		((ServerLevel) level()).sendParticles(ParticleTypes.FIREWORK, getX(), getY() + 1, getZ(), getRealSize().getX() * getRealSize().getY() * getRealSize().getZ(), 0, 0, 0, 0.2);
+	}
+
+	@Nullable
+	public UUID getOwnerID() {
+		return structure == null ? null : structure.getOwnerID();
+	}
+
+	@Override
+	public void onAddedToLevel() {
+		super.onAddedToLevel();
+		if (!level().isClientSide) {
+			GummiShipData.get(getServer()).onLoaded(this);
+		}
+	}
+
+	@Override
+	public void onRemovedFromLevel() {
+		super.onRemovedFromLevel();
+		if (!level().isClientSide) {
+			GummiShipData.get(getServer()).onUnloaded(this);
+		}
 	}
 
 	public void destroy(Item[] dropItems) {
@@ -828,6 +879,10 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 			boostTicks--;
 		}
 		if (!level().isClientSide) {
+			if (GummiShipData.get(getServer()).isReplaced(this)) {
+				discard();
+				return;
+			}
 			sinceHazard++;
 			// A hangar may have repaired it already
 			hazardDamage = Math.min(hazardDamage, getDamage());
@@ -1005,6 +1060,8 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	public void addAdditionalSaveData(CompoundTag compound) {
 		compound.put("data",structure.serializeNBT(this.level().registryAccess()));
 		compound.putInt("fuel", fuel);
+		compound.putFloat("damage", getDamage());
+		compound.putFloat("hazardDamage", hazardDamage);
 		compound.putBoolean("flightType3D", isFlightType3D());
 	}
 
@@ -1012,6 +1069,8 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	public void readAdditionalSaveData(CompoundTag compound) {
 		this.setData(compound.getCompound("data"));
 		this.setFuel(compound.getInt("fuel"));
+		this.setDamage(compound.getFloat("damage"));
+		this.hazardDamage = compound.getFloat("hazardDamage");
 		this.setFlightType3D(!compound.contains("flightType3D") || compound.getBoolean("flightType3D"));
 	}
 

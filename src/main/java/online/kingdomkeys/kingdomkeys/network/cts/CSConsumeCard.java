@@ -48,7 +48,7 @@ public record CSConsumeCard(BlockPos doorTE, int slot) implements Packet {
                     return;
 
                 if (cardDoorTileEntity.consumeCard(stack.copy())) {
-                    bagInv.setStackInSlot(getBagIndex(slot), ItemStack.EMPTY);
+                    bagInv.extractItem(getBagIndex(slot), 1, false);
                 }
             }
 

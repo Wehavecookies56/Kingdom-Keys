@@ -34,7 +34,11 @@ public record CSPartyInvite(Party party, UUID playerUUID) implements Packet {
 	public void handle(IPayloadContext context) {
 		Player player = context.player();
 
-		Player target = player.level().getPlayerByUUID(playerUUID);
+		Player target = player.getServer().getPlayerList().getPlayer(playerUUID);
+		if (target == null) {
+			player.displayClientMessage(Component.translatable("argument.entity.notfound.player"), true);
+			return;
+		}
 		PlayerData targetPlayerData = PlayerData.get(target);
 		if(!targetPlayerData.getPartiesInvited().contains(party.getName())) {
 			targetPlayerData.addPartiesInvited(party.getName());
