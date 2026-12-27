@@ -31,8 +31,18 @@ public class GummiBlockProperties {
         PYRAMID,
         ROUND_CORNER,
         INNER_CORNER,
+        SQUARE_PYRAMID,
+        SQUARE_PYRAMID_BASE,
+        SQUARE_PYRAMID_TIP,
+        STEEP_WEDGE_BASE,
+        STEEP_WEDGE_TIP,
         AERO_WEDGE,
-        AERO_PLATE
+        AERO_PLATE;
+
+        /** Not the same shape once laid on its back, so an edge placement needs to tell both ways apart */
+        public boolean canLie() {
+            return this == STEEP_WEDGE_BASE || this == STEEP_WEDGE_TIP;
+        }
     }
 
     private GummiBlockProperties() {

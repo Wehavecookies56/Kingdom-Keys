@@ -264,6 +264,7 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Gummi_Block + ".stat.mobility", "Mobility: %s");
         add(Gummi_Block + ".stat.seats", "Seats: %s");
         add(Gummi_Block + ".place_corner", "Place in the bottom-left corner of the area for correct orientation");
+        add(Gummi_Block + ".sneak_lying", "Sneak while placing to lay it on its back");
         add(Gummi_Blueprint + ".blank", "(blank)");
         add(Gummi_Hangar + ".cant_place", "You can't place the Gummi Hangar here");
         add(Gummi_Hangar + ".stored_fuel", "Stored fuel: ");
@@ -855,6 +856,21 @@ public class LanguageENUS extends KKLanguageProvider {
         addTintedBlock(ModBlocks.gummiInnerCorners, "Angular/G-04 (Inner Corner %s)");
         addTintedBlock(ModBlocks.gummiShellInnerCorners, "Angular/Shell-G-04 (Inner Corner %s)");
         addTintedBlock(ModBlocks.gummiDispelInnerCorners, "Angular/Dispel-G-04 (Inner Corner %s)");
+        addTintedBlock(ModBlocks.gummiSquarePyramids, "Angular/G-05 (Square Pyramid %s)");
+        addTintedBlock(ModBlocks.gummiShellSquarePyramids, "Angular/Shell-G-05 (Square Pyramid %s)");
+        addTintedBlock(ModBlocks.gummiDispelSquarePyramids, "Angular/Dispel-G-05 (Square Pyramid %s)");
+        addTintedBlock(ModBlocks.gummiSquarePyramidBases, "Angular/G-06 (Square Pyramid Base %s)");
+        addTintedBlock(ModBlocks.gummiShellSquarePyramidBases, "Angular/Shell-G-06 (Square Pyramid Base %s)");
+        addTintedBlock(ModBlocks.gummiDispelSquarePyramidBases, "Angular/Dispel-G-06 (Square Pyramid Base %s)");
+        addTintedBlock(ModBlocks.gummiSquarePyramidTips, "Angular/G-07 (Square Pyramid Tip %s)");
+        addTintedBlock(ModBlocks.gummiShellSquarePyramidTips, "Angular/Shell-G-07 (Square Pyramid Tip %s)");
+        addTintedBlock(ModBlocks.gummiDispelSquarePyramidTips, "Angular/Dispel-G-07 (Square Pyramid Tip %s)");
+        addTintedBlock(ModBlocks.gummiSteepWedgeBases, "Angular/G-08 (Steep Wedge Base %s)");
+        addTintedBlock(ModBlocks.gummiShellSteepWedgeBases, "Angular/Shell-G-08 (Steep Wedge Base %s)");
+        addTintedBlock(ModBlocks.gummiDispelSteepWedgeBases, "Angular/Dispel-G-08 (Steep Wedge Base %s)");
+        addTintedBlock(ModBlocks.gummiSteepWedgeTips, "Angular/G-09 (Steep Wedge Tip %s)");
+        addTintedBlock(ModBlocks.gummiShellSteepWedgeTips, "Angular/Shell-G-09 (Steep Wedge Tip %s)");
+        addTintedBlock(ModBlocks.gummiDispelSteepWedgeTips, "Angular/Dispel-G-09 (Steep Wedge Tip %s)");
         //Cylindrical
         addTintedBlock(ModBlocks.gummiCylinders, "Cylindrical/G-01 (Cylinder %s)");
         addTintedBlock(ModBlocks.gummiShellCylinders, "Cylindrical/Shell-G-01 (Cylinder %s)");

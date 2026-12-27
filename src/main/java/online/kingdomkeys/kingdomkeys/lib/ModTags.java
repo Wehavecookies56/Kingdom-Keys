@@ -67,6 +67,11 @@ public class ModTags {
             GUMMI_BLOCK_ROUND_CORNER = item("gummi_block_round_corner"),
             GUMMI_BLOCK_CONE = item("gummi_block_cone"),
             GUMMI_BLOCK_DOME = item("gummi_block_dome"),
+            GUMMI_BLOCK_SQUARE_PYRAMID = item("gummi_block_square_pyramid"),
+            GUMMI_BLOCK_SQUARE_PYRAMID_BASE = item("gummi_block_square_pyramid_base"),
+            GUMMI_BLOCK_SQUARE_PYRAMID_TIP = item("gummi_block_square_pyramid_tip"),
+            GUMMI_BLOCK_STEEP_WEDGE_BASE = item("gummi_block_steep_wedge_base"),
+            GUMMI_BLOCK_STEEP_WEDGE_TIP = item("gummi_block_steep_wedge_tip"),
 
             GUMMI_SHELL_BLOCK_CUBE = item("gummi_shell_block_cube"),
             GUMMI_SHELL_BLOCK_WEDGE = item("gummi_shell_block_wedge"),
@@ -77,6 +82,11 @@ public class ModTags {
             GUMMI_SHELL_BLOCK_ROUND_CORNER = item("gummi_shell_block_round_corner"),
             GUMMI_SHELL_BLOCK_CONE = item("gummi_shell_block_cone"),
             GUMMI_SHELL_BLOCK_DOME = item("gummi_shell_block_dome"),
+            GUMMI_SHELL_BLOCK_SQUARE_PYRAMID = item("gummi_shell_block_square_pyramid"),
+            GUMMI_SHELL_BLOCK_SQUARE_PYRAMID_BASE = item("gummi_shell_block_square_pyramid_base"),
+            GUMMI_SHELL_BLOCK_SQUARE_PYRAMID_TIP = item("gummi_shell_block_square_pyramid_tip"),
+            GUMMI_SHELL_BLOCK_STEEP_WEDGE_BASE = item("gummi_shell_block_steep_wedge_base"),
+            GUMMI_SHELL_BLOCK_STEEP_WEDGE_TIP = item("gummi_shell_block_steep_wedge_tip"),
 
             GUMMI_DISPEL_BLOCK_CUBE = item("gummi_dispel_block_cube"),
             GUMMI_DISPEL_BLOCK_WEDGE = item("gummi_dispel_block_wedge"),
@@ -87,6 +97,11 @@ public class ModTags {
             GUMMI_DISPEL_BLOCK_ROUND_CORNER = item("gummi_dispel_block_round_corner"),
             GUMMI_DISPEL_BLOCK_CONE = item("gummi_dispel_block_cone"),
             GUMMI_DISPEL_BLOCK_DOME = item("gummi_dispel_block_dome"),
+            GUMMI_DISPEL_BLOCK_SQUARE_PYRAMID = item("gummi_dispel_block_square_pyramid"),
+            GUMMI_DISPEL_BLOCK_SQUARE_PYRAMID_BASE = item("gummi_dispel_block_square_pyramid_base"),
+            GUMMI_DISPEL_BLOCK_SQUARE_PYRAMID_TIP = item("gummi_dispel_block_square_pyramid_tip"),
+            GUMMI_DISPEL_BLOCK_STEEP_WEDGE_BASE = item("gummi_dispel_block_steep_wedge_base"),
+            GUMMI_DISPEL_BLOCK_STEEP_WEDGE_TIP = item("gummi_dispel_block_steep_wedge_tip"),
 
             GUMMI_BLOCK_BUBBLE = item("gummi_block_bubble"),
             GUMMI_BLOCK_MINI_HELM = item("gummi_block_mini_helm"),
@@ -95,9 +110,9 @@ public class ModTags {
             GUMMI_BLOCK_AERO_SQUARE = item("gummi_block_aero_square");
 
     public static final List<TagKey<Item>>
-            GUMMI_BLOCK_KEYS = List.of(GUMMI_BLOCK_CUBE, GUMMI_BLOCK_WEDGE, GUMMI_BLOCK_PYRAMID, GUMMI_BLOCK_INNER_CORNER, GUMMI_BLOCK_CYLINDER, GUMMI_BLOCK_PIE, GUMMI_BLOCK_ROUND_CORNER, GUMMI_BLOCK_CONE, GUMMI_BLOCK_DOME, GUMMI_BLOCK_AERO_SQUARE, GUMMI_BLOCK_AERO_TRIANGLE),
-            GUMMI_SHELL_BLOCK_KEYS = List.of(GUMMI_SHELL_BLOCK_CUBE, GUMMI_SHELL_BLOCK_WEDGE, GUMMI_SHELL_BLOCK_PYRAMID, GUMMI_SHELL_BLOCK_INNER_CORNER, GUMMI_SHELL_BLOCK_CYLINDER, GUMMI_SHELL_BLOCK_PIE, GUMMI_SHELL_BLOCK_ROUND_CORNER, GUMMI_SHELL_BLOCK_CONE, GUMMI_SHELL_BLOCK_DOME),
-            GUMMI_DISPEL_BLOCK_KEYS = List.of(GUMMI_DISPEL_BLOCK_CUBE, GUMMI_DISPEL_BLOCK_WEDGE, GUMMI_DISPEL_BLOCK_PYRAMID, GUMMI_DISPEL_BLOCK_INNER_CORNER, GUMMI_DISPEL_BLOCK_CYLINDER, GUMMI_DISPEL_BLOCK_PIE, GUMMI_DISPEL_BLOCK_ROUND_CORNER, GUMMI_DISPEL_BLOCK_CONE, GUMMI_DISPEL_BLOCK_DOME),
+            GUMMI_BLOCK_KEYS = List.of(GUMMI_BLOCK_CUBE, GUMMI_BLOCK_WEDGE, GUMMI_BLOCK_PYRAMID, GUMMI_BLOCK_INNER_CORNER, GUMMI_BLOCK_CYLINDER, GUMMI_BLOCK_PIE, GUMMI_BLOCK_ROUND_CORNER, GUMMI_BLOCK_CONE, GUMMI_BLOCK_DOME, GUMMI_BLOCK_SQUARE_PYRAMID, GUMMI_BLOCK_SQUARE_PYRAMID_BASE, GUMMI_BLOCK_SQUARE_PYRAMID_TIP, GUMMI_BLOCK_STEEP_WEDGE_BASE, GUMMI_BLOCK_STEEP_WEDGE_TIP, GUMMI_BLOCK_AERO_SQUARE, GUMMI_BLOCK_AERO_TRIANGLE),
+            GUMMI_SHELL_BLOCK_KEYS = List.of(GUMMI_SHELL_BLOCK_CUBE, GUMMI_SHELL_BLOCK_WEDGE, GUMMI_SHELL_BLOCK_PYRAMID, GUMMI_SHELL_BLOCK_INNER_CORNER, GUMMI_SHELL_BLOCK_CYLINDER, GUMMI_SHELL_BLOCK_PIE, GUMMI_SHELL_BLOCK_ROUND_CORNER, GUMMI_SHELL_BLOCK_CONE, GUMMI_SHELL_BLOCK_DOME, GUMMI_SHELL_BLOCK_SQUARE_PYRAMID, GUMMI_SHELL_BLOCK_SQUARE_PYRAMID_BASE, GUMMI_SHELL_BLOCK_SQUARE_PYRAMID_TIP, GUMMI_SHELL_BLOCK_STEEP_WEDGE_BASE, GUMMI_SHELL_BLOCK_STEEP_WEDGE_TIP),
+            GUMMI_DISPEL_BLOCK_KEYS = List.of(GUMMI_DISPEL_BLOCK_CUBE, GUMMI_DISPEL_BLOCK_WEDGE, GUMMI_DISPEL_BLOCK_PYRAMID, GUMMI_DISPEL_BLOCK_INNER_CORNER, GUMMI_DISPEL_BLOCK_CYLINDER, GUMMI_DISPEL_BLOCK_PIE, GUMMI_DISPEL_BLOCK_ROUND_CORNER, GUMMI_DISPEL_BLOCK_CONE, GUMMI_DISPEL_BLOCK_DOME, GUMMI_DISPEL_BLOCK_SQUARE_PYRAMID, GUMMI_DISPEL_BLOCK_SQUARE_PYRAMID_BASE, GUMMI_DISPEL_BLOCK_SQUARE_PYRAMID_TIP, GUMMI_DISPEL_BLOCK_STEEP_WEDGE_BASE, GUMMI_DISPEL_BLOCK_STEEP_WEDGE_TIP),
             GUMMI_DIFFERENT_BLOCK_KEYS = List.of(GUMMI_BLOCK_BUBBLE, GUMMI_BLOCK_MINI_HELM);
 
     public static TagKey<Item> getTagForMember(Utils.OrgMember member) {

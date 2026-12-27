@@ -24,9 +24,9 @@ public class GummiStatsProvider implements DataProvider {
 	public static Map<String, GummiStats> stats() {
 		Map<String, GummiStats> stats = new LinkedHashMap<>();
 
-		String[] shapes = {"cube", "wedge", "pyramid", "inner_corner", "cylinder", "pie", "round_corner", "cone", "dome"};
+		String[] shapes = {"cube", "wedge", "pyramid", "inner_corner", "cylinder", "pie", "round_corner", "cone", "dome", "square_pyramid", "square_pyramid_base", "square_pyramid_tip", "steep_wedge_base", "steep_wedge_tip"};
 		String[] tiers = {"gummi_", "shell_gummi_", "dispel_gummi_"};
-		int[][] armour = {{5, 3, 3, 4, 4, 4, 3, 3, 3}, {10, 5, 5, 7, 7, 7, 5, 5, 5}, {15, 7, 7, 12, 12, 12, 7, 7, 7}};
+		int[][] armour = {{5, 3, 3, 4, 4, 4, 3, 3, 3, 3, 4, 3, 4, 3}, {10, 5, 5, 7, 7, 7, 5, 5, 5, 5, 7, 5, 7, 5}, {15, 7, 7, 12, 12, 12, 7, 7, 7, 7, 12, 7, 12, 7}};
 
 		for (int tier = 0; tier < tiers.length; tier++) {
 			for (int shape = 0; shape < shapes.length; shape++) {

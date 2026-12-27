@@ -29,6 +29,10 @@
   * Its bucket is crafted with a water bucket and a Gravity or Zero Gravity spell.
   * It lifts players and mobs at the same speed they would sink in normal water, and its current pulls towards the waterfall.
   * Sneak to go down.
+* Five new gummi block shapes, in every color and with Shell and Dispel versions: Square Pyramid, Square Pyramid Base, Square Pyramid Tip, Steep Wedge Base and Steep Wedge Tip.
+  * Each base and tip are the two halves of a shape two blocks tall, so placing the tip on the base completes it.
+  * Sneak while placing a steep wedge to lay it on its back.
+  * Like the other shapes, they are made in the stonecutter and can be dyed.
 
 ## Changed:
 * Stored Gummi Ships are saved per player instead of in the Gummiphone, so there is no limit of one and losing the phone does not lose them.

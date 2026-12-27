@@ -48,11 +48,13 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     private static final double AERO_MIN = 0.4, AERO_MAX = 0.6;
     // Built once per shape, facing and quarter rather than per query
     private static final Map<GummiBlockProperties.Shape, Map<Direction, Map<Quarter, VoxelShape>>> SHAPES = new EnumMap<>(GummiBlockProperties.Shape.class);
+    // The same for shapes that can also be laid on their back
+    private static final Map<GummiBlockProperties.Shape, Map<Direction, Map<Quarter, VoxelShape>>> LYING_SHAPES = new EnumMap<>(GummiBlockProperties.Shape.class);
     // Face placed shapes key off FACING alone, including up and down, so they need their own table
-    private static final Map<Direction, VoxelShape> SLAB_SHAPES = new EnumMap<>(Direction.class);
+    private static final Map<GummiBlockProperties.Shape, Map<Direction, VoxelShape>> FACING_SHAPES = new EnumMap<>(GummiBlockProperties.Shape.class);
     // Corner placed shapes key off CORNER and HALF instead
     private static final Map<GummiBlockProperties.Shape, Map<Corner, Map<Half, VoxelShape>>> CORNER_SHAPES = new EnumMap<>(GummiBlockProperties.Shape.class);
-    /** Facing and quarter folded onto one representative per group of orientations that look the same */
+    /** Facing, quarter and steepness folded onto one representative per group of orientations that look the same */
     private static final Map<GummiBlockProperties.Shape, int[]> EDGE_CANONICAL = new EnumMap<>(GummiBlockProperties.Shape.class);
 
     static {
@@ -61,22 +63,53 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 new double[]{0.5, 0, 0, 1, 0.5, 1}
         );
 
-        register(GummiBlockProperties.Shape.WEDGE, wedge);
+        register(SHAPES, GummiBlockProperties.Shape.WEDGE, wedge);
 
-        register(GummiBlockProperties.Shape.PIE, wedge);
+        register(SHAPES, GummiBlockProperties.Shape.PIE, wedge);
 
-        register(GummiBlockProperties.Shape.AERO_WEDGE, List.of(
+        register(SHAPES, GummiBlockProperties.Shape.AERO_WEDGE, List.of(
                 new double[]{0, 0, AERO_MIN, 0.5, 1, AERO_MAX},
                 new double[]{0.5, 0, AERO_MIN, 1, 0.5, AERO_MAX}
         ));
 
-        register(GummiBlockProperties.Shape.AERO_PLATE, List.of(new double[]{0, 0, AERO_MIN, 1, 1, AERO_MAX}));
+        register(SHAPES, GummiBlockProperties.Shape.AERO_PLATE, List.of(new double[]{0, 0, AERO_MIN, 1, 1, AERO_MAX}));
 
-        List<double[]> slab = List.of(new double[]{0, 0, 0, 1, 0.5, 1});
+        register(SHAPES, GummiBlockProperties.Shape.STEEP_WEDGE_BASE, List.of(
+                new double[]{0, 0, 0, 1, 0.5, 1},
+                new double[]{0, 0.5, 0, 0.75, 1, 1}
+        ));
 
-        for (Direction facing : Direction.values()) {
-            SLAB_SHAPES.put(facing, buildRotated(slab, slabXRotation(facing), slabYRotation(facing)));
-        }
+        register(LYING_SHAPES, GummiBlockProperties.Shape.STEEP_WEDGE_BASE, List.of(
+                new double[]{0, 0, 0, 0.5, 1, 1},
+                new double[]{0.5, 0, 0, 1, 0.75, 1}
+        ));
+
+        register(SHAPES, GummiBlockProperties.Shape.STEEP_WEDGE_TIP, List.of(
+                new double[]{0, 0, 0, 0.5, 0.5, 1},
+                new double[]{0, 0.5, 0, 0.25, 1, 1}
+        ));
+
+        register(LYING_SHAPES, GummiBlockProperties.Shape.STEEP_WEDGE_TIP, List.of(
+                new double[]{0, 0, 0, 0.5, 0.5, 1},
+                new double[]{0.5, 0, 0, 1, 0.25, 1}
+        ));
+
+        registerFacing(GummiBlockProperties.Shape.SLAB, List.of(new double[]{0, 0, 0, 1, 0.5, 1}));
+
+        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID, List.of(
+                new double[]{0, 0, 0, 1, 0.5, 1},
+                new double[]{0.25, 0.5, 0.25, 0.75, 1, 0.75}
+        ));
+
+        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID_BASE, List.of(
+                new double[]{0, 0, 0, 1, 0.5, 1},
+                new double[]{0.125, 0.5, 0.125, 0.875, 1, 0.875}
+        ));
+
+        registerFacing(GummiBlockProperties.Shape.SQUARE_PYRAMID_TIP, List.of(
+                new double[]{0.25, 0, 0.25, 0.75, 0.5, 0.75},
+                new double[]{0.375, 0.5, 0.375, 0.625, 1, 0.625}
+        ));
 
         registerCorner(GummiBlockProperties.Shape.PYRAMID, List.of(
                 new double[]{0, 0, 0.5, 0.5, 1, 1},
@@ -95,7 +128,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 new double[]{0, 0.5, 0, 0.5, 1, 0.5}
         ));
 
-        SHAPES.forEach((shape, byFacing) -> EDGE_CANONICAL.put(shape, foldEdge(byFacing)));
+        SHAPES.keySet().forEach(shape -> EDGE_CANONICAL.put(shape, foldEdge(shape)));
     }
 
     /**
@@ -103,17 +136,21 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
      * same wedge whichever of the two ways round you place it. The player cannot tell them apart, but the
      * blueprint comparison could, so each group of identical orientations is folded onto one representative.
      */
-    private static int[] foldEdge(Map<Direction, Map<Quarter, VoxelShape>> byFacing) {
-        int[] canonical = new int[16];
-        VoxelShape[] shapes = new VoxelShape[16];
+    private static int[] foldEdge(GummiBlockProperties.Shape shape) {
+        int[] canonical = new int[shape.canLie() ? 32 : 16];
+        VoxelShape[] shapes = new VoxelShape[canonical.length];
 
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             for (Quarter quarter : Quarter.values()) {
-                shapes[edgeIndex(facing, quarter)] = byFacing.get(facing).get(quarter);
+                shapes[edgeIndex(facing, quarter)] = SHAPES.get(shape).get(facing).get(quarter);
+
+                if (shape.canLie()) {
+                    shapes[16 + edgeIndex(facing, quarter)] = LYING_SHAPES.get(shape).get(facing).get(quarter);
+                }
             }
         }
 
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < canonical.length; i++) {
             canonical[i] = i;
 
             for (int seen = 0; seen < i; seen++) {
@@ -142,10 +179,16 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             return state;
         }
 
-        int folded = table[edgeIndex(state.getValue(HORIZONTAL_FACING), state.getValue(QUARTER))];
+        int index = edgeIndex(state.getValue(HORIZONTAL_FACING), state.getValue(QUARTER));
+        int folded = table[isLying(state) ? 16 + index : index];
 
-        return state.setValue(HORIZONTAL_FACING, Direction.from2DDataValue(folded / 4))
-                .setValue(QUARTER, Quarter.values()[folded % 4]);
+        return state.setValue(HORIZONTAL_FACING, Direction.from2DDataValue(folded % 16 / 4))
+                .setValue(QUARTER, Quarter.values()[folded % 4])
+                .trySetValue(STEEP, folded < 16);
+    }
+
+    public static boolean isLying(BlockState state) {
+        return state.hasProperty(STEEP) && !state.getValue(STEEP);
     }
 
     /** Whether two states would be indistinguishable once placed, which is what a blueprint should ask */
@@ -159,6 +202,16 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         }
 
         return gummi.canonical(placed).equals(gummi.canonical(wanted));
+    }
+
+    private static void registerFacing(GummiBlockProperties.Shape shape, List<double[]> base) {
+        Map<Direction, VoxelShape> byFacing = new EnumMap<>(Direction.class);
+
+        for (Direction facing : Direction.values()) {
+            byFacing.put(facing, buildRotated(base, facingXRotation(facing), facingYRotation(facing)));
+        }
+
+        FACING_SHAPES.put(shape, byFacing);
     }
 
     private static void registerCorner(GummiBlockProperties.Shape shape, List<double[]> base) {
@@ -193,7 +246,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     }
 
     /** Matches the rotations the generated blockstate gives each facing for face placed blocks */
-    private static int slabXRotation(Direction facing) {
+    private static int facingXRotation(Direction facing) {
         return switch (facing) {
             case UP -> 0;
             case DOWN -> 180;
@@ -201,7 +254,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         };
     }
 
-    private static int slabYRotation(Direction facing) {
+    private static int facingYRotation(Direction facing) {
         return switch (facing) {
             case EAST -> 90;
             case SOUTH -> 180;
@@ -210,7 +263,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         };
     }
 
-    private static void register(GummiBlockProperties.Shape shape, List<double[]> base) {
+    private static void register(Map<GummiBlockProperties.Shape, Map<Direction, Map<Quarter, VoxelShape>>> shapes, GummiBlockProperties.Shape shape, List<double[]> base) {
         Map<Direction, Map<Quarter, VoxelShape>> byFacing = new EnumMap<>(Direction.class);
 
         for (Direction facing : Direction.Plane.HORIZONTAL) {
@@ -223,7 +276,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             byFacing.put(facing, byQuarter);
         }
 
-        SHAPES.put(shape, byFacing);
+        shapes.put(shape, byFacing);
     }
 
     //Outline shape, disable to restore back to full blocks
@@ -263,14 +316,16 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             return byCorner.get(state.getValue(CORNER)).get(state.getValue(HALF));
         }
 
-        if (shape == GummiBlockProperties.Shape.SLAB) {
-            return state.hasProperty(FACING) ? SLAB_SHAPES.get(state.getValue(FACING)) : SLAB_SHAPES.get(Direction.UP);
+        Map<Direction, VoxelShape> byFacing = FACING_SHAPES.get(shape);
+
+        if (byFacing != null) {
+            return byFacing.get(state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP);
         }
 
-        Map<Direction, Map<Quarter, VoxelShape>> byFacing = SHAPES.get(shape);
+        Map<Direction, Map<Quarter, VoxelShape>> byEdge = (isLying(state) ? LYING_SHAPES : SHAPES).get(shape);
 
-        if (byFacing != null && state.hasProperty(HORIZONTAL_FACING) && state.hasProperty(QUARTER)) {
-            return byFacing.get(state.getValue(HORIZONTAL_FACING)).get(state.getValue(QUARTER));
+        if (byEdge != null && state.hasProperty(HORIZONTAL_FACING) && state.hasProperty(QUARTER)) {
+            return byEdge.get(state.getValue(HORIZONTAL_FACING)).get(state.getValue(QUARTER));
         }
 
         return null;
@@ -324,6 +379,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     public static final EnumProperty<Corner> CORNER = EnumProperty.create("corner", Corner.class);
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final EnumProperty<Quarter> QUARTER = EnumProperty.create("quarter", Quarter.class);
+    public static final BooleanProperty STEEP = BooleanProperty.create("steep");
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -340,7 +396,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         this.shape = gummiProperties.shape;
         properties = switch (placementType) {
             case STANDARD -> List.of();
-            case EDGE -> List.of(HORIZONTAL_FACING, QUARTER);
+            case EDGE -> shape.canLie() ? List.of(HORIZONTAL_FACING, QUARTER, STEEP) : List.of(HORIZONTAL_FACING, QUARTER);
             case CORNER -> List.of(HALF, CORNER);
             case END -> List.of(FACING);
             case PILLAR -> List.of(AXIS);
@@ -418,7 +474,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             newState = switch (placementType) {
                 case END -> newState.setValue(FACING, state.getValue(FACING));
                 case STANDARD -> newState;
-                case EDGE -> newState.setValue(HORIZONTAL_FACING, state.getValue(HORIZONTAL_FACING)).setValue(QUARTER, state.getValue(QUARTER));
+                case EDGE -> b.withPropertiesOf(state);
                 case CORNER -> newState.setValue(CORNER, state.getValue(CORNER)).setValue(HALF, state.getValue(HALF));
                 case PILLAR -> newState.setValue(AXIS, state.getValue(AXIS));
                 case MULTIBLOCK2x1x2 -> state;
@@ -502,14 +558,15 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         return switch (placementType) {
             case STANDARD -> super.getStateForPlacement(context);
             case EDGE -> {
+                BlockState edge = this.defaultBlockState().setValue(HORIZONTAL_FACING, facing).trySetValue(STEEP, !context.isSecondaryUseActive());
                 if (direction == Direction.DOWN || direction == Direction.UP) {
-                    yield canonical(this.defaultBlockState().setValue(HORIZONTAL_FACING, context.getHorizontalDirection()).setValue(QUARTER, direction == Direction.DOWN ? Quarter.TOP : Quarter.BOTTOM));
+                    yield canonical(edge.setValue(QUARTER, direction == Direction.DOWN ? Quarter.TOP : Quarter.BOTTOM));
                 } else {
                     Quarter quarter = getQuarter(context);
                     if ((quarter == Quarter.LEFT || quarter == Quarter.RIGHT) && (direction == Direction.WEST || direction == Direction.SOUTH)) {
                         quarter = quarter.opposite();
                     }
-                    yield canonical(this.defaultBlockState().setValue(HORIZONTAL_FACING, context.getHorizontalDirection()).setValue(QUARTER, quarter));
+                    yield canonical(edge.setValue(QUARTER, quarter));
                 }
             }
             case CORNER -> {
@@ -890,6 +947,9 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.shape_size_2x2x2").withStyle(ChatFormatting.GRAY));
             }
             tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.place_corner").withStyle(ChatFormatting.GRAY));
+        }
+        if (shape.canLie()) {
+            tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.sneak_lying").withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

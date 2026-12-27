@@ -315,6 +315,7 @@ public class LanguageESES extends KKLanguageProvider {
         add("kingdomkeys.gummi.block.stat.mobility", "Movilidad: %s");
         add("kingdomkeys.gummi.block.stat.seats", "Asientos: %s");
         add("kingdomkeys.gummi.block.place_corner", "Colócalo en la esquina inferior izquierda del área para orientarlo correctamente");
+        add("kingdomkeys.gummi.block.sneak_lying", "Agáchate al colocarlo para ponerlo tumbado");
         add("kingdomkeys.gummi.blueprint.blank", "(en blanco)");
         add("kingdomkeys.gummi.hangar.cant_place", "No puedes colocar el Hangar Gummi aquí");
         add("kingdomkeys.gummi.hangar.stored_fuel", "Combustible almacenado: ");
@@ -1133,6 +1134,21 @@ public class LanguageESES extends KKLanguageProvider {
         addTintedBlock(ModBlocks.gummiInnerCorners, "Gummi Angular (Esquina interior %s)");
         addTintedBlock(ModBlocks.gummiShellInnerCorners, "Gummi Escudo (Esquina interior %s)");
         addTintedBlock(ModBlocks.gummiDispelInnerCorners, "Gummi Antimagia (Esquina interior %s)");
+        addTintedBlock(ModBlocks.gummiSquarePyramids, "Gummi Angular (Pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiShellSquarePyramids, "Gummi Escudo (Pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiDispelSquarePyramids, "Gummi Antimagia (Pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiSquarePyramidBases, "Gummi Angular (Base de pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiShellSquarePyramidBases, "Gummi Escudo (Base de pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiDispelSquarePyramidBases, "Gummi Antimagia (Base de pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiSquarePyramidTips, "Gummi Angular (Punta de pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiShellSquarePyramidTips, "Gummi Escudo (Punta de pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiDispelSquarePyramidTips, "Gummi Antimagia (Punta de pirámide cuadrada %s)");
+        addTintedBlock(ModBlocks.gummiSteepWedgeBases, "Gummi Angular (Base de cuña empinada %s)");
+        addTintedBlock(ModBlocks.gummiShellSteepWedgeBases, "Gummi Escudo (Base de cuña empinada %s)");
+        addTintedBlock(ModBlocks.gummiDispelSteepWedgeBases, "Gummi Antimagia (Base de cuña empinada %s)");
+        addTintedBlock(ModBlocks.gummiSteepWedgeTips, "Gummi Angular (Punta de cuña empinada %s)");
+        addTintedBlock(ModBlocks.gummiShellSteepWedgeTips, "Gummi Escudo (Punta de cuña empinada %s)");
+        addTintedBlock(ModBlocks.gummiDispelSteepWedgeTips, "Gummi Antimagia (Punta de cuña empinada %s)");
         //Tubulares
         addTintedBlock(ModBlocks.gummiCylinders, "Gummi Tubular (Cilindro %s)");
         addTintedBlock(ModBlocks.gummiShellCylinders, "Gummi Escudo (Cilindro %s)");

@@ -80,8 +80,9 @@ public class BlockStates extends BlockStateProvider {
 						ConfiguredModel.Builder<?> builder = ConfiguredModel.builder();
 						Quarter quarter = blockState.getValue(GummiBlockBase.QUARTER);
 						Direction facing = blockState.getValue(GummiBlockBase.HORIZONTAL_FACING);
+						String modelPath = GummiBlockBase.isLying(blockState) ? path + "_lying" : path;
 
-						builder.modelFile(new ModelFile.ExistingModelFile(KingdomKeys.rl(path), models().existingFileHelper));
+						builder.modelFile(new ModelFile.ExistingModelFile(KingdomKeys.rl(modelPath), models().existingFileHelper));
 
 						int x = switch (quarter) {
 							case TOP -> 180;
