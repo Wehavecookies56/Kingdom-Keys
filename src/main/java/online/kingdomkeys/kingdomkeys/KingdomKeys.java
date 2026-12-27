@@ -93,6 +93,7 @@ import online.kingdomkeys.kingdomkeys.world.dimension.castle_oblivion.system.reg
 import online.kingdomkeys.kingdomkeys.world.dimension.castle_oblivion.system.registry.ModRoomModifiers;
 import online.kingdomkeys.kingdomkeys.world.features.ModFeatures;
 import online.kingdomkeys.kingdomkeys.world.structure.ModStructures;
+import online.kingdomkeys.kingdomkeys.world.worldmap.GummiEnemySpawner;
 import online.kingdomkeys.kingdomkeys.world.worldmap.GummiWorldLoader;
 import online.kingdomkeys.kingdomkeys.world.worldmap.WorldMap;
 import org.apache.logging.log4j.LogManager;
@@ -209,6 +210,7 @@ public class KingdomKeys {
 		NeoForge.EVENT_BUS.register(this);
 		NeoForge.EVENT_BUS.register(new CastleOblivionHandler());
 		NeoForge.EVENT_BUS.register(new WorldMap());
+		NeoForge.EVENT_BUS.register(new GummiEnemySpawner());
 		//MinecraftForge.EVENT_BUS.register(new APITests());
 
 		modContainer.registerConfig(ModConfig.Type.CLIENT, ModConfigs.CLIENT_SPEC, MODID + "/client.toml");

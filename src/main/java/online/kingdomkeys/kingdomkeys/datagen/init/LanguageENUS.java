@@ -115,6 +115,8 @@ public class LanguageENUS extends KKLanguageProvider {
 
         //SERVER
         addConfigKey(ModConfigs.getServerConfig().gummiShipFuelSystem, "Gummi fuel system");
+        addConfigKey(ModConfigs.getServerConfig().gummiEnemies, "Gummi enemies");
+        addConfigKey(ModConfigs.getServerConfig().gummiCrashDamage, "Gummi crash damage");
         addConfigKey(ModConfigs.getServerConfig().gummiFuelDoublingWeight, "Gummi weight for double fuel");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarAutoBuild, "Hangar builds blueprints");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarBuildCost, "Energy per placed block");
@@ -2450,6 +2452,7 @@ public class LanguageENUS extends KKLanguageProvider {
         addEntityType(ModEntities.TYPE_BLAST_BLOX,"Primed Blast Blox");
         addEntityType(ModEntities.TYPE_PAIR_BLOX, "Pair Blox");
         addEntityType(ModEntities.TYPE_GUMMI_PIECE, "Gummi Piece");
+        addEntityType(ModEntities.TYPE_GUMMI_ENEMY, "Heartless Ship");
 
         addEntityType(ModEntities.TYPE_BLIZZARD, "Blizzard");
         addEntityType(ModEntities.TYPE_FIRE, "Fire");

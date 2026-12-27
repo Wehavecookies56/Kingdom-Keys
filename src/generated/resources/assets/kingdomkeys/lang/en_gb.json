@@ -20,5 +20,8 @@
   "jei.info.kingdomkeys.organization_weapons": "As an Organisation member you can unlock weapons within the equipment menu by spending hearts gained from kills, you will earn 2x hearts from using a weapon from your chosen member. Summon the weapons using the summon key.",
   "jei.info.kingdomkeys.proof_of_heart": "Obtained from defeating the Ender Dragon, use this to leave the Organisation.",
   "kingdomkeys.heartless_form.merged.sub": "You are now part of the Organisation XIII",
-  "stats.levelUpDef": "Defence Increased!"
+  "stats.levelUpDef": "Defence Increased!",
+  "entity.kingdomkeys.gummi_enemy": "Heartless Ship",
+  "kingdomkeys.config.gummi_enemies": "Gummi enemies",
+  "kingdomkeys.config.gummi_crash_damage": "Gummi crash damage"
 }

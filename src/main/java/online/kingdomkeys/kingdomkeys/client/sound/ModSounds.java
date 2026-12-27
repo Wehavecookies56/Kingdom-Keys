@@ -48,6 +48,8 @@ public class ModSounds {
             buy = registerSound("buy"),
             gummiPlace = registerSound("gummi_place"),
             gummiRemove = registerSound("gummi_remove"),
+            gummiEngine = registerSound("gummi_engine"),
+            gummiBoost = registerSound("gummi_boost"),
 			guard = registerSound("guard"),
             aerialRecovery = registerSound("aerial_recovery"),
             flowmotionLoop = registerSound("flowmotion_loop"),

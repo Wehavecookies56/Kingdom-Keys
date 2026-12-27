@@ -804,14 +804,14 @@ public class Utils {
 	}
 
 	public static GummiStructure resizeStructure(GummiStructure original, int newSize) {
-		int oldSize = original.getWidth();
+		int width = original.getWidth(), height = original.getHeight(), depth = original.getDepth();
 		int[] bounds = occupiedBounds(original);
 
 		// Padding is added or taken off evenly on both sides, so the ship keeps its place over the plate
-		int centred = (newSize - oldSize) / 2;
-		int offsetX = centred,
+		int centredX = (newSize - width) / 2, centredZ = (newSize - depth) / 2;
+		int offsetX = centredX,
 			offsetY = 0,
-			offsetZ = centred;
+			offsetZ = centredZ;
 
 		if (bounds != null) {
 			if (!fits(bounds, newSize)) {
@@ -819,18 +819,18 @@ public class Utils {
 			}
 
 			// The even trim is what is wanted, but a ship sitting off to one side of its cube gets pushed until it fits
-			offsetX = fitOffset(centred, bounds[0], bounds[1], newSize);
+			offsetX = fitOffset(centredX, bounds[0], bounds[1], newSize);
 			offsetY = fitOffset(0, bounds[2], bounds[3], newSize);
-			offsetZ = fitOffset(centred, bounds[4], bounds[5], newSize);
+			offsetZ = fitOffset(centredZ, bounds[4], bounds[5], newSize);
 		}
 
 		GummiStructure resized = new GummiStructure(original.getOwnerID(), original.getName(), newSize, newSize, newSize);
 		BlockState[][][] oldBlocks = original.getBlocks();
 		BlockState[][][] newBlocks = resized.getBlocks();
 
-		for (int x = 0; x < oldSize; x++) {
-			for (int y = 0; y < oldSize; y++) {
-				for (int z = 0; z < oldSize; z++) {
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				for (int z = 0; z < depth; z++) {
 					int nx = x + offsetX, ny = y + offsetY, nz = z + offsetZ;
 					if (nx < 0 || ny < 0 || nz < 0 || nx >= newSize || ny >= newSize || nz >= newSize) {
 						continue;
@@ -860,7 +860,7 @@ public class Utils {
 	}
 
 	/** The corners of the box the ship's blocks take up, as min/max per axis, or null if it is empty */
-	private static int[] occupiedBounds(GummiStructure structure) {
+	public static int[] occupiedBounds(GummiStructure structure) {
 		int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
 		int maxX = -1, maxY = -1, maxZ = -1;
 

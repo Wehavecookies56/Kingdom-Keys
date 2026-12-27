@@ -183,10 +183,32 @@ public class ItemGetGui extends OverlayBase {
 
     public void addItemsToDisplay(List<ItemStack> stacks, boolean mini) {
         if (mini) {
-            stacks.stream().filter(stack -> !stack.isEmpty()).forEach(miniQueue::add);
+            stacks.stream().filter(stack -> !stack.isEmpty()).forEach(this::addMini);
         } else {
             items.addAll(stacks);
         }
+    }
+
+    /** Adds up with the same item if it is showing or waiting, so the queue stays short */
+    private void addMini(ItemStack stack) {
+        // One already fading out to make room for the next is left alone, or the new amount would hardly be seen
+        boolean canGrow = miniQueue.isEmpty() || miniTicks <= miniLife() - MINI_FADE_TICKS;
+        if (miniCurrent != null && canGrow && ItemStack.isSameItemSameComponents(miniCurrent, stack)) {
+            miniCurrent.grow(stack.getCount());
+            if (miniQueue.isEmpty()) {
+                miniTicks = Math.min(miniTicks, MINI_SLIDE_TICKS);
+            }
+            return;
+        }
+
+        for (ItemStack queued : miniQueue) {
+            if (ItemStack.isSameItemSameComponents(queued, stack)) {
+                queued.grow(stack.getCount());
+                return;
+            }
+        }
+        // In singleplayer these are the server's own stacks
+        miniQueue.add(stack.copy());
     }
 
     public void clearItems() {

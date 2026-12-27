@@ -6,8 +6,36 @@ import java.util.List;
 
 public class GummiEngineBlock extends GummiBlockBase {
 
-    public GummiEngineBlock(GummiBlockProperties gummiProperties) {
+    /** The hotter it burns, the closer to violet: small engines stay at a reddish orange */
+    public enum FlameColours {
+        WARM(0xFFF0D2, 0xFF6440, 0xFF2814),
+        HOT(0xFFEBFF, 0xEB5AFF, 0x5A50FF);
+
+        public final int core, body, halo;
+
+        FlameColours(int core, int body, int halo) {
+            this.core = core;
+            this.body = body;
+            this.halo = halo;
+        }
+    }
+
+    /**
+     * How its flame looks
+     * @param depth Where it starts, from the centre of the block at the nozzle towards the opening: the lower, the deeper inside
+     * @param radius How wide it gets, in blocks
+     */
+    public record Flame(double depth, float radius, FlameColours colours) {}
+
+    private final Flame flame;
+
+    public GummiEngineBlock(GummiBlockProperties gummiProperties, Flame flame) {
         super(gummiProperties);
+        this.flame = flame;
+    }
+
+    public Flame getFlame() {
+        return flame;
     }
 
     @Override

@@ -1,9 +1,11 @@
 package online.kingdomkeys.kingdomkeys.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -12,23 +14,24 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
-import online.kingdomkeys.kingdomkeys.block.ModBlocks;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiEngineBlock;
+import online.kingdomkeys.kingdomkeys.client.GummiShipClientEffects;
 import online.kingdomkeys.kingdomkeys.entity.GummiShipEntity;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -37,17 +40,15 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 		super(context);
 	}
 
-	private static final double MOVING_THRESHOLD_SQR = 0.0025D; // ~0.05 blocks/tick before particles kick in
 	private static final Map<Integer, CachedShipMesh> MESH_CACHE = new HashMap<>();
 
-	private record Exhaust(Vec3 pos, double spread, int flames) {}
+	/** Where the flame starts, inside the nozzle, and which way it comes out */
+	private record Exhaust(Vec3 pos, Direction out, GummiEngineBlock.Flame flame) {}
 
 	private static final class CachedShipMesh {
 		final Map<RenderType, VertexBuffer> buffers;
 		final List<Exhaust> engineLocalPositions;
-		// Where each nozzle last bursted, in world space
-		final Vec3[] lastExhaust;
-		long lastBurstTick = Long.MIN_VALUE;
+		float flameLength, flameTime;
 		final GummiStructure builtFrom;
 		final boolean xEven;
 		final boolean zEven;
@@ -55,7 +56,6 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 		CachedShipMesh(Map<RenderType, VertexBuffer> buffers, List<Exhaust> engineLocalPositions, GummiStructure builtFrom, boolean xEven, boolean zEven) {
 			this.buffers = buffers;
 			this.engineLocalPositions = engineLocalPositions;
-			this.lastExhaust = new Vec3[engineLocalPositions.size()];
 			this.builtFrom = builtFrom;
 			this.xEven = xEven;
 			this.zEven = zEven;
@@ -110,9 +110,6 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 			MESH_CACHE.put(entityIn.getId(), cached);
 		}
 
-		boolean spawnParticles = entityIn.isThrusting() && entityIn.getFuel() > 0 && entityIn.getDeltaMovement().lengthSqr() >= MOVING_THRESHOLD_SQR;
-		Vec3 camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-
 		matrixStackIn.pushPose();
 		{
 			int w = entityIn.structure.getWidth();
@@ -129,12 +126,6 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 			}
 			matrixStackIn.translate(-w / 2.0, 0, -d / 2.0);
 
-			if (spawnParticles) {
-				emitExhaust(entityIn, cached, matrixStackIn, camPos);
-			} else {
-				java.util.Arrays.fill(cached.lastExhaust, null);
-			}
-
 			Matrix4f pose = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(matrixStackIn.last().pose());
 			Matrix4f projectionMatrix = RenderSystem.getProjectionMatrix();
 			for (Map.Entry<RenderType, VertexBuffer> entry : cached.buffers.entrySet()) {
@@ -146,24 +137,116 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 				VertexBuffer.unbind();
 				renderType.clearRenderState();
 			}
+
+			drawFlames(entityIn, cached, partialTicks, matrixStackIn);
 		}
 		matrixStackIn.popPose();
 	}
 
-	private static final double VERNIER_SPREAD = 0.06D, THRUSTER_SPREAD = 0.2D, FLARE_SPREAD = 0.15D, BIG_SPREAD = 0.45D;
+	// How long the flame is with the engines idle, at full power and boosting
+	private static final float IDLE_LENGTH = 0.5F, FULL_LENGTH = 2.5F, BOOST_LENGTH = 7F;
+	private static final int FLAME_SIDES = 12;
+
+	private void drawFlames(GummiShipEntity ship, CachedShipMesh cached, float partialTicks, PoseStack poseStack) {
+		float time = ship.tickCount + partialTicks;
+		boolean running = ship.isVehicle() && ship.getFuel() > 0;
+		boolean ownBoost = Minecraft.getInstance().player.getVehicle() == ship && GummiShipClientEffects.isBoosting();
+		float wanted = !running ? 0F : ownBoost || ship.isBoosting() ? BOOST_LENGTH : Mth.lerp(ship.getEnginePower(), IDLE_LENGTH, FULL_LENGTH);
+		// Eased by the time passed, so it grows the same at any frame rate
+		cached.flameLength = Mth.lerp(Mth.clamp((time - cached.flameTime) * 0.3F, 0F, 1F), cached.flameLength, wanted);
+		cached.flameTime = time;
+		if (cached.flameLength < 0.05F || cached.engineLocalPositions.isEmpty()) {
+			return;
+		}
+
+		// Drawn here and not through a RenderType, as those write depth: each layer would then cut off the ones behind it
+		BufferBuilder consumer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+		for (int e = 0; e < cached.engineLocalPositions.size(); e++) {
+			Exhaust exhaust = cached.engineLocalPositions.get(e);
+			GummiEngineBlock.FlameColours colours = exhaust.flame().colours();
+			float radius = exhaust.flame().radius();
+			float length = cached.flameLength * (0.6F + radius) * (1F + 0.08F * Mth.sin(time * 2.3F + e * 1.7F));
+
+			poseStack.pushPose();
+			{
+				poseStack.translate(exhaust.pos().x, exhaust.pos().y, exhaust.pos().z);
+				// Flames are drawn along Z
+				poseStack.mulPose(new Quaternionf().rotationTo(Direction.SOUTH.step(), exhaust.out().step()));
+				Matrix4f m = poseStack.last().pose();
+				// Inside out, or the outer layers would hide the inner ones
+				cone(consumer, m, radius * 0.35F, length * 0.55F, colours.core, 220);
+				cone(consumer, m, radius * 0.65F, length * 0.8F, colours.body, 120);
+				cone(consumer, m, radius, length, colours.halo, 70);
+
+				// Round glow over the nozzle, turned to the camera, which sits at the origin before the model's transforms
+				Vector3f towards = new Matrix4f(m).invert().transformPosition(new Vector3f()).sub(0F, 0F, radius * 0.5F).normalize();
+				Vector3f side = new Vector3f(towards).cross(0F, 1F, 0F).normalize();
+				Vector3f up = new Vector3f(side).cross(towards).normalize();
+				glow(consumer, m, side, up, radius * 0.8F, radius * 0.5F, colours.core, 170);
+				glow(consumer, m, side, up, radius * 1.4F, radius * 0.8F, colours.body, 90);
+			}
+			poseStack.popPose();
+		}
+
+		RenderSystem.enableBlend();
+		// Additive
+		RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+		RenderSystem.depthMask(false);
+		RenderSystem.enableDepthTest();
+		RenderSystem.setShader(GameRenderer::getPositionColorShader);
+		BufferUploader.drawWithShader(consumer.buildOrThrow());
+		RenderSystem.depthMask(true);
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.disableBlend();
+	}
+
+	/** A flame along Z: swells just past the nozzle and fades to a point */
+	private static void cone(VertexConsumer consumer, Matrix4f m, float radius, float length, int colour, int alpha) {
+		ring(consumer, m, 0F, radius * 0.75F, alpha, length * 0.22F, radius, alpha * 0.75F, colour);
+		ring(consumer, m, length * 0.22F, radius, alpha * 0.75F, length, 0F, 0F, colour);
+	}
+
+	private static void ring(VertexConsumer consumer, Matrix4f m, float fromZ, float fromRadius, float fromAlpha, float toZ, float toRadius, float toAlpha, int colour) {
+		int from = FastColor.ARGB32.color((int) fromAlpha, colour), to = FastColor.ARGB32.color((int) toAlpha, colour);
+		for (int i = 0; i < FLAME_SIDES; i++) {
+			float a = Mth.TWO_PI * i / FLAME_SIDES, b = Mth.TWO_PI * (i + 1) / FLAME_SIDES;
+			consumer.addVertex(m, Mth.cos(a) * fromRadius, Mth.sin(a) * fromRadius, fromZ).setColor(from);
+			consumer.addVertex(m, Mth.cos(b) * fromRadius, Mth.sin(b) * fromRadius, fromZ).setColor(from);
+			consumer.addVertex(m, Mth.cos(b) * toRadius, Mth.sin(b) * toRadius, toZ).setColor(to);
+			consumer.addVertex(m, Mth.cos(a) * toRadius, Mth.sin(a) * toRadius, toZ).setColor(to);
+		}
+	}
+
+	private static void glow(VertexConsumer consumer, Matrix4f m, Vector3f side, Vector3f up, float radius, float back, int colour, int alpha) {
+		int middle = FastColor.ARGB32.color(alpha, colour), rim = FastColor.ARGB32.color(0, colour);
+		Vector3f centre = new Vector3f(0F, 0F, back);
+		for (int i = 0; i < FLAME_SIDES; i++) {
+			Vector3f a = rimPoint(centre, side, up, radius, i), b = rimPoint(centre, side, up, radius, i + 1);
+			// A wedge of the disc as a quad, its two middle corners together. Both windings, one of them is culled
+			for (Vector3f v : new Vector3f[]{centre, centre, a, b, b, a, centre, centre}) {
+				consumer.addVertex(m, v.x, v.y, v.z).setColor(v == centre ? middle : rim);
+			}
+		}
+	}
+
+	private static Vector3f rimPoint(Vector3f centre, Vector3f side, Vector3f up, float radius, int i) {
+		float angle = Mth.TWO_PI * i / FLAME_SIDES;
+		return new Vector3f(centre).fma(Mth.cos(angle) * radius, side).fma(Mth.sin(angle) * radius, up);
+	}
 
 	// Multiblock engines burn from one nozzle, not from every block they are made of. Null for the parts that do not
 	@Nullable
 	private static Exhaust getExhaust(GummiEngineBlock engine, BlockState state, Vec3 center) {
+		GummiEngineBlock.Flame flame = engine.getFlame();
 		switch (engine.getPlacementType()) {
 			case MULTIBLOCK2x2x2 -> {
 				if (state.getValue(GummiBlockBase.X) != 0 || state.getValue(GummiBlockBase.Y) != 0 || state.getValue(GummiBlockBase.Z) != 0) {
 					return null;
 				}
 				Direction facing = state.getValue(GummiBlockBase.HORIZONTAL_FACING);
-				Vec3 back = step(facing).scale(-0.5D);
+				Direction out = facing.getOpposite();
 				Vec3 corner = step(Direction.UP).add(step(facing.getClockWise())).scale(0.5D);
-				return new Exhaust(center.add(back).add(corner), BIG_SPREAD, 5);
+				return new Exhaust(center.add(step(out).scale(flame.depth())).add(corner), out, flame);
 			}
 			case MULTIBLOCK1x1x3 -> {
 				// Only the block at the nozzle end, the one furthest along facing
@@ -171,13 +254,11 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 					return null;
 				}
 				Direction facing = state.getValue(GummiBlockBase.FACING);
-				return new Exhaust(center.add(step(facing).scale(0.5D)), FLARE_SPREAD, 2);
+				return new Exhaust(center.add(step(facing).scale(flame.depth())), facing, flame);
 			}
 			default -> {
-				if (state.is(ModBlocks.gummiThruster.get())) {
-					return new Exhaust(center, THRUSTER_SPREAD, 3);
-				}
-				return new Exhaust(center, VERNIER_SPREAD, 1);
+				Direction facing = state.getValue(GummiBlockBase.FACING);
+				return new Exhaust(center.add(step(facing).scale(flame.depth())), facing, flame);
 			}
 		}
 	}
@@ -188,7 +269,7 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 
 	/** Walks the block grid exactly once (instead of every frame) to bake the ship's geometry into
 	 * per-RenderType VertexBuffers, plus the local-space positions of every engine block (for the
-	 * exhaust particles) so those don't need a full grid walk each frame either. */
+	 * flames) so those don't need a full grid walk each frame either. */
 	private CachedShipMesh buildCache(GummiShipEntity entityIn, int packedLight) {
 		//KingdomKeys.LOGGER.info("Gummi ship mesh cache (re)built for entity {}", entityIn.getId());
 		int w = entityIn.structure.getWidth();
@@ -235,53 +316,6 @@ public class GummiShipEntityRenderer extends EntityRenderer<GummiShipEntity> {
 
 		Map<RenderType, VertexBuffer> buffers = capture.upload();
 		return new CachedShipMesh(buffers, engineLocalPositions, entityIn.structure, xEven, zEven);
-	}
-
-	// Distance between bursts along the exhaust's path
-	private static final double BURSTS_STEP = 0.3D;
-	private static final int MAX_BURSTS = 16;
-
-	private void emitExhaust(GummiShipEntity ship, CachedShipMesh cached, PoseStack poseStack, Vec3 camPos) {
-		RandomSource random = ship.level().random;
-		long tick = ship.level().getGameTime();
-		boolean newTick = tick != cached.lastBurstTick;
-
-		for (int e = 0; e < cached.engineLocalPositions.size(); e++) {
-			Exhaust exhaust = cached.engineLocalPositions.get(e);
-
-			poseStack.pushPose();
-			poseStack.translate(exhaust.pos().x, exhaust.pos().y, exhaust.pos().z);
-			Matrix4f m = poseStack.last().pose();
-			Vec3 now = camPos.add(m.m30(), m.m31(), m.m32());
-			poseStack.popPose();
-
-			Vec3 last = cached.lastExhaust[e];
-			double distance = last == null ? 0D : now.distanceTo(last);
-			int bursts;
-
-			if (last == null || distance > BURSTS_STEP * MAX_BURSTS * 2D) {
-				bursts = newTick ? 1 : 0;
-				last = now;
-			} else if (distance >= BURSTS_STEP) {
-				bursts = Math.min(MAX_BURSTS, (int) Math.ceil(distance / BURSTS_STEP));
-			} else {
-				bursts = newTick ? 1 : 0;
-			}
-
-			for (int p = 1; p <= bursts; p++) {
-				Vec3 at = last.lerp(now, p / (double) bursts);
-				for (int f = 0; f < exhaust.flames(); f++) {
-					double s = exhaust.spread();
-					ship.level().addParticle(ParticleTypes.FLAME, at.x + (random.nextDouble() - 0.5D) * 2D * s, at.y + (random.nextDouble() - 0.5D) * 2D * s, at.z + (random.nextDouble() - 0.5D) * 2D * s, 0, 0, 0);
-				}
-			}
-
-			if (bursts > 0) {
-				cached.lastExhaust[e] = now;
-			}
-		}
-
-		cached.lastBurstTick = tick;
 	}
 
 	@Override

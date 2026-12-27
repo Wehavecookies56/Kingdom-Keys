@@ -64,6 +64,16 @@
       "kingdomkeys:guard"
     ]
   },
+  "gummi_boost": {
+    "sounds": [
+      "kingdomkeys:gummi_boost"
+    ]
+  },
+  "gummi_engine": {
+    "sounds": [
+      "kingdomkeys:gummi_engine"
+    ]
+  },
   "gummi_place": {
     "sounds": [
       "kingdomkeys:gummi_place"

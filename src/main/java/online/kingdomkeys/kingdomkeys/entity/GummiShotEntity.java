@@ -34,6 +34,8 @@ public class GummiShotEntity extends ThrowableProjectile{
 
 	int maxTicks = 100;
 	public float dmg;
+	// Kept apart from the owner, who may be destroyed before the shot lands
+	private boolean enemyFire;
 
 	public GummiShotEntity(EntityType<? extends ThrowableProjectile> type, Level world) {
 		super(type, world);
@@ -43,6 +45,7 @@ public class GummiShotEntity extends ThrowableProjectile{
 	public GummiShotEntity(EntityType<? extends ThrowableProjectile> type, Level world, LivingEntity player, String gummiType, float dmg) {
 		super(type, player, world);
         this.dmg = dmg;
+        this.enemyFire = player instanceof GummiEnemyEntity;
         setShotType(gummiType);
 	}
 
@@ -92,6 +95,15 @@ public class GummiShotEntity extends ThrowableProjectile{
     }
 
     @Override
+    protected boolean canHitEntity(Entity target) {
+        // Enemy fire is stopped by the hull, never by those riding inside, nor by other enemies
+        if (enemyFire && (target instanceof GummiEnemyEntity || target.getVehicle() instanceof GummiShipEntity)) {
+            return false;
+        }
+        return super.canHitEntity(target);
+    }
+
+    @Override
     protected void onHit(HitResult rtRes) {
         if (ProjectileHits.hitOwner(rtRes, getOwner())) {
             return;
@@ -116,15 +128,19 @@ public class GummiShotEntity extends ThrowableProjectile{
                 if(projectileType.getRootType() == GummiWeaponBlock.ShotType.GRAVITY){
                     gravityExplosion();
                 } else {
-                    if(this.getOwner() != null)
+                    if(enemyFire)
+                        ship.hazardHurt(ship.damageSources().thrown(this, this.getOwner()), Math.max(0.5F, ship.getArmour() * 0.05F));
+                    else if(this.getOwner() != null)
                         ship.hurt(ship.damageSources().thrown(this, this.getOwner()), dmg);
                     else
                         ship.hurt(ship.damageSources().magic(), dmg);
+                    super.remove(RemovalReason.KILLED);
                 }
             }
             if (rtRes instanceof BlockHitResult hitResult) {
                 if(getTicks() > 1){
-                    mineMeteorite(hitResult.getBlockPos());
+                    if (!enemyFire)
+                        mineMeteorite(hitResult.getBlockPos());
                     if(projectileType.getRootType() == GummiWeaponBlock.ShotType.GRAVITY){
                         gravityExplosion();
                     } else {

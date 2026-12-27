@@ -190,6 +190,8 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<GreenRequiemEntity>> TYPE_GREEN_REQUIEM = createEntityType(GreenRequiemEntity::new, MobCategory.MONSTER, "green_requiem", 1.0F, 2.0F);
     public static final Supplier<Item> GREEN_REQUIEM_EGG = ModItems.ITEMS.register("green_requiem_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_GREEN_REQUIEM, Color.GREEN.getRGB(), Color.YELLOW.getRGB(), PROPERTIES));
     public static final DeferredHolder<EntityType<?>, EntityType<GummiShipEntity>> TYPE_GUMMI_SHIP = createEntityType(GummiShipEntity::new, MobCategory.MISC, "gummi_ship", 5.0F, 5.0F);
+    public static final DeferredHolder<EntityType<?>, EntityType<GummiEnemyEntity>> TYPE_GUMMI_ENEMY = createProjectileType(GummiEnemyEntity::new, MobCategory.MISC, "gummi_enemy", 2.4F, 1.4F);
+
     public static final DeferredHolder<EntityType<?>, EntityType<SpawningOrbEntity>> TYPE_SPAWNING_ORB = createEntityType(SpawningOrbEntity::new, MobCategory.MONSTER, "spawning_orb", 1.5F,  1.5F);
 
     public static final DeferredHolder<EntityType<?>, EntityType<SoldierEntity>> TYPE_SOLDIER = createEntityType(SoldierEntity::new, MobCategory.MONSTER, "soldier", 0.8F, 1.6F);
@@ -514,6 +516,7 @@ public class ModEntities {
         event.registerEntityRenderer(TYPE_SHOTLOCK_MINIGAME_SHOT.get(), VolleyShotlockShotEntityRenderer::new);
         
         event.registerEntityRenderer(TYPE_GUMMI_SHIP.get(), GummiShipEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_GUMMI_ENEMY.get(), GummiEnemyRenderer::new);
         event.registerEntityRenderer(TYPE_GUMMI_SHOT.get(), GummiShotEntityRender::new);
         event.registerEntityRenderer(TYPE_GUMMI_IMPACT.get(), GummiImpactEntityRender::new);
 
@@ -633,6 +636,7 @@ public class ModEntities {
         event.put(TYPE_MAGIC_TARGET.get(), MagicTargetEntity.registerAttributes().build());
 
         //GlobalEntityTypeAttributes.put(TYPE_GUMMI_SHIP.get(), GummiShipEntity.registerAttributes().create());
+        event.put(TYPE_GUMMI_ENEMY.get(), GummiEnemyEntity.registerAttributes().build());
         event.put(TYPE_SPAWNING_ORB.get(), SpawningOrbEntity.registerAttributes().build());
         
         event.put(TYPE_LIGHT_TRAINING_ORB.get(), LightTrainingOrbEntity.registerAttributes().build());

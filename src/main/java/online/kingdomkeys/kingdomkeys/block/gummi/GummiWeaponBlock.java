@@ -131,8 +131,11 @@ public class GummiWeaponBlock extends GummiBlockBase {
         shot.shoot(f, f1, f2, velocity, inaccuracy);
     }
 
+    /** Blocks a tick, for every shot but gravity ones */
+    public static final float SHOT_SPEED = 4F;
+
     public void shoot(Player player, Level level, GummiShipEntity ship, Vec3 finalPos, Vec3 dir) {
-        float speed = 4F;
+        float speed = SHOT_SPEED;
         //Dir calculation if they are blocks so it is not null
         if (dir == null && finalPos != null && level != null) {
             BlockPos pos = BlockPos.containing(finalPos);

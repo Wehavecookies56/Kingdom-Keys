@@ -96,6 +96,67 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		this.refreshDimensions();
 	}
 
+	// Damage from space hazards wears off, so a few hits don't scar the ship for good
+	private float hazardDamage;
+	private int sinceHazard;
+
+	public void hazardHurt(DamageSource source, float amount) {
+		// A ship without armour would be destroyed by the first scratch
+		if (level().isClientSide || getArmour() <= 0) {
+			return;
+		}
+		float before = getDamage();
+		hurt(source, amount);
+		hazardDamage += Math.max(0, getDamage() - before);
+		sinceHazard = 0;
+	}
+
+	public void crash(float speed) {
+		if (ModConfigs.SERVER.gummiCrashDamage.get() && WorldMap.isWorldMap(this) && sinceHazard > 10) {
+			playSound(SoundEvents.ANVIL_LAND, 0.8F, 0.6F);
+			hazardHurt(damageSources().flyIntoWall(), getArmour() * 0.08F * Mth.clamp(speed, 0.4F, 1.5F));
+		}
+	}
+
+	/** Pilot side: throws the ship back the way it came */
+	public void bounce(Vec3 motion) {
+		currentSpeed *= -0.35F;
+		currentStrafeSpeed *= -0.35F;
+		currentVerticalSpeed *= -0.35F;
+		setDeltaMovement(motion.scale(-0.45));
+		boostVertically(motion.y * -0.45);
+	}
+
+	// How far shots converge, and how far off an enemy can be from the look and still be picked up
+	private static final double AIM_DISTANCE = 60, AIM_RANGE = 64, AIM_ASSIST = Math.toRadians(8);
+
+	/** The enemy the aim assist is holding, or null. Used by both sides, so the sight and the shots agree */
+	public GummiEnemyEntity aimTarget(Player player, float partialTick) {
+		Vec3 eye = player.getEyePosition(partialTick);
+		Vec3 look = player.getViewVector(partialTick);
+		GummiEnemyEntity best = null;
+		double bestAngle = AIM_ASSIST;
+		for (GummiEnemyEntity enemy : level().getEntitiesOfClass(GummiEnemyEntity.class, getBoundingBox().inflate(AIM_RANGE), GummiEnemyEntity::isAlive)) {
+			Vec3 to = enemy.getPosition(partialTick).add(0, enemy.getBbHeight() / 2, 0).subtract(eye);
+			double angle = Math.acos(Mth.clamp(to.normalize().dot(look), -1, 1));
+			if (angle < bestAngle && to.length() < AIM_RANGE && player.hasLineOfSight(enemy)) {
+				bestAngle = angle;
+				best = enemy;
+			}
+		}
+		return best;
+	}
+
+	/** Where the shots are sent: straight ahead of the look, or a little ahead of a moving enemy */
+	public Vec3 aimPoint(Player player, GummiEnemyEntity target, float partialTick) {
+		if (target == null) {
+			return player.getEyePosition(partialTick).add(player.getViewVector(partialTick).scale(AIM_DISTANCE));
+		}
+		Vec3 centre = target.getPosition(partialTick).add(0, target.getBbHeight() / 2, 0);
+		// Lead by the time the shots take to arrive
+		return centre.add(target.getDeltaMovement().scale(centre.distanceTo(position()) / GummiWeaponBlock.SHOT_SPEED));
+	}
+
 	int weaponCounter = 0;
 	public void fire(Player player, boolean rightClick) {
 		if (getFuel() <= 0 || shipStats == null || shipStats.firepower().isEmpty())
@@ -128,9 +189,7 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 				.xRot(-this.getXRot() * ((float) Math.PI / 180F))
 				.yRot(-this.getYRot() * ((float) Math.PI / 180F));
 		Vec3 weaponPosWorld = posInShip.add(getX(), getY(), getZ());
-		Vec3 lookDir = player.getLookAngle();
-		Vec3 eyePos = player.getEyePosition(1.0f);
-		Vec3 targetPoint = eyePos.add(lookDir.scale(60)); //Higher the number the further away they converge
+		Vec3 targetPoint = aimPoint(player, aimTarget(player, 1F), 1F);
 		Vec3 compensatedDir = targetPoint.subtract(weaponPosWorld).normalize();
 
 		if (weapon.getBlock() instanceof GummiWeaponBlock wpn && getFuel() > wpn.getFuelPerShot()) {
@@ -141,7 +200,36 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		}
 	}
 
+	/** How much of its top speed the engines are giving, from 0 to 1 */
+	public float getEnginePower() {
+		float top = getEffectiveSpeed();
+		if (top <= 0 || getWeight() <= 0) {
+			return 0F;
+		}
+		// Only the pilot's client knows the throttle, the rest go by how far the ship moves: twice its speed a tick, once friction evens out
+		float speed = isControlledByLocalInstance() ? Math.abs(currentSpeed) : (float) Math.sqrt(distanceToSqr(xo, yo, zo)) / 2F;
+		return Math.min(speed / top, 1F);
+	}
+
+	private static final byte BOOST_EVENT = 100;
+	private int boostTicks;
+
+	// Lets everyone around see the boost
+	@Override
+	public void handleEntityEvent(byte id) {
+		if (id == BOOST_EVENT) {
+			boostTicks = 20;
+		} else {
+			super.handleEntityEvent(id);
+		}
+	}
+
+	public boolean isBoosting() {
+		return boostTicks > 0;
+	}
+
 	public void boost(Player player){
+		level().broadcastEntityEvent(this, BOOST_EVENT);
 		// Seems entity push is not needed in server
 		if(shipStats.impact() == null || shipStats.impact().isEmpty()){
 			return;
@@ -736,6 +824,19 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	@Override
 	public void tick() {
 		super.tick();
+		if (boostTicks > 0) {
+			boostTicks--;
+		}
+		if (!level().isClientSide) {
+			sinceHazard++;
+			// A hangar may have repaired it already
+			hazardDamage = Math.min(hazardDamage, getDamage());
+			if (hazardDamage > 0 && sinceHazard > 200 && sinceHazard % 20 == 0) {
+				float healed = Math.min(hazardDamage, Math.max(0.5F, getArmour() * 0.02F));
+				hazardDamage -= healed;
+				setDamage(getDamage() - healed);
+			}
+		}
 		// Nobody at the controls: both sides forget the throttle, so a new pilot starts from a clean state
 		if (getControllingPassenger() == null) {
 			setPilotThrusting(false);

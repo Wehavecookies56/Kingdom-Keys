@@ -13,7 +13,7 @@ public class ServerConfig {
     public ModConfigSpec.ConfigValue<List<? extends Integer>> statsMultiplier;
 
     public ModConfigSpec.DoubleValue xpMultiplier, xpCurveFactor, magicXPMultiplier, heartMultiplier, partyXPShare, perMagicCooldownMultiplier;
-    public ModConfigSpec.BooleanValue requireSynthTier, requireSynthTierShop, requireMeldingTier, projectorHasShop, savepointGlobal, getExpFromShop, orgJoinByRobes, allowBoosts, allowPartyKO, wayfinderParty, hostileMobsLevel, dragonLevel, gummiShipFuelSystem, gummiHangarAutoBuild, softLockOnMode, allowCastMagicIfTooExpensive, allowAllOrgLimits, perMagicCooldown, shotlockMinigames, staffCrownsUpdate, storyProgress, heartlessChaseLight;
+    public ModConfigSpec.BooleanValue requireSynthTier, requireSynthTierShop, requireMeldingTier, projectorHasShop, savepointGlobal, getExpFromShop, orgJoinByRobes, allowBoosts, allowPartyKO, wayfinderParty, hostileMobsLevel, dragonLevel, gummiShipFuelSystem, gummiEnemies, gummiCrashDamage, gummiHangarAutoBuild, softLockOnMode, allowCastMagicIfTooExpensive, allowAllOrgLimits, perMagicCooldown, shotlockMinigames, staffCrownsUpdate, storyProgress, heartlessChaseLight;
 
     ServerConfig(final ModConfigSpec.Builder builder) {
         builder.push("general");
@@ -191,6 +191,16 @@ public class ServerConfig {
                 .comment("Weight at which a Gummi Ship burns twice the fuel an empty one would, the lower it is the more heavy ships burn. 0 makes weight not matter")
                 .translation(KingdomKeys.MODID + ".config.gummi_fuel_doubling_weight")
                 .defineInRange("gummiFuelDoublingWeight", 100, 0, 100000);
+
+        gummiEnemies = builder
+                .comment("Set whether enemy ships attack Gummi Ships in the Ocean Between")
+                .translation(KingdomKeys.MODID + ".config.gummi_enemies")
+                .define("gummiEnemies", true);
+
+        gummiCrashDamage = builder
+                .comment("Set whether crashing into meteorites in the Ocean Between damages a Gummi Ship")
+                .translation(KingdomKeys.MODID + ".config.gummi_crash_damage")
+                .define("gummiCrashDamage", true);
 
         gummiHangarAutoBuild = builder
                 .comment("Set whether a Gummi Hangar showing a blueprint builds it on its own, spending stored energy and taking the blocks from any container placed against it")

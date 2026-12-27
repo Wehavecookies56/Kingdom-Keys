@@ -56,6 +56,8 @@ public class Sounds extends SoundDefinitionsProvider {
         add(buy);
         add(gummiPlace);
         add(gummiRemove);
+        add(gummiEngine);
+        add(gummiBoost);
         add(guard);
         add(aerialRecovery);
         add(flowmotionLoop);

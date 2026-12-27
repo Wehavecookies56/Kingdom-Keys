@@ -155,8 +155,7 @@ public class GummiHUD extends OverlayBase {
             rows.add(StatRow.bar(Utils.translateToLocal("container.gummi_ship.fuel"), ship.getFuel() + " / " + ship.getMaxFuel(), left, left <= 0.2F ? FUEL_LOW : FUEL));
         }
 
-        float ceiling = stats.weight() <= 0 ? 0F : stats.getEffectiveSpeed();
-        float power = ceiling <= 0F ? 0F : Math.min(Math.abs(ship.currentSpeed) / ceiling, 1F);
+        float power = ship.getEnginePower();
         rows.add(StatRow.bar(Utils.translateToLocal("container.gummi_ship.eng_power"), Math.round(power * 100) + "%", power, ENGINE));
 
         boolean ready = ClientEvents.gummiBoostCD <= 0;

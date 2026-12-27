@@ -174,6 +174,7 @@ public class PacketHandler {
         server(CSToggleHangarBuildPacket.TYPE, CSToggleHangarBuildPacket.STREAM_CODEC);
         server(CSCombatActionPacket.TYPE, CSCombatActionPacket.STREAM_CODEC);
         server(CSGummiBoostPacket.TYPE, CSGummiBoostPacket.STREAM_CODEC);
+        server(CSGummiCrashPacket.TYPE, CSGummiCrashPacket.STREAM_CODEC);
         server(CSGummiThrottlePacket.TYPE, CSGummiThrottlePacket.STREAM_CODEC);
         server(CSGummiRollPacket.TYPE, CSGummiRollPacket.STREAM_CODEC);
         server(CSSetShotlockEnemyListPacket.TYPE, CSSetShotlockEnemyListPacket.STREAM_CODEC);

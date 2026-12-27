@@ -126,8 +126,8 @@ public class ModBlocks {
             //gummiWatergaVertical = createNewGummiWeaponBlock("gummi_waterga_vertical", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.WATERGA, 1, 1, 130,184)),
             //gummiWatergaHorizontal = createNewGummiWeaponBlock("gummi_waterga_horizontal", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.WATERGA, 1, 1, 130,184));
 
-            gummiVernier = createNewGummiEngineBlock("gummi_vernier", GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.SLAB)), // Fire-G
-            gummiThruster = createNewGummiEngineBlock("gummi_thruster", GummiBlockProperties.of().withPlacement(GummiPlacementType.END)); // Fira-G
+            gummiVernier = createNewGummiEngineBlock("gummi_vernier", GummiBlockProperties.of().withPlacement(GummiPlacementType.END).withShape(GummiBlockProperties.Shape.SLAB), new GummiEngineBlock.Flame(-0.4, 0.26F, GummiEngineBlock.FlameColours.WARM)), // Fire-G
+            gummiThruster = createNewGummiEngineBlock("gummi_thruster", GummiBlockProperties.of().withPlacement(GummiPlacementType.END), new GummiEngineBlock.Flame(-0.2, 0.44F, GummiEngineBlock.FlameColours.WARM)); // Fira-G
             //Booster/G and Holy/G are tinted blocks so they're below
             // Flare/G and Holy/G?
             //In KH3 there is Rocket/G (Proyectil in Spanish) 1x1x3 which could replace Flare/G, we could also add Holy/G as a max power thruster (still 2x2x2)
@@ -223,9 +223,9 @@ public class ModBlocks {
         createNewGummiAeroBlock("gummi_aero_square", gummiAeroSquares, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.AERO_PLATE));
         createNewGummiAeroBlock("gummi_aero_triangle", gummiAeroTriangles, GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE).withShape(GummiBlockProperties.Shape.AERO_WEDGE));
 
-        createNewGummiEngineBlock("gummi_booster", gummiBoosters, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x2x2)); // Firaga-G
-        createNewGummiEngineBlock("gummi_flare", gummiFlares, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK1x1x3)); // Flare-G, 1x1x3
-        createNewGummiEngineBlock("gummi_holy", gummiHolys, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x2x2)); // Holy-G, costing what Rocket/G does in KH3
+        createNewGummiEngineBlock("gummi_booster", gummiBoosters, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x2x2), new GummiEngineBlock.Flame(0.21, 0.765F, GummiEngineBlock.FlameColours.HOT)); // Firaga-G
+        createNewGummiEngineBlock("gummi_flare", gummiFlares, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK1x1x3), new GummiEngineBlock.Flame(0.07, 0.375F, GummiEngineBlock.FlameColours.HOT)); // Flare-G, 1x1x3
+        createNewGummiEngineBlock("gummi_holy", gummiHolys, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x2x2), new GummiEngineBlock.Flame(0.21, 0.765F, GummiEngineBlock.FlameColours.HOT)); // Holy-G, costing what Rocket/G does in KH3
 
         for (DyeColor dye : DyeColor.values()) {
             String name = "flowmotion_rail_" + dye.getName();
@@ -261,15 +261,15 @@ public class ModBlocks {
         return newBlock;
     }
 
-    private static Supplier<Block> createNewGummiEngineBlock(String name, GummiBlockProperties gummiBlockProperties) {
-        Supplier<Block> newBlock = BLOCKS.register(name, () -> new GummiEngineBlock(gummiBlockProperties));
+    private static Supplier<Block> createNewGummiEngineBlock(String name, GummiBlockProperties gummiBlockProperties, GummiEngineBlock.Flame flame) {
+        Supplier<Block> newBlock = BLOCKS.register(name, () -> new GummiEngineBlock(gummiBlockProperties, flame));
         createNewBlockItem(name, newBlock);
         return newBlock;
     }
 
-    private static void createNewGummiEngineBlock(String name, List<Supplier<Block>> blocks, GummiBlockProperties gummiBlockProperties) {
+    private static void createNewGummiEngineBlock(String name, List<Supplier<Block>> blocks, GummiBlockProperties gummiBlockProperties, GummiEngineBlock.Flame flame) {
         for(DyeColor dye : DyeColor.values()) {
-            Supplier<Block> newBlock = BLOCKS.register(name+"_"+dye.getName(), () -> new GummiEngineBlock(gummiBlockProperties.withColour(dye, blocks)));
+            Supplier<Block> newBlock = BLOCKS.register(name+"_"+dye.getName(), () -> new GummiEngineBlock(gummiBlockProperties.withColour(dye, blocks), flame));
             createNewBlockItem(name+"_"+dye.getName(), newBlock);
             blocks.add(newBlock);
         }

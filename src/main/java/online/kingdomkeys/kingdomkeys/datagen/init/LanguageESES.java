@@ -117,6 +117,8 @@ public class LanguageESES extends KKLanguageProvider {
 
         //SERVER
         addConfigKey(ModConfigs.getServerConfig().gummiShipFuelSystem, "Sistema de combustible Gummi");
+        addConfigKey(ModConfigs.getServerConfig().gummiEnemies, "Enemigos Gummi en el espacio");
+        addConfigKey(ModConfigs.getServerConfig().gummiCrashDamage, "Daño por choque de la Nave Gummi");
         addConfigKey(ModConfigs.getServerConfig().gummiFuelDoublingWeight, "Peso Gummi para doble combustible");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarAutoBuild, "El hangar construye los planos");
         addConfigKey(ModConfigs.getServerConfig().gummiHangarBuildCost, "Energía por bloque colocado");
@@ -2502,6 +2504,7 @@ public class LanguageESES extends KKLanguageProvider {
         addEntityType(ModEntities.TYPE_BLAST_BLOX,"Bloque Explosivo Prendido");
         addEntityType(ModEntities.TYPE_PAIR_BLOX, "Bloque Emparejado");
         addEntityType(ModEntities.TYPE_GUMMI_PIECE, "Pieza Gummi");
+        addEntityType(ModEntities.TYPE_GUMMI_ENEMY, "Nave Sincorazón");
 
         addEntityType(ModEntities.TYPE_BLIZZARD, "Hielo");
         addEntityType(ModEntities.TYPE_FIRE, "Piro");
