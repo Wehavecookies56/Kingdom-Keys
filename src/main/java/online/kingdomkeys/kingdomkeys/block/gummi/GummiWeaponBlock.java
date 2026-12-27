@@ -131,11 +131,15 @@ public class GummiWeaponBlock extends GummiBlockBase {
         shot.shoot(f, f1, f2, velocity, inaccuracy);
     }
 
-    /** Blocks a tick, for every shot but gravity ones */
-    public static final float SHOT_SPEED = 4F;
+    /** Blocks a tick */
+    public static final float SHOT_SPEED = 4F, GRAVITY_SHOT_SPEED = 0.75F;
+
+    public float getShotSpeed() {
+        return shotType.getRootType() == ShotType.GRAVITY ? GRAVITY_SHOT_SPEED : SHOT_SPEED;
+    }
 
     public void shoot(Player player, Level level, GummiShipEntity ship, Vec3 finalPos, Vec3 dir) {
-        float speed = SHOT_SPEED;
+        float speed = getShotSpeed();
         //Dir calculation if they are blocks so it is not null
         if (dir == null && finalPos != null && level != null) {
             BlockPos pos = BlockPos.containing(finalPos);
@@ -173,7 +177,7 @@ public class GummiWeaponBlock extends GummiBlockBase {
             }
 
             case GRAVITY, GRAVIRA, GRAVIGA -> {
-                castShot(player, level, damage(1), finalPos, 0, 0, 0.75F, dir);
+                castShot(player, level, damage(1), finalPos, 0, 0, speed, dir);
                 level.playSound(null, BlockPos.containing(finalPos), ModSounds.wisdom_shot.get(), SoundSource.PLAYERS, 2.5F, 0.9F);
             }
         }

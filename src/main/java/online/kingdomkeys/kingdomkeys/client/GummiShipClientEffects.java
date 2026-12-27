@@ -218,7 +218,7 @@ public class GummiShipClientEffects {
 		float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
 		GummiEnemyEntity target = ship.aimTarget(mc.player, partialTick);
 		// Drawn on the point the shots go to, so it is right wherever the camera is
-		Vec3 centre = ship.aimPoint(mc.player, target, partialTick).subtract(event.getCamera().getPosition());
+		Vec3 centre = ship.aimPoint(mc.player, target, ship.getSightSpeed(), partialTick).subtract(event.getCamera().getPosition());
 		float size = (float) centre.length() * 0.15F;
 		Vec3 right = new Vec3(event.getCamera().getLeftVector()).scale(-size);
 		Vec3 up = new Vec3(event.getCamera().getUpVector()).scale(size);

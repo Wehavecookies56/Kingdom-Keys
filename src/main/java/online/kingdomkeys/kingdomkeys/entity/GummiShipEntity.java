@@ -154,13 +154,34 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	}
 
 	/** Where the shots are sent: straight ahead of the look, or a little ahead of a moving enemy */
-	public Vec3 aimPoint(Player player, GummiEnemyEntity target, float partialTick) {
+	public Vec3 aimPoint(Player player, GummiEnemyEntity target, float shotSpeed, float partialTick) {
 		if (target == null) {
 			return player.getEyePosition(partialTick).add(player.getViewVector(partialTick).scale(AIM_DISTANCE));
 		}
 		Vec3 centre = target.getPosition(partialTick).add(0, target.getBbHeight() / 2, 0);
-		// Lead by the time the shots take to arrive
-		return centre.add(target.getDeltaMovement().scale(centre.distanceTo(position()) / GummiWeaponBlock.SHOT_SPEED));
+		// Lead by the time the shots take to arrive, worked out again as the enemy will be further along by then
+		Vec3 point = centre;
+		for (int i = 0; i < 3; i++) {
+			point = centre.add(target.getDeltaMovement().scale(flightTicks(point.distanceTo(position()), shotSpeed)));
+		}
+		return point;
+	}
+
+	/** Shots lose 1% of their speed every tick, and gravity ones stop after 80 */
+	private static double flightTicks(double distance, float shotSpeed) {
+		double left = 1 - distance * 0.01 / shotSpeed;
+		return left <= 0 ? 80 : Math.min(Math.log(left) / Math.log(0.99), 80);
+	}
+
+	/** Speed the sight is drawn for: that of the fastest weapon, as each one may need a different lead */
+	public float getSightSpeed() {
+		float fastest = 0F;
+		for (Vec3 pos : getShipStats().firepower()) {
+			if (structure.getBlocks()[(int) pos.x][(int) pos.y][(int) pos.z].getBlock() instanceof GummiWeaponBlock weapon) {
+				fastest = Math.max(fastest, weapon.getShotSpeed());
+			}
+		}
+		return fastest > 0F ? fastest : GummiWeaponBlock.SHOT_SPEED;
 	}
 
 	int weaponCounter = 0;
@@ -175,7 +196,7 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 
 		Vec3 weaponPos = shipStats.firepower().get(weaponCounter);
 		BlockState weapon = structure.getBlocks()[(int) weaponPos.x][(int) weaponPos.y][(int) weaponPos.z];
-		if (!(weapon.getBlock() instanceof GummiWeaponBlock))
+		if (!(weapon.getBlock() instanceof GummiWeaponBlock weaponBlock))
 			return;
 
 		Quarter quarter = weapon.getValue(GummiWeaponBlock.QUARTER);
@@ -195,7 +216,7 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 				.xRot(-this.getXRot() * ((float) Math.PI / 180F))
 				.yRot(-this.getYRot() * ((float) Math.PI / 180F));
 		Vec3 weaponPosWorld = posInShip.add(getX(), getY(), getZ());
-		Vec3 targetPoint = aimPoint(player, aimTarget(player, 1F), 1F);
+		Vec3 targetPoint = aimPoint(player, aimTarget(player, 1F), weaponBlock.getShotSpeed(), 1F);
 		Vec3 compensatedDir = targetPoint.subtract(weaponPosWorld).normalize();
 
 		if (weapon.getBlock() instanceof GummiWeaponBlock wpn && getFuel() > wpn.getFuelPerShot()) {
