@@ -47,6 +47,7 @@
 * Obtained item notifications add up when they are the same item (x3 and x2 show as a single x5), so the queue is shorter.
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.
 * Gummi blocks have a single stonecutter recipe each, which takes any other shape, instead of one per shape. Recipe ids now end in _from_stonecutting, for datapacks that change them.
+* Dyeing Gummi Boosters, Holys and Flares has a single recipe per color, which takes any other color, instead of one per pair of colors. Recipe ids now end in _from_dye.
 
 ## Fixed:
 * Gummi Ships Could get fully repaired when their chunk was reloaded or when travelling to another dimension.

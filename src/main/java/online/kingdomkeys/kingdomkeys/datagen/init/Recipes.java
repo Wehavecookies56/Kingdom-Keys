@@ -491,53 +491,9 @@ public class Recipes extends RecipeProvider {
 
 		}
 
-		for (int i = 0; i < ModBlocks.gummiBoosters.size(); i++) {
-			for (int j = 0; j < ModBlocks.gummiBoosters.size(); j++) {
-				if (i != j) {
-					Block inputBooster = ModBlocks.gummiBoosters.get(i).get();
-					Block outputBooster = ModBlocks.gummiBoosters.get(j).get();
-					DyeColor dye = DyeColor.values()[j];
-
-					ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, outputBooster, 1)
-							.requires(inputBooster)
-							.requires(DyeItem.byColor(dye))
-							.unlockedBy("has_" + Utils.getBlockRegistryName(inputBooster).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(inputBooster))
-							.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(outputBooster).getPath() + "_from_" + Utils.getBlockRegistryName(inputBooster).getPath()));
-				}
-			}
-		}
-
-		for (int i = 0; i < ModBlocks.gummiHolys.size(); i++) {
-			for (int j = 0; j < ModBlocks.gummiHolys.size(); j++) {
-				if (i != j) {
-					Block inputHoly = ModBlocks.gummiHolys.get(i).get();
-					Block outputHoly = ModBlocks.gummiHolys.get(j).get();
-					DyeColor dye = DyeColor.values()[j];
-
-					ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, outputHoly, 1)
-							.requires(inputHoly)
-							.requires(DyeItem.byColor(dye))
-							.unlockedBy("has_" + Utils.getBlockRegistryName(inputHoly).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(inputHoly))
-							.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(outputHoly).getPath() + "_from_" + Utils.getBlockRegistryName(inputHoly).getPath()));
-				}
-			}
-		}
-
-		for (int i = 0; i < ModBlocks.gummiFlares.size(); i++) {
-			for (int j = 0; j < ModBlocks.gummiFlares.size(); j++) {
-				if (i != j) {
-					Block inputFlare = ModBlocks.gummiFlares.get(i).get();
-					Block outputFlare = ModBlocks.gummiFlares.get(j).get();
-					DyeColor dye = DyeColor.values()[j];
-
-					ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, outputFlare, 1)
-							.requires(inputFlare)
-							.requires(DyeItem.byColor(dye))
-							.unlockedBy("has_" + Utils.getBlockRegistryName(inputFlare).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(inputFlare))
-							.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(outputFlare).getPath() + "_from_" + Utils.getBlockRegistryName(inputFlare).getPath()));
-				}
-			}
-		}
+		addDyeing(consumer, ModBlocks.gummiBoosters);
+		addDyeing(consumer, ModBlocks.gummiHolys);
+		addDyeing(consumer, ModBlocks.gummiFlares);
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiFlares.getFirst().get())
 				.pattern("GPG")
@@ -1569,6 +1525,20 @@ public class Recipes extends RecipeProvider {
 						.unlockedBy("has_" + Utils.getBlockRegistryName(blocks.get(i).get()).getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(blocks.get(i).get()))
 						.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(blocks.get(i).get()).getPath() + "_from_dye"));
 			}
+		}
+	}
+
+	/** One recipe per colour that takes the block in any other colour */
+	private void addDyeing(RecipeOutput consumer, List<Supplier<Block>> colours) {
+		for (int i = 0; i < colours.size(); i++) {
+			Supplier<Block> colour = colours.get(i);
+			Block[] others = colours.stream().filter(other -> other != colour).map(Supplier::get).toArray(Block[]::new);
+
+			ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, colour.get())
+					.requires(Ingredient.of(others))
+					.requires(DyeItem.byColor(DyeColor.values()[i]))
+					.unlockedBy("has_other_colour", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(others)))
+					.save(consumer, KingdomKeys.rl(Utils.getBlockRegistryName(colour.get()).getPath() + "_from_dye"));
 		}
 	}
 
