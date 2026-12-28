@@ -12,6 +12,8 @@ import net.minecraft.world.phys.HitResult;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
 import online.kingdomkeys.kingdomkeys.entity.ModEntities;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -35,7 +37,7 @@ public class FireEntity extends BaseMagicProjectile {
 		// What it does to whoever it hits
 		final int fireTicks;
 		final boolean resetsInvulnerability;
-		// The blast where it lands, none for Fire and Fira, whose flames only show when they hit a block
+		// The blast where it lands, none for Fire and Fira
 		final float splashRadius;
 		final int splashFireTicks;
 		final int particles;
@@ -90,6 +92,10 @@ public class FireEntity extends BaseMagicProjectile {
 		return List.of(ParticleTypes.FLAME);
 	}
 
+	public int getColor() {
+		return 0xFF6A10;
+	}
+
 	@Override
 	public void tick() {
 		if(this.lockOnEntity != null && tickCount > 0) {
@@ -138,6 +144,7 @@ public class FireEntity extends BaseMagicProjectile {
 	// The blast where it lands, sparing whoever it already hit directly
 	protected void burst(HitResult hit, @Nullable LivingEntity struck, float radius, int particles) {
 		interactWithBlocks(hit, radius);
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.FIRE, position(), Math.max(radius, tier.renderScale), getColor()), this);
 
 		if (radius > 0) {
 			for (LivingEntity e : targetsAround(radius, struck)) {
@@ -150,7 +157,7 @@ public class FireEntity extends BaseMagicProjectile {
 		}
 
 		for(SimpleParticleType p : getParticles()) {
-			((ServerLevel)level()).sendParticles(p, getX(), getY(), getZ(), particles/getParticles().size(), Math.random() - 0.5D, Math.random() - 0.5D, Math.random() - 0.5D, tier.particleSpeed);
+			((ServerLevel)level()).sendParticles(p, getX(), getY(), getZ(), particles / 4 / getParticles().size(), Math.random() - 0.5D, Math.random() - 0.5D, Math.random() - 0.5D, tier.particleSpeed);
 		}
 	}
 }

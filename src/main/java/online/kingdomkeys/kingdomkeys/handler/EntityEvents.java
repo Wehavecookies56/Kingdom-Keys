@@ -963,25 +963,6 @@ public class EntityEvents {
 
 					entity.setDeltaMovement(0, 0, 0);
 					entity.hurtMarked = true;
-
-					// Spawn particles
-					float radius = 1.5F;
-					double X = entity.getX();
-					double Y = entity.getY();
-					double Z = entity.getZ();
-
-					for (int t = 1; t < 360; t += 20) {
-						double radT = Math.toRadians(t);
-						double sinT = Math.sin(radT);
-						double y = Y + (radius * Math.cos(radT));
-						for (int s = 1; s < 360; s += 20) {
-							double radS = Math.toRadians(s);
-							double x = X + (radius * Math.cos(radS) * sinT);
-							double z = Z + (radius * Math.sin(radS) * sinT);
-							entity.level().addParticle(ParticleTypes.BUBBLE_POP, x, y + 1, z, 0, 0, 0);
-						}
-					}
-
 				} else { // When it finishes
 					if (playerData.getReflectActive() && !player.level().isClientSide()) {// If has been hit
 						// SPAWN ENTITY and apply damage
@@ -991,16 +972,7 @@ public class EntityEvents {
 						List<Entity> list = player.level().getEntities(player, player.getBoundingBox().inflate(radius, radius, radius));
 						Utils.removeAllies(player, list);
 
-						double X = entity.getX();
-						double Y = entity.getY();
-						double Z = entity.getZ();
-
-						for (int t = 1; t < 360; t += 20) {
-							double radT = Math.toRadians(t);
-							double x = X + (radius * Math.cos(radT));
-							double z = Z + (radius * Math.sin(radT));
-							((ServerLevel) entity.level()).sendParticles(ParticleTypes.BUBBLE.getType(), x, Y + 1, z, 5, 0, 0, 0, 1);
-						}
+						PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.REFLECT, entity.position().add(0, 1, 0), radius), entity);
 						if (!list.isEmpty()) {
 							DamageSource damageSource = KKDamageTypes.getElementalDamage(KKDamageTypes.AIR, player, player);
 							float dmg = DamageCalculation.getMagicDamage(player) * dmgMult;
@@ -1337,8 +1309,10 @@ public class EntityEvents {
 					PlayerData playerData = PlayerData.get((Player) target);
 					if (playerData != null) {
 						if (playerData.getReflectTicks() > 0) { // If is casting reflect
-							if (!playerData.getReflectActive()) // If has been hit while casting reflect
+							if (!playerData.getReflectActive()) { // If has been hit while casting reflect
 								playerData.setReflectActive(true);
+								PacketHandler.syncToAllAround((Player) target, playerData);
+							}
 							event.setCanceled(true);
 						}
 					}

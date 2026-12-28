@@ -1,9 +1,7 @@
 package online.kingdomkeys.kingdomkeys.magic;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -11,6 +9,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import online.kingdomkeys.kingdomkeys.lib.Strings;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import java.util.List;
@@ -19,13 +19,13 @@ public class MagicStatusEffectRadius extends Magic {
 
 	Holder<MobEffect> effectType;
 	SoundEvent sound;
-	ParticleOptions particle;
+	int color;
 
-	public MagicStatusEffectRadius(ResourceLocation registryName, int tier, ResourceLocation gmAbility, Holder<MobEffect> effectType, SoundEvent sound, ParticleOptions particle) {
+	public MagicStatusEffectRadius(ResourceLocation registryName, int tier, ResourceLocation gmAbility, Holder<MobEffect> effectType, SoundEvent sound, int color) {
 		super(registryName, true, gmAbility);
 		this.effectType = effectType;
 		this.sound = sound;
-		this.particle = particle;
+		this.color = color;
 		setTier(tier);
 	}
 
@@ -37,11 +37,7 @@ public class MagicStatusEffectRadius extends Magic {
 			time = (int) (casterMagicStat(caster) * getRealDamageMult(caster));
 
 		float radius = 2 + (getMagicLocalLevel(caster) * 0.2F);
-		for (int a = 0; a < 360; a += 5) {
-			double x = player.getX() + radius * Math.sin(Math.toRadians(a));
-			double z = player.getZ() + radius * Math.cos(Math.toRadians(a));
-			((ServerLevel) player.level()).sendParticles(particle, x, player.getY() + 1, z, 0, 0, 1F, 0, 0);
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.STATUS, player.position(), radius, color), player);
 
 		List<LivingEntity> list = Utils.getLivingEntitiesInRadiusExcludingParty(caster, radius);
 		list.remove(this);

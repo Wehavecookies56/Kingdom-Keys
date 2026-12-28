@@ -1,9 +1,7 @@
 package online.kingdomkeys.kingdomkeys.entity.magic;
 
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
@@ -17,8 +15,9 @@ import net.minecraft.world.phys.HitResult;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
 import online.kingdomkeys.kingdomkeys.entity.ModEntities;
 import online.kingdomkeys.kingdomkeys.entity.mob.MarluxiaEntity;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
-import org.joml.Vector3f;
 
 public class WarpEntity extends BaseMagicProjectile {
 	int maxTicks = 100;
@@ -58,24 +57,7 @@ public class WarpEntity extends BaseMagicProjectile {
 	@Override
 	protected void onImpact(HitResult hit) {
 		float radius = 4F;
-		double X = getX();
-		double Y = getY();
-		double Z = getZ();
-
-		// Pretty Stuff
-		for (int t = 1; t < 360; t += 20) {
-			double radT = Math.toRadians(t);
-			double sinT = Math.sin(radT);
-			double y = Y + (radius * Math.cos(radT));
-			for (int s = 1; s < 360; s += 20) {
-				double radS = Math.toRadians(s);
-				double x = X + (radius * Math.cos(radS) * sinT);
-				double z = Z + (radius * Math.sin(radS) * sinT);
-				((ServerLevel) level()).sendParticles(ParticleTypes.DRAGON_BREATH, x, y + 1, z, 1, 0, 0, 0, 0);
-				((ServerLevel) level()).sendParticles(new DustParticleOptions(new Vector3f(0F, 0F, 0F), 6F), x, y + 1, z, 1, 0, 0, 0, 0);
-				((ServerLevel) level()).sendParticles(new DustParticleOptions(new Vector3f(0.45F, 0.35F, 0F), 6F), x, y + 1, z, 1, 0, 0, 0, 0);
-			}
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.WARP, position().add(0, 1, 0), radius), this);
 
 		for (LivingEntity e : targetsAround(radius, null)) {
 			if (!(Utils.isHostile(e) || e instanceof ServerPlayer)) {

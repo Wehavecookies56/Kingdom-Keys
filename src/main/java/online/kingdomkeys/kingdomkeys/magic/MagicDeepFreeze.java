@@ -1,8 +1,6 @@
 package online.kingdomkeys.kingdomkeys.magic;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -10,6 +8,8 @@ import net.minecraft.world.entity.LivingEntity;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import java.util.List;
@@ -33,16 +33,7 @@ public class MagicDeepFreeze extends Magic {
 		int time = (int) casterMagicStat(caster) * 2;
 		float radius = 3 + (getMagicLocalLevel(caster) * 0.2F);
 
-		for (int a = 0; a < 360; a += 5) {
-			double angle = Math.toRadians(a);
-			double dirX = Math.sin(angle);
-			double dirZ = Math.cos(angle);
-
-			double x = player.getX() + radius * dirX;
-			double z = player.getZ() + radius * dirZ;
-
-			((ServerLevel) player.level()).sendParticles(ParticleTypes.SNOWFLAKE, x, player.getY() + 1, z, 0, dirX * 0.15, 0, dirZ * 0.15, 1);
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.ICE, player.position(), radius), player);
 
 		List<LivingEntity> list = Utils.getLivingEntitiesInRadiusExcludingParty(caster, radius);
 		list.remove(this);

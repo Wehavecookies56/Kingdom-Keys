@@ -1,7 +1,6 @@
 package online.kingdomkeys.kingdomkeys.entity.magic;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,6 +10,8 @@ import net.minecraft.world.phys.HitResult;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.entity.ModEntities;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 
 public class ThundagaShotEntity extends BaseMagicProjectile {
 	public ThundagaShotEntity(EntityType<? extends ThrowableProjectile> type, Level world) {
@@ -55,16 +56,7 @@ public class ThundagaShotEntity extends BaseMagicProjectile {
 			level().playSound(null, position().x(), position().y(), position().z(), ModSounds.zap.get(), SoundSource.PLAYERS, 1F, 0.8F);
 		}
 
-		for (int a = 0; a < 360; a += 5) {
-			double angle = Math.toRadians(a);
-			double dirX = Math.sin(angle);
-			double dirZ = Math.cos(angle);
-
-			double x = getX() + 1 * dirX;
-			double z = getZ() + 1 * dirZ;
-
-			((ServerLevel) level()).sendParticles(ParticleTypes.ELECTRIC_SPARK, x, getY() + 1, z, 0, dirX, 0, dirZ, 1);
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.THUNDER, position().add(0, 0.5, 0), 3), this);
 		level().playSound(null, position().x(), position().y(), position().z(), ModSounds.zap.get(), SoundSource.PLAYERS, 1F, 0.8F);
 
 		for (LivingEntity e : targetsAround(2F, struck(hit))) {

@@ -34,7 +34,7 @@ public class AeroTornadoEntity extends BaseMagicProjectile {
 	// How long the column takes to be fully casted
 	private static final int SPIN_UP = 10;
 
-	private static final float SWIRL = 0.55F;
+	public static final float SWIRL = 0.55F;
 
 	//Pulling strength
 	private static final double PULL = 0.18;
@@ -190,20 +190,13 @@ public class AeroTornadoEntity extends BaseMagicProjectile {
 		}
 	}
 
+	// Wisps between the bands of wind its renderer draws
 	private void smoke(float reach) {
-		int arms = 3;
-		float turn = (tickCount * SWIRL) % (float) (Math.PI * 2);
-		float height = getHeight();
-
-		for (int arm = 0; arm < arms; arm++) {
-			for (int step = 0; step < 8; step++) {
-				double up = height * (step / 8D);
-				// Wider as it rises, which is the silhouette a funnel has
-				double r = reach * (0.35 + 0.65 * (step / 8D));
-				double angle = turn + arm * (Math.PI * 2 / arms) + step * 0.6;
-
-				level().addParticle(ParticleTypes.CLOUD, getX() + Math.cos(angle) * r, getY() + up, getZ() + Math.sin(angle) * r, -Math.sin(angle) * 0.2, 0.05, Math.cos(angle) * 0.2);
-			}
+		for (int i = 0; i < 3; i++) {
+			double up = random.nextDouble();
+			double r = reach * (0.35 + 0.65 * up);
+			double angle = random.nextDouble() * Math.PI * 2;
+			level().addParticle(ParticleTypes.CLOUD, getX() + Math.cos(angle) * r, getY() + getHeight() * up, getZ() + Math.sin(angle) * r, -Math.sin(angle) * 0.2, 0.05, Math.cos(angle) * 0.2);
 		}
 	}
 

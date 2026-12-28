@@ -2,7 +2,6 @@ package online.kingdomkeys.kingdomkeys.entity.magic;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
@@ -47,18 +46,6 @@ public class FissionFiragaEntity extends FireEntity {
 
 		float radius = 2.5F;
 		burst(hit, struck, radius, 100);
-
-		radius -= 1.5F;
-		for (int a = 0; a < 360; a += 5) {
-			double angle = Math.toRadians(a);
-			double dirX = Math.sin(angle);
-			double dirZ = Math.cos(angle);
-
-			double x = getX() + radius * dirX;
-			double z = getZ() + radius * dirZ;
-
-			((ServerLevel) level()).sendParticles(ParticleTypes.FLAME, x, getY(), z, 0, dirX * 0.15, 0, dirZ * 0.15, 1);
-		}
 
 		remove(RemovalReason.KILLED);
 	}

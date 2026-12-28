@@ -375,10 +375,10 @@ public class ModEntities {
         event.registerEntityRenderer(TYPE_FIRA.get(), MagicEntityRenderer::new);
         event.registerEntityRenderer(TYPE_FIRAGA.get(), MagicEntityRenderer::new);
         event.registerEntityRenderer(TYPE_FIRAZA.get(), MagicEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_FIRE_BARRIER.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_FIRA_BARRIER.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_FIRAGA_BARRIER.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_RAGING_STORM.get(), InvisibleEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_FIRE_BARRIER.get(), FireBarrierEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_FIRA_BARRIER.get(), FireBarrierEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_FIRAGA_BARRIER.get(), FireBarrierEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_RAGING_STORM.get(), FireBarrierEntityRenderer::new);
         event.registerEntityRenderer(TYPE_DARKFIRAGA.get(), MagicEntityRenderer::new);
         event.registerEntityRenderer(TYPE_TRIPLE_FIRAGA_CONTROLLER.get(), InvisibleEntityRenderer::new);
         event.registerEntityRenderer(TYPE_CRAWLINGFIRAGA.get(), MagicEntityRenderer::new);
@@ -386,8 +386,8 @@ public class ModEntities {
         event.registerEntityRenderer(TYPE_FIRAGABURST.get(), MagicEntityRenderer::new);
 
         event.registerEntityRenderer(TYPE_TRIPLE_BLIZZAGA_CONTROLLER.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_BLIZZARD.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_BLIZZAZA.get(), InvisibleEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_BLIZZARD.get(), BlizzardEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_BLIZZAZA.get(), BlizzardEntityRenderer::new);
         event.registerEntityRenderer(TYPE_ICEBARRAGE.get(), IceBarrageEntityRenderer::new);
         event.registerEntityRenderer(TYPE_ICESPIKE.get(), IceSpikeEntityRenderer::new);
 
@@ -404,19 +404,19 @@ public class ModEntities {
         event.registerEntityRenderer(TYPE_MAGNERA.get(), MagnetEntityRenderer::new);
         event.registerEntityRenderer(TYPE_MAGNEGA.get(), MagnetEntityRenderer::new);
 
-        event.registerEntityRenderer(TYPE_WATER.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_WATERA.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_WATERGA.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_WATERZA.get(), InvisibleEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_WATER.get(), WaterEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_WATERA.get(), WaterEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_WATERGA.get(), WaterEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_WATERZA.get(), WaterEntityRenderer::new);
 
-        event.registerEntityRenderer(TYPE_GRAVITY.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_GRAVIRA.get(), InvisibleEntityRenderer::new);
-        event.registerEntityRenderer(TYPE_GRAVIGA.get(), InvisibleEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_GRAVITY.get(), GravityEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_GRAVIRA.get(), GravityEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_GRAVIGA.get(), GravityEntityRenderer::new);
 
         event.registerEntityRenderer(TYPE_BALLOON.get(), BalloonEntityRenderer::new);
         event.registerEntityRenderer(TYPE_BALLOONGA.get(), BalloongaEntityRenderer::new);
 
-        event.registerEntityRenderer(TYPE_WARP.get(), InvisibleEntityRenderer::new);
+        event.registerEntityRenderer(TYPE_WARP.get(), GravityEntityRenderer::new);
         event.registerEntityRenderer(TYPE_METEOR.get(), InvisibleEntityRenderer::new);
         event.registerEntityRenderer(TYPE_SPARK.get(), SparkEntityRenderer::new);
         event.registerEntityRenderer(TYPE_MINE.get(), MineEntityRenderer::new);

@@ -35,7 +35,7 @@ public class BlizzardEntity extends BaseMagicProjectile {
 		}
 
 		if (tickCount > 2)
-			level().addParticle(ParticleTypes.CLOUD, getX(), getY(), getZ(), 0, 0, 0);
+			level().addParticle(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 0, 0, 0);
 
 		super.tick();
 	}

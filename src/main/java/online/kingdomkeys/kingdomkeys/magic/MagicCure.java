@@ -1,8 +1,6 @@
 package online.kingdomkeys.kingdomkeys.magic;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +12,8 @@ import online.kingdomkeys.kingdomkeys.data.PlayerData;
 import online.kingdomkeys.kingdomkeys.data.WorldData;
 import online.kingdomkeys.kingdomkeys.lib.Party;
 import online.kingdomkeys.kingdomkeys.lib.Party.Member;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import java.util.List;
@@ -27,7 +27,7 @@ public class MagicCure extends Magic {
 
 	@Override
 	public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnEntity) {
-		((ServerLevel) player.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER.getType(), player.getX(), player.getY() + 2.3D, player.getZ(), 5, 0D, 0D, 0D, 0D);
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.CURE, player, getTier() + 1), player);
 		PlayerData playerData = caster instanceof Player p ? PlayerData.get(p) : null;
 		WorldData worldData = WorldData.get(player.getServer());
 
@@ -53,6 +53,7 @@ public class MagicCure extends Magic {
 								e.heal(amount / 2);
 								Utils.reviveFromKO(e);
 								player.level().playSound(null, e.position().x(), e.position().y(), e.position().z(), ModSounds.cura.get(), SoundSource.PLAYERS, 1F, 1F);
+								PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.CURE, e, 1), e);
 							}
 						}
 					}
@@ -70,6 +71,7 @@ public class MagicCure extends Magic {
 								e.heal(amount / 2);
 								Utils.reviveFromKO(e);
 								player.level().playSound(null, e.position().x(), e.position().y(), e.position().z(), ModSounds.curaga.get(), SoundSource.PLAYERS, 1F, 1F);
+								PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.CURE, e, 2), e);
 							}
 						}
 					}
@@ -90,6 +92,7 @@ public class MagicCure extends Magic {
 							if (e != null && player.distanceTo(e) < ModConfigs.SERVER.partyRangeLimit.get()) {
 								if (Utils.isEntityInParty(party, e) && e != player) {
 									e.heal(amount);
+									PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.CURE, e, 3), e);
 									if (e instanceof Player targetPlayer)
 										targetPlayer.getFoodData().eat(20, 10);
 								}

@@ -2,7 +2,6 @@ package online.kingdomkeys.kingdomkeys.entity.magic;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +13,8 @@ import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
 import online.kingdomkeys.kingdomkeys.entity.ModEntities;
 import online.kingdomkeys.kingdomkeys.magic.MagicData;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 
 public class BlizzazaEntity extends BaseMagicProjectile {
 	int freezeTime;
@@ -50,17 +51,8 @@ public class BlizzazaEntity extends BaseMagicProjectile {
 		}
 
 		if (tickCount > 2) {
-			float radius = 0.5F;
-			for (int t = 1; t < 360; t += 50) {
-				double radT = Math.toRadians(t);
-				double sinT = Math.sin(radT);
-				double y = getY() + (radius * Math.cos(radT));
-				for (int s = 1; s < 360 ; s += 50) {
-					double radS = Math.toRadians(s);
-					double x = getX() + (radius * Math.cos(radS) * sinT);
-					double z = getZ() + (radius * Math.sin(radS) * sinT);
-					level().addParticle(ParticleTypes.CLOUD, x,y,z, 0, 0, 0);
-				}
+			for (int i = 0; i < 4; i++) {
+				level().addParticle(ParticleTypes.SNOWFLAKE, getRandomX(1), getRandomY(), getRandomZ(1), 0, 0, 0);
 			}
 		}
 
@@ -79,30 +71,7 @@ public class BlizzazaEntity extends BaseMagicProjectile {
 
 		interactWithBlocks(hit, radius);
 
-		int r = 2;
-		for (int t = 1; t < 360; t += 20) {
-			double radT = Math.toRadians(t);
-			double sinT = Math.sin(radT);
-			double y = getY() + (r * Math.cos(radT));
-			for (int s = 1; s < 360 ; s += 20) {
-				double radS = Math.toRadians(s);
-				double x = getX() + (r * Math.cos(radS) * sinT);
-				double z = getZ() + (r * Math.sin(radS) * sinT);
-				((ServerLevel) level()).sendParticles(ParticleTypes.CLOUD, x, y+1, z, 1, 0,0,0, 0);
-			}
-		}
-
-		for(float i = -5; i <= 5; i+=0.5F) {
-			((ServerLevel) level()).sendParticles(ParticleTypes.CLOUD, getX(), getY()+i, getZ(), 3, 0,0,0, 0.2);
-		}
-
-		for(float i = -5; i <= 5; i+=0.5F) {
-			((ServerLevel) level()).sendParticles(ParticleTypes.CLOUD, getX()+i, getY(), getZ(), 3, 0,0,0, 0.2);
-		}
-
-		for(float i = -5; i <= 5; i+=0.5F) {
-			((ServerLevel) level()).sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ()+i, 3, 0,0,0, 0.2);
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.ICICLES, struck == null ? hit.getLocation() : struck.getBoundingBox().getCenter(), radius), this);
 
 		// Fire around is put out whoever it is on, the cold itself only reaches those the caster may hurt
 		for (LivingEntity e : everyoneAround(radius, struck)) {

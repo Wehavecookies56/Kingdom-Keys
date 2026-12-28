@@ -1,8 +1,6 @@
 package online.kingdomkeys.kingdomkeys.magic;
 
 import net.minecraft.core.Registry;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -13,7 +11,6 @@ import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
 import online.kingdomkeys.kingdomkeys.entity.magic.FireBarrierEntity;
 import online.kingdomkeys.kingdomkeys.lib.KKSupplier;
 import online.kingdomkeys.kingdomkeys.lib.Strings;
-import org.joml.Vector3f;
 
 import java.util.function.Supplier;
 
@@ -95,8 +92,8 @@ public class ModMagic {
 			THUNDAGA_SHOT = register(Strings.Magic_ThundagaShot, () -> new MagicThundagaShot(KingdomKeys.rl(Strings.Magic_ThundagaShot), 1, null)),
 			TRIPLE_PLASMA = register(Strings.Magic_TriplePlasma, () -> new MagicTriplePlasma(KingdomKeys.rl(Strings.Magic_TriplePlasma), 1, null)),
 
-			BLACKOUT = register(Strings.Magic_Blackout, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Blackout), 1, null, MobEffects.DARKNESS, SoundEvents.BEACON_POWER_SELECT, ParticleTypes.SQUID_INK)),
-			POISON = register(Strings.Magic_Poison, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Poison), 1, null, MobEffects.POISON, ModSounds.poison.get(), new DustParticleOptions(new Vector3f(0.6F, 0.3F, 0.8F), 1F))),
+			BLACKOUT = register(Strings.Magic_Blackout, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Blackout), 1, null, MobEffects.DARKNESS, SoundEvents.BEACON_POWER_SELECT, 0x201030)),
+			POISON = register(Strings.Magic_Poison, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Poison), 1, null, MobEffects.POISON, ModSounds.poison.get(), 0x9A4CCC)),
 
 			BALLOON = register(Strings.Magic_Balloon, () -> new MagicBalloon(KingdomKeys.rl(Strings.Magic_Balloon), false, 0, null)),
 			BALLOONRA = register(Strings.Magic_Balloonra, () -> new MagicBalloon(KingdomKeys.rl(Strings.Magic_Balloonra), false, 1, null)),
@@ -115,11 +112,11 @@ public class ModMagic {
 
 			FAITH = register(Strings.Magic_Faith, () -> new MagicFaith(KingdomKeys.rl(Strings.Magic_Faith), false, 1, null)),
 
-			BIND = register(Strings.Magic_Bind, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Bind), 1, null, ModMobEffects.ZERO_GRAVITY, SoundEvents.BEACON_AMBIENT, ParticleTypes.ELECTRIC_SPARK)),
-			CONFUSE = register(Strings.Magic_Confuse, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Confuse), 1, null, ModMobEffects.CONFUSE, SoundEvents.BEACON_AMBIENT, ParticleTypes.EFFECT)),
+			BIND = register(Strings.Magic_Bind, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Bind), 1, null, ModMobEffects.ZERO_GRAVITY, SoundEvents.BEACON_AMBIENT, 0xFFE860)),
+			CONFUSE = register(Strings.Magic_Confuse, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Confuse), 1, null, ModMobEffects.CONFUSE, SoundEvents.BEACON_AMBIENT, 0xFF80C0)),
 			ESUNA = register(Strings.Magic_Esuna, () -> new MagicEsuna(KingdomKeys.rl(Strings.Magic_Esuna), false, 1, null)),
-			MINI = register(Strings.Magic_Mini, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Mini), 0, null, ModMobEffects.MINI, SoundEvents.BEACON_AMBIENT, ParticleTypes.EFFECT)),
-			SLOW = register(Strings.Magic_Slow, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Slow), 0, null, MobEffects.MOVEMENT_SLOWDOWN, SoundEvents.BEACON_AMBIENT, ParticleTypes.EFFECT));
+			MINI = register(Strings.Magic_Mini, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Mini), 0, null, ModMobEffects.MINI, SoundEvents.BEACON_AMBIENT, 0x80E0A0)),
+			SLOW = register(Strings.Magic_Slow, () -> new MagicStatusEffectRadius(KingdomKeys.rl(Strings.Magic_Slow), 0, null, MobEffects.MOVEMENT_SLOWDOWN, SoundEvents.BEACON_AMBIENT, 0x7090B0));
 
 	public static Registry<Magic> registry = MAGIC.makeRegistry(builder -> builder.sync(true));
 	public static int order = 0;

@@ -37,18 +37,18 @@ import java.util.function.Supplier;
 public class FireBarrierEntity extends BaseMagicProjectile {
 
 	public enum Tier {
-		FIRE_BARRIER(ModEntities.TYPE_FIRE_BARRIER::get, 20, 24, 0.6F, 0, 8, 40, true, false, new Orbit(1.4F, 1F, 0, 0, 0)),
-		FIRA_BARRIER(ModEntities.TYPE_FIRA_BARRIER::get, 20, 24, 0.6F, 0, 8, 60, true, false, new Orbit(1.4F, 1F, 30, 0, 0), new Orbit(1.4F, 1F, 30, 90, 180)),
-		FIRAGA_BARRIER(ModEntities.TYPE_FIRAGA_BARRIER::get, 20, 24, 0.7F, 0, 10, 100, true, false, new Orbit(2.2F, 1F, 0, 0, 0), new Orbit(1.8F, 1.8F, 0, 0, 180)),
-		RAGING_STORM(ModEntities.TYPE_RAGING_STORM::get, 200, 4, 0.7F, 3F, 0, 100, false, true, new Orbit(2.5F, 0, 0, 0, 0), new Orbit(2.5F, 0, 0, 0, 120), new Orbit(2.5F, 0, 0, 0, 240));
+		FIRE_BARRIER(ModEntities.TYPE_FIRE_BARRIER::get, 20, 24, 0.6F, 0, 2, 40, true, false, new Orbit(1.4F, 1F, 0, 0, 0)),
+		FIRA_BARRIER(ModEntities.TYPE_FIRA_BARRIER::get, 20, 34, 0.6F, 0, 2, 60, true, false, new Orbit(1.4F, 1F, 30, 0, 0), new Orbit(1.4F, 1F, 30, 90, 180)),
+		FIRAGA_BARRIER(ModEntities.TYPE_FIRAGA_BARRIER::get, 20, 44, 0.7F, 0, 3, 100, true, false, new Orbit(2.2F, 1F, 0, 0, 0), new Orbit(1.8F, 1.8F, 0, 0, 180)),
+		RAGING_STORM(ModEntities.TYPE_RAGING_STORM::get, 200, 10, 0.7F, 3F, 5, 100, false, true, new Orbit(2.5F, 0, 0, 0, 0), new Orbit(2.5F, 0, 0, 0, 120), new Orbit(2.5F, 0, 0, 0, 240));
 
 		final Supplier<EntityType<FireBarrierEntity>> type;
-		final int duration;
+		public final int duration;
 		final float spin;
-		final float hitRadius, column;
+		public final float hitRadius, column;
 		final int particles, fireTicks;
 		final boolean roots, keepsBusy;
-		final Orbit[] orbits;
+		public final Orbit[] orbits;
 
 		Tier(Supplier<EntityType<FireBarrierEntity>> type, int duration, float spin, float hitRadius, float column, int particles, int fireTicks, boolean roots, boolean keepsBusy, Orbit... orbits) {
 			this.type = type;
@@ -74,7 +74,7 @@ public class FireBarrierEntity extends BaseMagicProjectile {
 	}
 
 	// A circle at this height over the caster's feet, tilted about a horizontal axis turned yaw degrees. The phase is where the flame starts
-	record Orbit(float radius, float height, float tilt, float yaw, float phase) {
+	public record Orbit(float radius, float height, float tilt, float yaw, float phase) {
 		Vec3 at(double turned) {
 			double angle = Math.toRadians(turned + phase);
 			double x = Math.cos(angle) * radius;
@@ -135,7 +135,7 @@ public class FireBarrierEntity extends BaseMagicProjectile {
 		}
 	}
 
-	final Tier tier;
+	public final Tier tier;
 	private boolean rootedToGround;
 
 	public FireBarrierEntity(EntityType<? extends ThrowableProjectile> type, Level world) {
@@ -171,9 +171,8 @@ public class FireBarrierEntity extends BaseMagicProjectile {
 		setPos(owner.getX(), owner.getY(), owner.getZ());
 		setDeltaMovement(Vec3.ZERO);
 
-		double turned = tickCount * tier.spin;
-		for (Orbit orbit : tier.orbits) {
-			Vec3 at = position().add(orbit.at(turned));
+		for (int i = 0; i < tier.orbits.length; i++) {
+			Vec3 at = position().add(flameAt(i, tickCount));
 			if (level().isClientSide) {
 				if (tier.column > 0) {
 					drawColumn(at);
@@ -184,6 +183,11 @@ public class FireBarrierEntity extends BaseMagicProjectile {
 				burn(at);
 			}
 		}
+	}
+
+	/** Where a flame is at that age, from the feet of the caster */
+	public Vec3 flameAt(int orbit, float age) {
+		return tier.orbits[orbit].at(age * tier.spin);
 	}
 
 	// Unloading and the caster leaving included
@@ -219,15 +223,10 @@ public class FireBarrierEntity extends BaseMagicProjectile {
 	private void drawColumn(Vec3 at) {
 		Level level = level();
 		SimpleParticleType flame = ModParticles.SHORT_FLAME.get();
-		double twist = tickCount * 0.6D;
-		for (double h = 0; h < tier.column; h += 0.15D) {
-			double angle = twist + h * 4;
-			double dx = Math.cos(angle) * 0.3D, dz = Math.sin(angle) * 0.3D;
-			level.addParticle(flame, at.x + dx, at.y + h, at.z + dz, 0, 0.01D, 0);
-			level.addParticle(flame, at.x - dx, at.y + h, at.z - dz, 0, 0.01D, 0);
-			if (random.nextInt(3) == 0) {
-				level.addParticle(flame, at.x, at.y + h, at.z, 0, 0.03D, 0);
-			}
+		// Embers around the pillar, which is drawn by its renderer
+		for (int p = 0; p < tier.particles; p++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			level.addParticle(flame, at.x + Math.cos(angle) * tier.hitRadius, at.y + random.nextDouble() * tier.column, at.z + Math.sin(angle) * tier.hitRadius, 0, 0.06D, 0);
 		}
 		if (random.nextInt(3) == 0) {
 			level.addParticle(ParticleTypes.LARGE_SMOKE, at.x, at.y + tier.column, at.z, 0, 0.04D, 0);

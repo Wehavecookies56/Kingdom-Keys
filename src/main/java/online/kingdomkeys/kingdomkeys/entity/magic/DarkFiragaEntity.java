@@ -25,4 +25,9 @@ public class DarkFiragaEntity extends FireEntity {
 	public List<SimpleParticleType> getParticles() {
 		return List.of(ParticleTypes.DRAGON_BREATH, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SQUID_INK);
 	}
+
+	@Override
+	public int getColor() {
+		return 0x6030FF;
+	}
 }

@@ -2,7 +2,6 @@ package online.kingdomkeys.kingdomkeys.entity.magic;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
@@ -17,6 +16,7 @@ import online.kingdomkeys.kingdomkeys.entity.ModEntities;
 import online.kingdomkeys.kingdomkeys.entity.TrainingDummyEntity;
 import online.kingdomkeys.kingdomkeys.lib.DamageCalculation;
 import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.network.stc.SCRecalculateEyeHeight;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
@@ -81,21 +81,7 @@ public class GravityEntity extends BaseMagicProjectile {
 	@Override
 	protected void onImpact(HitResult hit) {
 		float radius = tier.radius;
-		double X = getX();
-		double Y = getY();
-		double Z = getZ();
-
-		for (int t = 1; t < 360; t += 20) {
-			double radT = Math.toRadians(t);
-			double sinT = Math.sin(radT);
-			double y = Y + (radius * Math.cos(radT));
-			for (int s = 1; s < 360 ; s += 20) {
-				double radS = Math.toRadians(s);
-				double x = X + (radius * Math.cos(radS) * sinT);
-				double z = Z + (radius * Math.sin(radS) * sinT);
-				((ServerLevel) level()).sendParticles(ParticleTypes.DRAGON_BREATH, x, y+1, z, 1, 0,0,0, 0);
-			}
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.GRAVITY, position().add(0, 1, 0), radius), this);
 
 		for (LivingEntity e : targetsAround(radius, null)) {
 			MobEffectInstance instance = new MobEffectInstance(ModMobEffects.GRAVITY, 100, tier.amplifier, false, false, false);

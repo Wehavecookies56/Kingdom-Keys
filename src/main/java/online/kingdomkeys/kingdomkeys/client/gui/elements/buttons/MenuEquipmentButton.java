@@ -48,11 +48,18 @@ public class MenuEquipmentButton extends Button {
 	int colour, labelColour;
 	MenuBackground parent;
 	String label;
-	boolean hasLabel;
-	ItemCategory category;
+	public final boolean hasLabel;
+	public final ItemCategory category;
 	public int offsetY;
+	//Slots without label below this one, collapsed when the label is clicked
+	public int extraSlots;
+	public boolean collapsed;
 
 	public MenuEquipmentButton(ItemStack stack, int x, int y, int colour, Screen toOpen, ItemCategory category, MenuBackground parent) {
+		this(stack, x, y, colour, toOpen, category, parent, null, 0);
+	}
+
+	public MenuEquipmentButton(ItemStack stack, int x, int y, int colour, Screen toOpen, ItemCategory category, MenuBackground parent, String label, int labelColour) {
 		super(new Builder(Component.literal(""), b -> {
 			if (b.visible && b.active && !(parent instanceof CheckEquipmentScreen)) {
 				Minecraft.getInstance().setScreen(((MenuEquipmentButton)b).toOpen);
@@ -63,15 +70,14 @@ public class MenuEquipmentButton extends Button {
 		this.colour = colour;
 		this.toOpen = toOpen;
 		this.parent = parent;
-		this.hasLabel = false;
 		this.category = category;
-	}
-
-	public MenuEquipmentButton(ItemStack stack, int x, int y, int colour, Screen toOpen, ItemCategory category, MenuBackground parent, String label, int labelColour) {
-		this(stack, x, y, colour, toOpen, category, parent);
-		this.hasLabel = true;
+		this.hasLabel = label != null;
 		this.labelColour = labelColour;
 		this.label = label;
+	}
+
+	public boolean isOverCollapsibleLabel(double mouseX, double mouseY) {
+		return visible && extraSlots > 0 && mouseX >= getX() - parent.width * 0.142F && mouseX < getX() && mouseY >= getY() && mouseY < getY() + height;
 	}
 
 	@Override
@@ -452,11 +458,17 @@ public class MenuEquipmentButton extends Button {
 			Lighting.setupFor3DItems();
 			RenderSystem.setShaderColor(1, 1, 1, 1);
 			if (hasLabel) {
+				boolean labelHovered = gui.containsPointInScissor(mouseX, mouseY) && isOverCollapsibleLabel(mouseX, mouseY);
 				matrixStack.pushPose();
 				{
 
 					Lighting.setupForFlatItems();
-					RenderSystem.setShaderColor(col.getRed() / 255F, col.getGreen() / 255F, col.getBlue() / 255F, 1);
+					if (labelHovered) {
+						//The texture is gray (109), so it has to be brightened to look white
+						RenderSystem.setShaderColor(255 / 109F, 255 / 109F, 255 / 109F, 1);
+					} else {
+						RenderSystem.setShaderColor(col.getRed() / 255F, col.getGreen() / 255F, col.getBlue() / 255F, 1);
+					}
 					matrixStack.translate(getX() - labelWidth, getY(), 0);
 					matrixStack.scale(0.5F, 0.5F, 1);
 
@@ -469,9 +481,22 @@ public class MenuEquipmentButton extends Button {
 					gui.blit(Constants.MENU_TEXTURE, (int)(labelWidth * 2) - 14, 0, 204, 34, 14, 28);
 				}
 				matrixStack.popPose();
-				float centerX = (labelWidth / 2) - (fr.width(Utils.translateToLocal(label)) / 2);
+				String text = Utils.translateToLocal(label);
+				float textScale = 1;
+				if (collapsed && extraSlots > 0) {
+					text += " [+" + extraSlots + "]";
+					//Shrink it if it doesn't fit in the label
+					textScale = Math.min(1, (labelWidth - 12) / fr.width(text));
+				}
+				float centerX = (labelWidth - fr.width(text) * textScale) / 2;
 				RenderSystem.setShaderColor(1,1,1,1);
-				gui.drawString(fr, Utils.translateToLocal(label), (int) (getX() - labelWidth + centerX), getY() + 3, labelColour);
+				matrixStack.pushPose();
+				{
+					matrixStack.translate((int) (getX() - labelWidth + centerX), getY() + 3 + (1 - textScale) * 4, 0);
+					matrixStack.scale(textScale, textScale, 1);
+					gui.drawString(fr, text, 0, 0, labelHovered ? colour : labelColour, !labelHovered);
+				}
+				matrixStack.popPose();
 			}
 		}
 

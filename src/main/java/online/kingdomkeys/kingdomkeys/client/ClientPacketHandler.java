@@ -52,6 +52,7 @@ import online.kingdomkeys.kingdomkeys.client.gui.synthesis.ShopScreen;
 import online.kingdomkeys.kingdomkeys.client.gui.synthesis.SynthesisMaterialScreen;
 import online.kingdomkeys.kingdomkeys.client.gui.synthesis.SynthesisScreen;
 import online.kingdomkeys.kingdomkeys.client.render.HeartlessFormRenderer;
+import online.kingdomkeys.kingdomkeys.client.render.magic.MagicEffectRenderer;
 import online.kingdomkeys.kingdomkeys.client.shotlock.ShotlockMinigameClient;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
 import online.kingdomkeys.kingdomkeys.data.CastleOblivionData;
@@ -178,6 +179,10 @@ public class ClientPacketHandler {
         Entity ent = player.level().getEntity(entID);
         if(ent != null && ent instanceof LivingEntity entity)
             Minecraft.getInstance().getSoundManager().queueTickingSound(new AeroSoundInstance(entity));
+    }
+
+    public static void addMagicEffect(SCMagicEffectPacket message) {
+        MagicEffectRenderer.add(message);
     }
 
     public static void syncCapability(SCSyncPlayerData message) {

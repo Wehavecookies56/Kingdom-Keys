@@ -26,10 +26,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MenuEquipmentScreen extends MenuBackground {
+
+    //Static so it is remembered when coming back from choosing an item
+    private static final Set<ItemCategory> collapsedCategories = EnumSet.noneOf(ItemCategory.class);
 
     public MenuBox listBox, detailsBox;
     Button back, showKeybladesButton;
@@ -85,8 +90,6 @@ public class MenuEquipmentScreen extends MenuBackground {
         AtomicInteger offset = new AtomicInteger();
         AtomicInteger hidden = new AtomicInteger(0);
 
-        int lastButtonY = 0;
-        
         if (playerData.getAlignment() != Utils.OrgMember.NONE) { //ORG
             MenuEquipmentButton orgWeaponSlot = new MenuEquipmentButton(playerData.getEquippedWeapon(), (int) itemsX, (int) itemsY + offset.get() + itemHeight * offset.getAndIncrement(), 0x555555, new WeaponTreeSelectionScreen(playerData.getAlignment()), ItemCategory.TOOL, this, Strings.Gui_Menu_Items_Equipment_Weapon, 0xAAAAAA);
             addRenderableWidget(orgWeaponSlot);
@@ -234,7 +237,7 @@ public class MenuEquipmentScreen extends MenuBackground {
 				ItemStack item = entry.getValue();
 				MenuEquipmentButton potionSlot;
 				if (slot == 0) {
-					potionSlot = new MenuEquipmentButton(item, (int) itemsX, (int) itemsY + offset.get() + itemHeight * offset.getAndIncrement(), 0x007700, new MenuPotionSelectorScreen(slot, new Color(31, 112, 35), 0x22FF22), ItemCategory.CONSUMABLE, this, Utils.translateToLocal(Strings.Gui_Menu_Items_Equipment_Items)+" ["+playerData.getMaxItems()+"]", 0x81FE85);
+					potionSlot = new MenuEquipmentButton(item, (int) itemsX, (int) itemsY + offset.get() + itemHeight * offset.getAndIncrement(), 0x007700, new MenuPotionSelectorScreen(slot, new Color(31, 112, 35), 0x22FF22), ItemCategory.CONSUMABLE, this, Utils.translateToLocal(Strings.Gui_Menu_Items_Equipment_Items), 0x81FE85);
 				} else {
 					potionSlot = new MenuEquipmentButton(item, (int) itemsX, (int) itemsY + offset.get() + itemHeight * offset.getAndIncrement(), 0x007700, new MenuPotionSelectorScreen(slot, new Color(31, 112, 35), 0x22FF22), ItemCategory.CONSUMABLE, this);
 				}
@@ -243,13 +246,46 @@ public class MenuEquipmentScreen extends MenuBackground {
 			}
 		}
 
+        addRenderableWidget(scrollBar = new MenuScrollBar((int) (listBoxX+listBoxWidth-MenuScrollBar.WIDTH-2), (int) topBarHeight + 4, (int) (middleHeight + topBarHeight)-4, (int) middleHeight, 0, true));
+        updateSlots();
+    }
+
+    /**
+     * Hides the slots of the collapsed categories, places the rest one below the other and adjusts the scroll to them
+     */
+    private void updateSlots() {
+        int startY = (int) (height * 0.1907F);
+        int y = startY;
+        MenuEquipmentButton labelSlot = null;
         for (Renderable renderable : renderables) {
             if (renderable instanceof MenuEquipmentButton button) {
-                lastButtonY = Math.max(button.getY(), lastButtonY);
+                if (button.hasLabel) {
+                    labelSlot = button;
+                    labelSlot.extraSlots = 0;
+                    labelSlot.collapsed = collapsedCategories.contains(button.category);
+                } else {
+                    labelSlot.extraSlots++;
+                    button.visible = button.active = labelSlot.visible && !labelSlot.collapsed;
+                }
+                if (button.visible) {
+                    button.setY(y);
+                    y += button.getHeight() + 1;
+                }
             }
         }
 
-        addRenderableWidget(scrollBar = new MenuScrollBar((int) (listBoxX+listBoxWidth-MenuScrollBar.WIDTH-2), (int) topBarHeight + 4, (int) (middleHeight + topBarHeight)-4, (int) middleHeight, (int) ((lastButtonY+28) - itemsY), true));
+        int contentHeight = y + 13 - startY;
+        scrollBar.setContentHeight(contentHeight);
+        if (scrollBar.isVisible()) {
+            //Keep the same scroll so the clicked label doesn't move, unless it is now past the end
+            int maxScroll = contentHeight - scrollBar.visibleHeight;
+            scrollBar.scrollOffset = Math.min(scrollBar.scrollOffset, maxScroll);
+            int handleRange = scrollBar.getHandleBottom() + 1 - scrollBar.handleYMax;
+            scrollBar.setHandleY(scrollBar.handleYMax + Math.round(handleRange * scrollBar.scrollOffset / maxScroll));
+        } else {
+            scrollBar.scrollOffset = 0;
+        }
+        updateScroll();
     }
 
     public void updateScroll() {
@@ -289,6 +325,18 @@ public class MenuEquipmentScreen extends MenuBackground {
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
         if (scrollBar != null) {
             scrollBar.mouseClicked(pMouseX, pMouseY, pButton);
+        }
+        if (pButton == 0 && pMouseY >= scrollBar.getY() + 1 && pMouseY < scrollBar.getBottom() + 2) {
+            for (Renderable renderable : renderables) {
+                if (renderable instanceof MenuEquipmentButton button && button.isOverCollapsibleLabel(pMouseX, pMouseY)) {
+                    if (!collapsedCategories.remove(button.category)) {
+                        collapsedCategories.add(button.category);
+                    }
+                    button.playDownSound(minecraft.getSoundManager());
+                    updateSlots();
+                    return true;
+                }
+            }
         }
         return super.mouseClicked(pMouseX, pMouseY, pButton);
     }

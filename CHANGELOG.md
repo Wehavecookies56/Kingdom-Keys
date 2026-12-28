@@ -38,8 +38,11 @@
 * Hologram of the gummi block in hand, showing where and which way it will be placed. It also works with cockpits, engines, weapons and the hangar.
   * There is no hologram when the block does not fit, like big engines without enough room.
   * Can be turned off with ClientConfig gummiPlacementPreview.
+* The labels of the equipment menu with several slots (Weapon, Magic, Accessories, Armor and Items) can be clicked to collapse them into their first slot.
 
 ## Changed:
+* Remade the visual effects of several magics: Fire, Blizzard, Water, Cure, Aero, Gravity, Warp, Reflect, Esuna, Fire Barrier, Raging Storm, Thundaga Shot, Deep Freeze, Zero Gravity, Blackout, Poison, Bind, Confuse, Mini and Slow spells, which used particles before.
+  * Stop and Ignite now have one too.
 * Stored Gummi Ships are saved per player instead of in the Gummiphone, so there is no limit of one and losing the phone does not lose them.
   * A ship already stored in a Gummiphone moves to its owner when they use it.
 * Gummi Ships can be taken out without clicking on a block, like in the Ocean Between.
@@ -48,8 +51,8 @@
 * The Ocean Between is now brighter.
 * Obtained item notifications add up when they are the same item (x3 and x2 show as a single x5), so the queue is shorter.
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.
-* Gummi blocks have a single stonecutter recipe each, which takes any other shape, instead of one per shape. Recipe ids now end in _from_stonecutting, for datapacks that change them.
-* Dyeing Gummi Boosters, Holys and Flares has a single recipe per color, which takes any other color, instead of one per pair of colors. Recipe ids now end in _from_dye.
+* Gummi blocks have a single stonecutter recipe each, which takes any other shape, instead of one per shape. Recipe ids now end in _from_stonecutting, for datapacks that change them. Down from 4064 recipes to 848, new shapes included (they would have been 14176).
+* Dyeing Gummi Boosters, Holys and Flares has a single recipe per color, which takes any other color, instead of one per pair of colors. Recipe ids now end in _from_dye. Down from 720 recipes to 48.
 
 ## Fixed:
 * Gummi Ships Could get fully repaired when their chunk was reloaded or when travelling to another dimension.

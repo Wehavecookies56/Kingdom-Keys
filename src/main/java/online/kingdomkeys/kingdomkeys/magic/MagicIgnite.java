@@ -5,6 +5,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import java.util.List;
@@ -26,6 +28,7 @@ public class MagicIgnite extends Magic {
 		LivingEntity target = getMagicLockOn() && lockOnEntity != null ? lockOnEntity : getRandomEntity(caster, radius);
 		if (target != null) {
 			target.setRemainingFireTicks(Math.round(dmgMult));
+			PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.FIRE, target.position(), 1, 0xFF6A10), target);
 		}
 		player.swing(InteractionHand.MAIN_HAND);
 	}

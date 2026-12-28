@@ -2,6 +2,7 @@ package online.kingdomkeys.kingdomkeys.client.render.magic;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -9,6 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -56,6 +58,9 @@ public class MagicEntityRenderer extends EntityRenderer<ThrowableProjectile> {
 			poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
 
 			poseStack.scale(scale, scale, scale);
+			if (entity instanceof FireEntity || entity instanceof FiragaBurstControllerEntity) {
+				renderHalo(poseStack, buffer, entity instanceof FireEntity fire ? fire.getColor() : 0xFF6A10, entity.tickCount + partialTicks);
+			}
 			PoseStack.Pose pose = poseStack.last();
 
 			VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
@@ -87,6 +92,14 @@ public class MagicEntityRenderer extends EntityRenderer<ThrowableProjectile> {
 
 
 		super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+	}
+
+	private void renderHalo(PoseStack poseStack, MultiBufferSource buffer, int rgb, float age) {
+		float radius = 0.9F + 0.08F * Mth.sin(age * 1.3F);
+		poseStack.pushPose();
+		poseStack.mulPose(Axis.XP.rotationDegrees(90));
+		MagicShapes.ring(poseStack.last(), buffer.getBuffer(MagicShapes.GLOW), 0, 0, MagicShapes.color(rgb, 0.6F), radius, 0, MagicShapes.color(rgb, 0), 0);
+		poseStack.popPose();
 	}
 
 	private void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v) {

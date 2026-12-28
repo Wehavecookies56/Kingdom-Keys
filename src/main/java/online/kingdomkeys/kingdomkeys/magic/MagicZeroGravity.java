@@ -1,14 +1,14 @@
 package online.kingdomkeys.kingdomkeys.magic;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
 import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCMagicEffectPacket;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import java.util.List;
@@ -25,13 +25,7 @@ public class MagicZeroGravity extends Magic {
 		int time = (int) (casterMagicStat(caster) * getRealDamageMult(caster));
 		float radius = getTier() + 1 + (getMagicLocalLevel(caster) * 0.2F);
 
-		for (int a = 0; a < 360; a += 5) {
-			double x = player.getX() + radius * Math.sin(Math.toRadians(a));
-			double z = player.getZ() + radius * Math.cos(Math.toRadians(a));
-			((ServerLevel) player.level()).sendParticles(ParticleTypes.DRAGON_BREATH, x, player.getY(), z, 0, 0, 1F, 0, 0.25);
-			((ServerLevel) player.level()).sendParticles(ParticleTypes.DRAGON_BREATH, x, player.getY() - radius, z, 0, 0, 1F, 0, 0.25);
-			((ServerLevel) player.level()).sendParticles(ParticleTypes.DRAGON_BREATH, x, player.getY() - radius * 2, z, 0, 0, 1F, 0, 0.25);
-		}
+		PacketHandler.sendToAllAround(new SCMagicEffectPacket(SCMagicEffectPacket.MagicType.ZERO_GRAVITY, player.position(), radius), player);
 
 		List<LivingEntity> list = Utils.getLivingEntitiesInRadiusExcludingParty(caster, radius);
 		list.remove(this);

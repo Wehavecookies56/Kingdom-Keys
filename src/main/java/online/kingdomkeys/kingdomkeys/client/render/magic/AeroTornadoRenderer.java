@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +19,8 @@ import net.neoforged.api.distmarker.OnlyIn;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.client.TrailRenderer;
 import online.kingdomkeys.kingdomkeys.entity.magic.AeroTornadoEntity;
+
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -52,6 +55,8 @@ public class AeroTornadoRenderer extends EntityRenderer<AeroTornadoEntity> {
 			return;
 		}
 
+		funnel(tornado, poseStack.last(), bufferSource.getBuffer(MagicShapes.TRANSLUCENT), tornado.tickCount + partialTicks);
+
 		if (forEntity != tornado.getId()) {
 			forEntity = tornado.getId();
 			lastTick = Long.MIN_VALUE;
@@ -75,6 +80,31 @@ public class AeroTornadoRenderer extends EntityRenderer<AeroTornadoEntity> {
 
 		for (Ribbon ribbon : ribbons.values()) {
 			TrailRenderer.render(ribbon.trail.interpolated(partialTicks), origin, poseStack.last().pose(), consumer, COLORS, WIDTH);
+		}
+	}
+
+	// Bands of wind winding up it, wider as they rise
+	private static void funnel(AeroTornadoEntity tornado, PoseStack.Pose pose, VertexConsumer consumer, float age) {
+		float reach = tornado.getReach(), height = tornado.getHeight();
+		MagicShapes.ring(pose, consumer, reach * 0.35F, 0, MagicShapes.color(0xA0FFF0, 0.18F), reach, height, MagicShapes.color(0xE0FFFA, 0.05F), 0);
+
+		int arms = 4, steps = 40;
+		for (int arm = 0; arm < arms; arm++) {
+			Vector3f lastLow = null, lastHigh = null;
+			int lastColor = 0;
+			for (int step = 0; step <= steps; step++) {
+				float up = step / (float) steps, radius = reach * (0.35F + 0.65F * up);
+				float angle = age * AeroTornadoEntity.SWIRL + Mth.TWO_PI * arm / arms - up * 9;
+				float x = Mth.cos(angle) * radius, z = Mth.sin(angle) * radius, y = up * height;
+				Vector3f low = new Vector3f(x, y, z), high = new Vector3f(x, y + height * 0.08F, z);
+				int color = MagicShapes.color(arm % 2 == 0 ? 0xE8FFFC : 0x80F0E0, 0.6F * Mth.sin(up * Mth.PI));
+				if (step > 0) {
+					MagicShapes.quad(pose, consumer, lastLow, lastHigh, lastColor, high, low, color);
+				}
+				lastLow = low;
+				lastHigh = high;
+				lastColor = color;
+			}
 		}
 	}
 

@@ -4,6 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -80,6 +81,7 @@ public class PacketHandler {
 		client(SCOpenMenu.TYPE, SCOpenMenu.STREAM_CODEC);
 		client(SCSyncJsonRegistry.TYPE, SCSyncJsonRegistry.STREAM_CODEC);
 		client(SCZeroGravityPacket.TYPE, SCZeroGravityPacket.STREAM_CODEC);
+		client(SCMagicEffectPacket.TYPE, SCMagicEffectPacket.STREAM_CODEC);
 		client(SCShowRareMeld.TYPE, SCShowRareMeld.STREAM_CODEC);
 		client(SCOpenCardPack.TYPE, SCOpenCardPack.STREAM_CODEC);
 		client(SCDisplayGivenItems.TYPE, SCDisplayGivenItems.STREAM_CODEC);
@@ -209,6 +211,14 @@ public class PacketHandler {
 
 	public static void sendToAll (Packet packet) {
 		PacketDistributor.sendToAllPlayers(packet);
+	}
+
+	public static void sendToAllAround(Packet packet, Entity entity) {
+		for (Player player : entity.level().players()) {
+			if (player.distanceToSqr(entity) < 64 * 64) {
+				sendTo(packet, (ServerPlayer) player);
+			}
+		}
 	}
 
 	public static void sendToServer(Packet packet) {
