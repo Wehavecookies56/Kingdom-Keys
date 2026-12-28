@@ -35,7 +35,7 @@
   * Each base and tip are the two halves of a shape two blocks tall, so placing the tip on the base completes it.
   * Sneak while placing a steep wedge to lay it on its back.
   * Like the other shapes, they are made in the stonecutter and can be dyed.
-* Hologram of the gummi block in hand, showing where and which way it will be placed. It also works with cockpits, engines, weapons and the hangar.
+* Hologram of the gummi block in hand, showing where and which way it will be placed. It also works with cockpits, engines and weapons.
   * There is no hologram when the block does not fit, like big engines without enough room.
   * Can be turned off with ClientConfig gummiPlacementPreview.
 * The labels of the equipment menu with several slots (Weapon, Magic, Accessories, Armor and Items) can be clicked to collapse them into their first slot.
@@ -48,6 +48,8 @@
 * Gummi Ships can be taken out without clicking on a block, like in the Ocean Between.
 * Gummi Ship engines have a glowing flame instead of flame particles. It grows with the engine power in use, and gets much longer while boosting.
   * Small engines (Vernier and Thruster) burn reddish orange and the bigger ones violet.
+* Gummi Ships refuel much faster compared to the fuel they use.
+  * Gummi Hangars burn furnace fuel 5 times faster and pass it to the ship 4 times faster.
 * The Ocean Between is now brighter.
 * Obtained item notifications add up when they are the same item (x3 and x2 show as a single x5), so the queue is shorter.
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.

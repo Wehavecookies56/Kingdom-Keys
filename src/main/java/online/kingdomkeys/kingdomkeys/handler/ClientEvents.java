@@ -68,6 +68,7 @@ import online.kingdomkeys.kingdomkeys.api.event.EquipmentEvent;
 import online.kingdomkeys.kingdomkeys.block.FlowmotionRailBlock;
 import online.kingdomkeys.kingdomkeys.block.ModBlocks;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiHangarBlock;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiPlacementType;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiWeaponBlock;
 import online.kingdomkeys.kingdomkeys.client.ClientUtils;
@@ -534,7 +535,7 @@ public class ClientEvents {
 		if (!(player.getMainHandItem().getItem() instanceof BlockItem blockItem))
 			return;
 
-		if (ModConfigs.gummiPlacementPreview && blockItem.getBlock() instanceof ICreativeTab tab && tab.getTab() == ICreativeTab.Tab.GUMMI)
+		if (ModConfigs.gummiPlacementPreview && blockItem.getBlock() instanceof ICreativeTab tab && tab.getTab() == ICreativeTab.Tab.GUMMI && !(blockItem.getBlock() instanceof GummiHangarBlock))
 			renderPlacementPreview(event, player, blockItem.getBlock());
 
 		if (event.getTarget().getDirection() == Direction.DOWN || event.getTarget().getDirection() == Direction.UP)

@@ -191,6 +191,16 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 		return tag;
 	}
 
+    // The speeds are per tick and hangar level
+    private static final int BURN_SPEED = 5, ENERGY_PER_BURN_MULTIPLIER = 1, REFUEL_SPEED = 40;
+
+    // Not limited by the extraction rate of the storage, which is for cables and saved with each hangar
+    private int takeFuel(int amount) {
+        int taken = Math.min(amount, energyStorage.getEnergyStored());
+        energyStorage.setEnergy(energyStorage.getEnergyStored() - taken);
+        return taken;
+    }
+
     public static <T> void tick(Level level, BlockPos pos, BlockState state, T blockEntity) {
         if (blockEntity instanceof GummiHangarTileEntity hangar) {
             if (level == null || level.isClientSide)
@@ -198,12 +208,9 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
             //If has some combustible store it
 	        if (hangar.burnTime > 0 && hangar.energyStorage.getEnergyStored() < hangar.getMaxEnergy()) {
-		        int speed = state.getValue(GummiHangarBlock.LEVEL) + 1;
-		        hangar.burnTime -= speed;
-		        if (hangar.burnTime < 0) {
-			        hangar.burnTime = 0;
-		        }
-		        hangar.energyStorage.receiveEnergy(speed, false);
+		        int burnt = Math.min((state.getValue(GummiHangarBlock.LEVEL) + 1) * BURN_SPEED, hangar.burnTime);
+		        hangar.burnTime -= burnt;
+		        hangar.energyStorage.receiveEnergy(burnt * ENERGY_PER_BURN_MULTIPLIER, false);
 	        }
             //If has finished consuming find a new combustible
             if (hangar.burnTime <= 0 && hangar.energyStorage.getEnergyStored() < hangar.getMaxEnergy()) {
@@ -231,20 +238,20 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
             //Refuel ships, unless a redstone signal is holding it back
             if (state.getValue(GummiHangarBlock.ACTIVE)) {
                 int size = GummiHangarBlock.getSize(state.getValue(GummiHangarBlock.LEVEL));
+                int repairAmount = state.getValue(GummiHangarBlock.LEVEL) + 1, transfer = repairAmount * REFUEL_SPEED;
                 List <GummiShipEntity> ships = Utils.getAllGummiShipsInBuildPlate(level, pos, state.getValue(GummiHangarBlock.FACING), size);
                 //Refuel all ships found in the area
                 if (!ships.isEmpty() && hangar.energyStorage.getEnergyStored() > 0) {
                     for (GummiShipEntity ship: ships) {
-                        int transfer = (state.getValue(GummiHangarBlock.LEVEL) + 1) * 10;
                         boolean serviced = false;
                         //Heal first, refuel later
                         if(ship.getDamage() > 0){
-                            ship.setDamage(ship.getDamage() - hangar.energyStorage.extractEnergy((int)(transfer*0.1F), false));
+                            ship.setDamage(ship.getDamage() - hangar.energyStorage.extractEnergy(repairAmount, false));
                             serviced = true;
                         } else {
                             if(ModConfigs.SERVER.gummiShipFuelSystem.get()) { //Only refuel (and lose energy) if the fuel system is enabled
                                 if (ship.getFuel() < ship.getMaxFuel()) { // Extract the energy from the block and insert it to the ship
-                                    ship.addFuel(hangar.energyStorage.extractEnergy(transfer, false));
+                                    ship.addFuel(hangar.takeFuel(Math.min(transfer, ship.getMaxFuel() - ship.getFuel())));
                                     serviced = true;
                                 }
                             }
@@ -260,15 +267,14 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
                 GummiCoreTileEntity core = hangar.editedCore(level, pos, state, size);
                 if (core != null && hangar.energyStorage.getEnergyStored() > 0) {
-                    int transfer = (state.getValue(GummiHangarBlock.LEVEL) + 1) * 10;
                     boolean serviced = false;
 
                     if (core.getDamage() > 0) {
-                        core.setDamage(core.getDamage() - hangar.energyStorage.extractEnergy((int) (transfer * 0.1F), false));
+                        core.setDamage(core.getDamage() - hangar.energyStorage.extractEnergy(repairAmount, false));
                         serviced = true;
                     } else if (ModConfigs.SERVER.gummiShipFuelSystem.get() && core.getFuel() < GummiShipEntity.getMaxFuelForSize(size)) {
                         int room = GummiShipEntity.getMaxFuelForSize(size) - core.getFuel();
-                        core.setFuel(core.getFuel() + hangar.energyStorage.extractEnergy(Math.min(transfer, room), false));
+                        core.setFuel(core.getFuel() + hangar.takeFuel(Math.min(transfer, room)));
                         serviced = true;
                     }
 
