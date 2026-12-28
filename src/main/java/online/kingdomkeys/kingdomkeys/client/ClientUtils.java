@@ -1218,9 +1218,9 @@ public class ClientUtils {
     }
 
     /**
-     * Render magnet blox mini trails
+     * Render magnet blox and wisdom form mini trails
      */
-    public static void renderMiniTrails(PoseStack poseStack, MultiBufferSource bufferSource, float partialTick) {
+    public static void renderMiniTrails(PoseStack poseStack, MultiBufferSource bufferSource) {
         if(MINI_TRAILS.isEmpty())
             return;
 
@@ -1231,13 +1231,11 @@ public class ClientUtils {
         double maxDistanceSqr = 80 * 80;
 
         for (MiniTrail t : MINI_TRAILS) {
-            Vec3 p1 = t.getPos(partialTick);
+            Vec3 p1 = t.getPos();
             if (p1.distanceToSqr(camPos) > maxDistanceSqr)
                 continue;
 
-            float length = 0.5f;
-
-            Vec3 p2 = p1.add(t.dir.scale(length));
+            Vec3 p2 = p1.add(t.dir.scale(t.length));
 
             if (t.side.lengthSqr() < 0.0001)
                 t.side = new Vec3(0,1,0);
@@ -1281,7 +1279,7 @@ public class ClientUtils {
     }
 
     /**
-     * Update the magnet blox mini trails
+     * Update the mini trails
      */
     public static void updateMiniTrails() {
         Minecraft mc = Minecraft.getInstance();
@@ -1295,7 +1293,7 @@ public class ClientUtils {
         Iterator<MiniTrail> it = MINI_TRAILS.iterator();
         while (it.hasNext()) {
             MiniTrail t = it.next();
-            Vec3 pos = t.getPos(0);
+            Vec3 pos = t.getPos();
 
             if (pos.distanceToSqr(camPos) > maxDistanceSqr) {
                 it.remove();
@@ -1319,6 +1317,7 @@ public class ClientUtils {
 
         float progress;
         float speed;
+        float length;
 
         float r, g, b;
         boolean attract;
@@ -1330,11 +1329,12 @@ public class ClientUtils {
         Vec3 up;
 
 
-        public MiniTrail(Vec3 start, Vec3 target, float speed, boolean attract) {
+        public MiniTrail(Vec3 start, Vec3 target, float speed, float length, boolean attract) {
             this.start = start;
             this.target = target;
             this.progress = 0f;
             this.speed = speed;
+            this.length = length;
             this.attract = attract;
             this.dir = target.subtract(start).normalize();
             this.arbitrary = Math.abs(dir.y) < 0.99 ? new Vec3(0,1,0) : new Vec3(1,0,0);
@@ -1346,9 +1346,9 @@ public class ClientUtils {
             this.b = attract ? 0 : 1;
         }
 
-        public Vec3 getPos(float partialTick) {
-            float p = Math.min(1f, progress + partialTick * speed);
-            return start.lerp(target, p);
+        // Progress already advances every frame, so there is no partial tick to add
+        public Vec3 getPos() {
+            return start.lerp(target, Math.min(1f, progress));
         }
     }
 
@@ -1390,7 +1390,17 @@ public class ClientUtils {
 
         float speed = 0.02f;
 
-        MINI_TRAILS.add(new MiniTrail(start, target, speed, attract));
+        MINI_TRAILS.add(new MiniTrail(start, target, speed, 0.5f, attract));
+    }
+
+    // Same trail magnet blox use to repel, rising from the ground and gone at 1 block high
+    public static void spawnWisdomTrail(Player player) {
+        RandomSource rand = player.getRandom();
+        Vec3 start = player.position().add(rand.nextDouble() - 0.5, 0, rand.nextDouble() - 0.5);
+        MiniTrail trail = new MiniTrail(start, start.add(0, 0.75, 0), 0.05f, 0.25f, false);
+        trail.r = 0.25f;
+        trail.g = 0.55f;
+        MINI_TRAILS.add(trail);
     }
 
     //copy of GuiGraphics blit methods but modified to batch render and with innerStretch boolean to replicate the 1.21.2+ mcmeta property

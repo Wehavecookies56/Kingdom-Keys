@@ -25,7 +25,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -125,7 +124,6 @@ import online.kingdomkeys.kingdomkeys.world.dimension.castle_oblivion.system.roo
 import online.kingdomkeys.kingdomkeys.world.dimension.castle_oblivion.system.room.RoomData;
 import online.kingdomkeys.kingdomkeys.world.dimension.castle_oblivion.system.room.modifiers.RoomModifier;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 import java.awt.*;
@@ -783,9 +781,9 @@ public class ClientEvents {
 		poseStack.pushPose();
 		{
 			poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
-			//Magnet blox trails
+			//Magnet blox and wisdom form trails
 			ClientUtils.updateMiniTrails();
-			ClientUtils.renderMiniTrails(poseStack, buffer, partialTicks);
+			ClientUtils.renderMiniTrails(poseStack, buffer);
 		}
 		poseStack.popPose();
 	}
@@ -879,8 +877,6 @@ public class ClientEvents {
 
 					if(playerData.isFormActive(ModDriveForms.ANTI)) {
 						player.level().addParticle(ParticleTypes.SMOKE, player.getX()+player.level().random.nextDouble() - 0.5D, player.getY()+player.level().random.nextDouble() *2D, player.getZ()+player.level().random.nextDouble() - 0.5D, (player.level().random.nextDouble() - 0.5D)*0.2, 0.1, (player.level().random.nextDouble() - 0.5D)*0.2);
-					} else if(playerData.isFormActive(ModDriveForms.WISDOM)) {
-						player.level().addParticle(new DustParticleOptions(new Vector3f(0F,1F,1F),1F), player.getX(), player.getY(), player.getZ(), 0, 0.3, 0);
 					}
 				}
 			}
@@ -1030,6 +1026,8 @@ public class ClientEvents {
 	public void postTickEvent(PlayerTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
 
+		tickWisdomTrail(mc, event.getEntity());
+
 		if (event.getEntity() == mc.player) {
 			tickGrind(mc);
 			tickCombatWindows(mc);
@@ -1040,6 +1038,20 @@ public class ClientEvents {
 			}
 
 			DimensionMusic.tick(mc);
+		}
+	}
+
+	private void tickWisdomTrail(Minecraft mc, Player player) {
+		if (!player.level().isClientSide || !player.onGround() || player.isInvisible())
+			return;
+
+		// They would get in the way of the camera
+		if (player == mc.player && mc.options.getCameraType().isFirstPerson())
+			return;
+
+		PlayerData playerData = PlayerData.get(player);
+		if (playerData != null && playerData.isFormActive(ModDriveForms.WISDOM)) {
+			ClientUtils.spawnWisdomTrail(player);
 		}
 	}
 
