@@ -58,6 +58,7 @@
 * Dyeing Gummi Boosters, Holys and Flares has a single recipe per color, which takes any other color, instead of one per pair of colors. Recipe ids now end in _from_dye. Down from 720 recipes to 48.
 
 ## Fixed:
+* [EFM] Antiform no longer floats above the ground when standing, walking and running.
 * Gummi Ships Could get fully repaired when their chunk was reloaded or when travelling to another dimension.
 * Crash or failed import when loading a ship file that is not a cube (different width, height and depth).
 * Enchanted items could be lost, or fail to save, inside treasure chests and in the items waiting for inventory space.
