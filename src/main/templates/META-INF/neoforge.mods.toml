@@ -8,7 +8,7 @@ issueTrackerURL="https://github.com/Wehavecookies56/Kingdom-Keys/issues"
     updateJSONURL="https://raw.githubusercontent.com/Wehavecookies56/Kingdom-Keys/${minecraft_version}/update.json"
     displayName="${mod_name}"
     displayURL="https://www.curseforge.com/minecraft/mc-mods/kingdom-keys-re-coded"
-    credits="Wynd and Xephiro for contributions to the mod, Remorse Code, Collecter, EthanGold, Sr.Gato and Lulu for previously supporting the mod on Patreon! Square Enix for Kingdom Hearts"
+    credits="Wynd and Xephiro for contributions to the mod, Remorse Code, Collecter, EthanGold, Sr.Gato and Lulu for previously supporting the mod on Patreon! Jun (makaihana975) for the 3D model of Aced's Keyblade. Square Enix for Kingdom Hearts"
     authors="${mod_authors}"
     description='''${mod_description}'''
 [[mixins]]

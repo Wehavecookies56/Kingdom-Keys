@@ -39,6 +39,7 @@
   * There is no hologram when the block does not fit, like big engines without enough room.
   * Can be turned off with ClientConfig gummiPlacementPreview.
 * The labels of the equipment menu with several slots (Weapon, Magic, Accessories, Armor and Items) can be clicked to collapse them into their first slot.
+* 3D model for Aced's Keyblade, made by Jun (makaihana975).
 
 ## Changed:
 * Remade the visual effects of several magics: Fire, Blizzard, Water, Cure, Aero, Gravity, Warp, Reflect, Esuna, Fire Barrier, Raging Storm, Thundaga Shot, Deep Freeze, Zero Gravity, Blackout, Poison, Bind, Confuse, Mini and Slow spells, which used particles before.
