@@ -905,10 +905,13 @@ public class LanguageENUS extends KKLanguageProvider {
         //Weapons
         addBlock(ModBlocks.gummiFire, "Fire/G");
         addBlock(ModBlocks.gummiFira, "Fira/G");
+        addBlock(ModBlocks.gummiFiraga, "Firaga/G");
         addBlock(ModBlocks.gummiBlizzard, "Blizzard/G");
         addBlock(ModBlocks.gummiBlizzara, "Blizzara/G");
+        addBlock(ModBlocks.gummiBlizzaga, "Blizzaga/G");
         addBlock(ModBlocks.gummiGravity, "Gravity/G");
         addBlock(ModBlocks.gummiGravira, "Gravira/G");
+        addBlock(ModBlocks.gummiGraviga, "Graviga/G");
         addBlock(ModBlocks.gummiWater, "Water/G");
         addBlock(ModBlocks.gummiWatera, "Watera/G");
 

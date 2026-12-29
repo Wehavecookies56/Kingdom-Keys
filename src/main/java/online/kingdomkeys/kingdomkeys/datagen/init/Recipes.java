@@ -629,6 +629,13 @@ public class Recipes extends RecipeProvider {
 				.unlockedBy("gummi_fira", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.fireSpell.get()))
 				.save(consumer);
 
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiFiraga.get())
+				.requires(Blocks.DISPENSER)
+				.requires(ModItems.gummiMeteorFragment.get())
+				.requires(ModItems.fireSpell.get(), 3)
+				.unlockedBy("gummi_firaga", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.fireSpell.get()))
+				.save(consumer);
+
 		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiBlizzard.get())
 				.requires(Blocks.DISPENSER)
 				.requires(ModItems.gummiMeteorFragment.get())
@@ -643,6 +650,13 @@ public class Recipes extends RecipeProvider {
 				.unlockedBy("gummi_blizzara", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.blizzardSpell.get()))
 				.save(consumer);
 
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiBlizzaga.get())
+				.requires(Blocks.DISPENSER)
+				.requires(ModItems.gummiMeteorFragment.get())
+				.requires(ModItems.blizzardSpell.get(), 3)
+				.unlockedBy("gummi_blizzaga", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.blizzardSpell.get()))
+				.save(consumer);
+
 		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiGravity.get())
 				.requires(Blocks.DISPENSER)
 				.requires(ModItems.gummiMeteorFragment.get())
@@ -655,6 +669,13 @@ public class Recipes extends RecipeProvider {
 				.requires(ModItems.gummiMeteorFragment.get())
 				.requires(ModItems.gravitySpell.get(), 2)
 				.unlockedBy("gummi_gravira", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.gravitySpell.get()))
+				.save(consumer);
+
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiGraviga.get())
+				.requires(Blocks.DISPENSER)
+				.requires(ModItems.gummiMeteorFragment.get())
+				.requires(ModItems.gravitySpell.get(), 3)
+				.unlockedBy("gummi_graviga", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.gravitySpell.get()))
 				.save(consumer);
 
 		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiWater.get())

@@ -31,6 +31,7 @@
   * Each base and tip are the two halves of a shape two blocks tall, so placing the tip on the base completes it.
   * Sneak while placing a steep wedge to lay it on its back.
   * Like the other shapes, they are made in the stonecutter and can be dyed.
+* Firaga/G, Blizzaga/G and Graviga/G: 2x2 weapons stronger than Fira/G, Blizzara/G and Gravira/G.
 * Hologram of the gummi block in hand, showing where and which way it will be placed. It also works with cockpits, engines and weapons.
   * There is no hologram when the block does not fit, like big engines without enough room.
   * Can be turned off with ClientConfig gummiPlacementPreview.

@@ -192,7 +192,7 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 	}
 
     // The speeds are per tick and hangar level
-    private static final int BURN_SPEED = 5, ENERGY_PER_BURN_MULTIPLIER = 1, REFUEL_SPEED = 40;
+    private static final int BURN_SPEED = 5, ENERGY_PER_BURN_MULTIPLIER = 1, REFUEL_SPEED = 160;
 
     // Not limited by the extraction rate of the storage, which is for cables and saved with each hangar
     private int takeFuel(int amount) {

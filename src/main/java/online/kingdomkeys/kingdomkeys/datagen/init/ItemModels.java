@@ -324,9 +324,11 @@ public class ItemModels extends ItemModelProvider {
 					.transform(ItemDisplayContext.HEAD).scale(0.4F, 0.4F, 0.4F).end()
 					.end();
 		} else if (type.equals("gummi_fira") || type.equals("gummi_blizzara") || type.equals("gummi_gravira") || type.equals("gummi_watera") || type.equals("gummi_firaga") || type.equals("gummi_blizzaga") || type.equals("gummi_graviga") || type.equals("gummi_waterga")) {
+			boolean dome = type.equals("gummi_firaga") || type.equals("gummi_blizzaga") || type.equals("gummi_graviga");
+			float gui = dome ? 0.45F : 0.5F;
 			getBuilder(name).parent(new ModelFile.UncheckedModelFile(KingdomKeys.MODID + ":block/gummi/" + type)).transforms()
 					.transform(ItemDisplayContext.GROUND).scale(0.25F, 0.25F, 0.25F).translation(0, 3F, 0).end()
-					.transform(ItemDisplayContext.GUI).scale(0.5F, 0.5F, 0.5F).rotation(45, -135, 0).translation(-5, 0, 0).end()
+					.transform(ItemDisplayContext.GUI).scale(gui, gui, gui).rotation(45, -135, 0).translation(dome ? -5.1F : -5, dome ? 1.6F : 0, 0).end()
 					.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).scale(0.375F, 0.375F, 0.375F).rotation(0, -135, 0).end()
 					.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).scale(0.375F, 0.375F, 0.375F).rotation(0, -135, 0).end()
 					.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(0.375F, 0.375F, 0.375F).rotation(70, -135, 0).translation(0, 3, 0).end()

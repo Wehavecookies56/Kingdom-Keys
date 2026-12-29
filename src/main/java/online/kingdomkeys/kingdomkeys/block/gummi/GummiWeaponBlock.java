@@ -47,6 +47,16 @@ public class GummiWeaponBlock extends GummiBlockBase {
         return new float[]{0.5F,0,0.5F};
     }
 
+    /** From the main block to where its shots come out, along the ship's own axes */
+    public Vec3 getMuzzleOffset(BlockState state) {
+        if (!isMultiBlock) {
+            return Vec3.ZERO;
+        }
+        float[] offset = getOffsetToCannon();
+        int side = state.getValue(QUARTER) == Quarter.TOP ? -1 : 1;
+        return new Vec3(offset[0] * side, 0, offset[2] * side);
+    }
+
     public GummiWeaponBlock(GummiBlockProperties gummiProperties, ShotType shotType) {
         super(gummiProperties);
         this.shotType = shotType;

@@ -1183,10 +1183,13 @@ public class LanguageESES extends KKLanguageProvider {
         //Weapons
         addBlock(ModBlocks.gummiFire, "Gummi Piro");
         addBlock(ModBlocks.gummiFira, "Gummi Piro+");
+        addBlock(ModBlocks.gummiFiraga, "Gummi Piro++");
         addBlock(ModBlocks.gummiBlizzard, "Gummi Hielo");
         addBlock(ModBlocks.gummiBlizzara, "Gummi Hielo+");
+        addBlock(ModBlocks.gummiBlizzaga, "Gummi Hielo++");
         addBlock(ModBlocks.gummiGravity, "Gummi Gravedad");
         addBlock(ModBlocks.gummiGravira, "Gummi Gravedad+");
+        addBlock(ModBlocks.gummiGraviga, "Gummi Gravedad++");
         addBlock(ModBlocks.gummiWater, "Gummi Aqua");
         addBlock(ModBlocks.gummiWatera, "Gummi Aqua+");
 

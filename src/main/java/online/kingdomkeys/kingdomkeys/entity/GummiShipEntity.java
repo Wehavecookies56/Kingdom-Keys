@@ -41,7 +41,6 @@ import online.kingdomkeys.kingdomkeys.data.GummiShipData;
 import online.kingdomkeys.kingdomkeys.datagen.init.BlockTagsGen;
 import online.kingdomkeys.kingdomkeys.item.ModItems;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
-import online.kingdomkeys.kingdomkeys.lib.Quarter;
 import online.kingdomkeys.kingdomkeys.network.PacketHandler;
 import online.kingdomkeys.kingdomkeys.network.cts.CSGummiRollPacket;
 import online.kingdomkeys.kingdomkeys.network.cts.CSGummiThrottlePacket;
@@ -236,20 +235,9 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		boolean zEven = Utils.isStructureEven(structure)[1];
 
 		Vec3 weaponPos = shipStats.firepower().get(index);
-		Quarter quarter = structure.getBlocks()[(int) weaponPos.x][(int) weaponPos.y][(int) weaponPos.z].getValue(GummiWeaponBlock.QUARTER);
+		Vec3 muzzle = weapon.getMuzzleOffset(structure.getBlocks()[(int) weaponPos.x][(int) weaponPos.y][(int) weaponPos.z]);
 
-		float xOff = 0, zOff = 0;
-		if(weapon.isMultiBlock()){
-			xOff = weapon.getOffsetToCannon()[0];
-			zOff = weapon.getOffsetToCannon()[2];
-		}
-
-		if(quarter == Quarter.TOP){
-			xOff *= -1;
-			zOff *= -1;
-		}
-
-		Vec3 posInShip = new Vec3(structure.getWidth() / 2 - weaponPos.x() + (xEven ? -0.5F : 0)+xOff, (structure.getHeight() / 2F) + weaponPos.y() - structure.getHeight() / 2, structure.getDepth() / 2 - weaponPos.z() + (zEven ? 0F : 0.5F) + 0.5F + zOff)
+		Vec3 posInShip = new Vec3(structure.getWidth() / 2 - weaponPos.x() + (xEven ? -0.5F : 0) + muzzle.x, (structure.getHeight() / 2F) + weaponPos.y() - structure.getHeight() / 2 + muzzle.y, structure.getDepth() / 2 - weaponPos.z() + (zEven ? 0F : 0.5F) + 0.5F + muzzle.z)
 				.xRot(-this.getXRot() * ((float) Math.PI / 180F))
 				.yRot(-this.getYRot() * ((float) Math.PI / 180F));
 		Vec3 weaponPosWorld = posInShip.add(getX(), getY(), getZ());

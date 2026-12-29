@@ -114,14 +114,17 @@ public class ModBlocks {
 
             gummiFire = createNewGummiWeaponBlock("gummi_fire", GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE), GummiWeaponBlock.ShotType.FIRE),
             gummiFira = createNewGummiWeaponBlock("gummi_fira", GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x1x2), GummiWeaponBlock.ShotType.FIRA),
+            gummiFiraga = createNewGummiDomeWeaponBlock("gummi_firaga", GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x1x2), GummiWeaponBlock.ShotType.FIRAGA),
             //gummiFiragaVertical = createNewGummiWeaponBlock("gummi_firaga_vertical", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.FIRAGA, 1, 1, 53, 53)),
             //gummiFiragaHorizontal = createNewGummiWeaponBlock("gummi_firaga_horizontal", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.FIRAGA, 1, 1, 53, 53)),
             gummiBlizzard = createNewGummiWeaponBlock("gummi_blizzard", GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE), GummiWeaponBlock.ShotType.BLIZZARD),
             gummiBlizzara = createNewGummiWeaponBlock("gummi_blizzara", GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x1x2), GummiWeaponBlock.ShotType.BLIZZARA),
+            gummiBlizzaga = createNewGummiDomeWeaponBlock("gummi_blizzaga", GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x1x2), GummiWeaponBlock.ShotType.BLIZZAGA),
             //gummiBlizzagaVertical = createNewGummiWeaponBlock("gummi_blizzaga_vertical", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.BLIZZAGA, 1, 1, 35,138)),
             //gummiBlizzagaHorizontal = createNewGummiWeaponBlock("gummi_blizzaga_horizontal", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.BLIZZAGA, 1, 1, 35,138)),
             gummiGravity = createNewGummiWeaponBlock("gummi_gravity", GummiBlockProperties.of().withPlacement(GummiPlacementType.EDGE), GummiWeaponBlock.ShotType.GRAVITY),
             gummiGravira = createNewGummiWeaponBlock("gummi_gravira", GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x1x2), GummiWeaponBlock.ShotType.GRAVIRA),
+            gummiGraviga = createNewGummiDomeWeaponBlock("gummi_graviga", GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x1x2), GummiWeaponBlock.ShotType.GRAVIGA),
             //gummiGravigaVertical = createNewGummiWeaponBlock("gummi_graviga_vertical", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.GRAVIGA, 1, 1, 130,184)),
             //gummiGravigaHorizontal = createNewGummiWeaponBlock("gummi_graviga_horizontal", ()-> new GummiWeaponMultiBlock(Block.Properties.of().noOcclusion().strength(0.1F, 10.0F), GummiWeaponBlock.ShotType.GRAVIGA, 1, 1, 130,184)),
 
@@ -309,6 +312,12 @@ public class ModBlocks {
 
     private static Supplier<Block> createNewGummiWeaponBlock(String name, GummiBlockProperties gummiBlockProperties, GummiWeaponBlock.ShotType shotType) {
         Supplier<Block> newBlock = BLOCKS.register(name, () -> new GummiWeaponBlock(gummiBlockProperties, shotType));
+        createNewBlockItem(name, newBlock);
+        return newBlock;
+    }
+
+    private static Supplier<Block> createNewGummiDomeWeaponBlock(String name, GummiBlockProperties gummiBlockProperties, GummiWeaponBlock.ShotType shotType) {
+        Supplier<Block> newBlock = BLOCKS.register(name, () -> new GummiDomeWeaponBlock(gummiBlockProperties, shotType));
         createNewBlockItem(name, newBlock);
         return newBlock;
     }
