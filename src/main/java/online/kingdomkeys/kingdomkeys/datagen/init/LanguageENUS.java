@@ -217,7 +217,7 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Container_GummiHangar + ".moveshiplower","Move ship lower");
         add(Container_GummiHangar + ".rotateshipcw","Rotate ship 90º clockwise");
         add(Container_GummiHangar + ".rotateshipccw","Rotate ship 90º counterclockwise");
-        add(Container_GummiHangar + ".centership","Centre ship in the area");
+        add(Container_GummiHangar + ".centership","Center ship in the area");
 
         add(Container_GummiHangar + ".noblueprintimp","You need to place a blueprint to import it");
         add(Container_GummiHangar + ".noblueprintname","You need to specify the blueprint name");
