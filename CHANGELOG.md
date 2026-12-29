@@ -33,6 +33,9 @@
   * Like the other shapes, they are made in the stonecutter and can be dyed.
 * Firaga/G, Blizzaga/G, Graviga/G and Waterga/G: 2x2 weapons stronger than Fira/G, Blizzara/G, Gravira/G and Watera/G.
   * Each one has a G-02 version with the cannon pointing forward, like Fira/G. They are crafted by placing their G1 variant in a crafting table.
+* Haste/G: 1x1x2 gummi block that lets the ship use the boost, dyeable, limit of 3.
+  * Each one on board stores a boost, up to three, which come back one at a time.
+  * On a wall it is placed towards the side of the block aimed at, so it can also be upright.
 * Hologram of the gummi block in hand, showing where and which way it will be placed. It also works with cockpits, engines and weapons.
   * There is no hologram when the block does not fit, like big engines without enough room.
   * Can be turned off with ClientConfig gummiPlacementPreview.
@@ -45,6 +48,8 @@
 
 ## Changed:
 * The Ocean Between is now brighter.
+* The boost of the Gummi Ships needs a Haste/G on board. Without it, the HUD does not show the boost.
+  * Water weapons only work while boosting, so they need it too.
 * Gummi Ship engines have a glowing flame instead of flame particles. It grows with the engine power in use, and gets much longer while boosting.
   * Small engines (Vernier and Thruster) burn reddish orange and the bigger ones violet.
 * Gummi Ships refuel much faster compared to the fuel they use.

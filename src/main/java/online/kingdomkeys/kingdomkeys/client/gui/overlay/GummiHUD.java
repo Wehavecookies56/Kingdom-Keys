@@ -45,9 +45,6 @@ public class GummiHUD extends OverlayBase {
     int barX = 0;
     int barY = 0;
 
-    // Ticks the boost takes to come back, which is what its bar is filling up over
-    private static final int BOOST_COOLDOWN = 5 * 20;
-
     private static final int PANEL_FILL = 0xB806060E;
     private static final int PANEL_EDGE = 0xFF3A3A52;
     private static final int TRACK_FILL = 0xFF1C1C2C;
@@ -68,6 +65,7 @@ public class GummiHUD extends OverlayBase {
     private static final int PAD = 5;
     private static final int LINE = 10;
     private static final int BAR_HEIGHT = 4;
+    private static final int SEGMENT_GAP = 2;
 
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
@@ -133,14 +131,18 @@ public class GummiHUD extends OverlayBase {
         drawString(guiGraphics, font, text, (width - font.width(text)) / 2, y, colour);
     }
 
-    /** One line of the readout. A bar row carries a filled fraction under it, a plain one is just label and value. */
-    private record StatRow(String label, String value, boolean hasBar, float fraction, int colour) {
+    /** One line of the readout. A bar row carries a bar under it with as many segments filled as it says, a plain one is just label and value. */
+    private record StatRow(String label, String value, int segments, float filled, int colour) {
         static StatRow bar(String label, String value, float fraction, int colour) {
-            return new StatRow(label, value, true, fraction, colour);
+            return new StatRow(label, value, 1, fraction, colour);
         }
 
         static StatRow plain(String label, String value) {
-            return new StatRow(label, value, false, 0F, FAINT);
+            return new StatRow(label, value, 0, 0F, FAINT);
+        }
+
+        boolean hasBar() {
+            return segments > 0;
         }
     }
 
@@ -158,10 +160,12 @@ public class GummiHUD extends OverlayBase {
         float power = ship.getEnginePower();
         rows.add(StatRow.bar(Utils.translateToLocal("container.gummi_ship.eng_power"), Math.round(power * 100) + "%", power, ENGINE));
 
-        boolean ready = ClientEvents.gummiBoostCD <= 0;
-        float charge = ready ? 1F : 1F - (float) ClientEvents.gummiBoostCD / BOOST_COOLDOWN;
-        String state = Utils.translateToLocal(ready ? "container.gummi_ship.ready" : "container.gummi_ship.not_ready");
-        rows.add(StatRow.bar(Utils.translateToLocal("container.gummi_ship.boost"), state, charge, ready ? BOOST_READY : FUEL));
+        if (stats.boosts() > 0) {
+            float stored = stats.boosts() - (float) ClientEvents.gummiBoostCD / ClientEvents.GUMMI_BOOST_COOLDOWN;
+            boolean ready = stored >= 1F;
+            String state = Utils.translateToLocal(ready ? "container.gummi_ship.ready" : "container.gummi_ship.not_ready");
+            rows.add(new StatRow(Utils.translateToLocal("container.gummi_ship.boost"), state, stats.boosts(), stored, ready ? BOOST_READY : FUEL));
+        }
 
         float travelled = (float) Math.sqrt(Math.pow(ship.getX() - ship.xOld, 2) + Math.pow(ship.getY() - ship.yOld, 2) + Math.pow(ship.getZ() - ship.zOld, 2));
         rows.add(StatRow.plain(Utils.translateToLocal("container.gummi_ship.speed"), df.format(travelled * 20) + " m/s"));
@@ -199,7 +203,7 @@ public class GummiHUD extends OverlayBase {
 
         for (StatRow entry : rows) {
             if (entry.hasBar()) {
-                row = barRow(width, row, entry.label(), entry.value(), entry.fraction(), entry.colour());
+                row = barRow(width, row, entry);
                 continue;
             }
 
@@ -214,10 +218,17 @@ public class GummiHUD extends OverlayBase {
     }
 
     /** A label on the left, its value on the right, and the bar underneath. Returns where the next row starts. */
-    private int barRow(int width, int y, String label, String value, float fraction, int colour) {
-        drawString(guiGraphics, font, label, PAD, y, LABEL);
-        drawString(guiGraphics, font, value, width - PAD - font.width(value), y, LABEL);
-        bar(PAD, y + LINE - 1, width - PAD * 2, fraction, colour);
+    private int barRow(int width, int y, StatRow row) {
+        drawString(guiGraphics, font, row.label(), PAD, y, LABEL);
+        drawString(guiGraphics, font, row.value(), width - PAD - font.width(row.value()), y, LABEL);
+
+        int segments = row.segments();
+        int step = width - PAD * 2 + SEGMENT_GAP;
+        for (int i = 0; i < segments; i++) {
+            int start = step * i / segments;
+            float filled = Mth.clamp(row.filled() - i, 0F, 1F);
+            bar(PAD + start, y + LINE - 1, step * (i + 1) / segments - SEGMENT_GAP - start, filled, segments > 1 && filled < 1F ? FUEL : row.colour());
+        }
         return y + LINE + BAR_HEIGHT + 3;
     }
 
@@ -228,7 +239,7 @@ public class GummiHUD extends OverlayBase {
     }
 
     private ControlRow[] controls(GummiShipEntity ship) {
-        return new ControlRow[]{
+        List<ControlRow> rows = new ArrayList<>(List.of(
                 new ControlRow(new String[]{
                         minecraft.options.keyUp.getKey().getDisplayName().getString(),
                         minecraft.options.keyLeft.getKey().getDisplayName().getString(),
@@ -238,13 +249,16 @@ public class GummiHUD extends OverlayBase {
 
                 key(minecraft.options.keyJump, ship.inputUp, "container.gummi_ship.up"),
                 key(minecraft.options.keySprint, ship.inputDown, "container.gummi_ship.down"),
-                new ControlRow(new String[]{InputHandler.Keybinds.ACTION.getKeybind().getKey().getDisplayName().getString()},
-                        new boolean[]{InputHandler.Keybinds.ACTION.getKeybind().isDown()}, "container.gummi_ship.boost", false),
 
                 // A setting rather than a key being held, so it says which way it is set instead
                 new ControlRow(new String[]{minecraft.options.keyPickItem.getKey().getDisplayName().getString()},
                         new boolean[]{ship.isFlightType3D()}, "container.gummi_ship.3d_flight", true)
-        };
+        ));
+
+        if (ship.shipStats != null && ship.shipStats.boosts() > 0) {
+            rows.add(3, key(InputHandler.Keybinds.ACTION.getKeybind(), InputHandler.Keybinds.ACTION.getKeybind().isDown(), "container.gummi_ship.boost"));
+        }
+        return rows.toArray(ControlRow[]::new);
     }
 
     private ControlRow key(KeyMapping mapping, boolean held, String label) {

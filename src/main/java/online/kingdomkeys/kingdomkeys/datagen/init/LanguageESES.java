@@ -306,6 +306,7 @@ public class LanguageESES extends KKLanguageProvider {
 
         add("kingdomkeys.gummi.block.shape_size_2x1x2", "Tamaño de forma: 2x1x2");
         add("kingdomkeys.gummi.block.shape_size_2x2x2", "Tamaño de forma: 2x2x2");
+        add("kingdomkeys.gummi.block.shape_size_1x1x2", "Tamaño de forma: 1x1x2");
         add("kingdomkeys.gummi.block.shape_size_1x1x3", "Tamaño de forma: 1x1x3");
         add("kingdomkeys.gummi.block.stat.cost", "Coste: %s");
         add("kingdomkeys.gummi.block.stat.armor", "Protección: %s");
@@ -318,6 +319,7 @@ public class LanguageESES extends KKLanguageProvider {
         add("kingdomkeys.gummi.block.stat.seats", "Asientos: %s");
         add("kingdomkeys.gummi.block.place_corner", "Colócalo en la esquina inferior izquierda del área para orientarlo correctamente");
         add("kingdomkeys.gummi.block.sneak_lying", "Agáchate al colocarlo para ponerlo tumbado");
+        add("kingdomkeys.gummi.block.haste", "Cada uno da a la nave un turbo, hasta %s");
         add("kingdomkeys.gummi.blueprint.blank", "(en blanco)");
         add("kingdomkeys.gummi.hangar.cant_place", "No puedes colocar el Hangar Gummi aquí");
         add("kingdomkeys.gummi.hangar.stored_fuel", "Combustible almacenado: ");
@@ -1210,6 +1212,7 @@ public class LanguageESES extends KKLanguageProvider {
         addTintedBlock(ModBlocks.gummiBoosters, "Gummi Impulso %s");
         addTintedBlock(ModBlocks.gummiHolys, "Gummi Sanctus %s");
         addTintedBlock(ModBlocks.gummiFlares, "Gummi Fulgor %s");
+        addTintedBlock(ModBlocks.gummiHastes, "Gummi Prisa %s");
 
 
         //Thrusters: Envión, Cohete, Impulso
@@ -3180,6 +3183,7 @@ public class LanguageESES extends KKLanguageProvider {
         add(WarningBannedBlocks, "La estructura contiene bloques prohibidos: ");
         add(WarningNoCore, "La estructura no tiene un núcleo");
         add(WarningSingleCore, "La estructura solo puede tener un núcleo, actualmente hay ");
+        add(WarningTooManyHastes, "Límite de Gummi Prisa superado: %1$s de %2$s");
         add(WarningMultiblockOutside, "Una estructura multibloque debe caber completamente dentro del área de construcción");
         add(WarningShipTooBig, "Esta Nave Gummi es demasiado grande");
         add(WarningFileUnreadable, "Ese archivo no se puede leer como Nave Gummi");

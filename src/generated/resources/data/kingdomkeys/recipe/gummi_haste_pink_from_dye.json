@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      {
+        "item": "kingdomkeys:gummi_haste_white"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_orange"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_magenta"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_light_blue"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_yellow"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_lime"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_gray"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_light_gray"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_cyan"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_purple"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_blue"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_brown"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_green"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_red"
+      },
+      {
+        "item": "kingdomkeys:gummi_haste_black"
+      }
+    ],
+    {
+      "item": "minecraft:pink_dye"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:gummi_haste_pink"
+  }
+}

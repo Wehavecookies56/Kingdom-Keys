@@ -887,7 +887,12 @@ public class ClientEvents {
 
 	private static long timeSinceLastshot = 0;
 
+	// Ticks each boost takes to come back
+	public static final int GUMMI_BOOST_COOLDOWN = 5 * 20;
+	// Until every boost spent is back
 	public static int gummiBoostCD;
+	// Left of the boost in use
+	public static int gummiBoostTicks;
 
 	@SubscribeEvent
 	public void clientTickPre(ClientTickEvent.Pre event) {
@@ -918,6 +923,10 @@ public class ClientEvents {
 			timeSinceLastshot--;
 		}
 
+		if (gummiBoostTicks > 0) {
+			gummiBoostTicks--;
+		}
+
 		if(ship.getFuel() > 0) {
 			if(!ship.shipStats.firepower().isEmpty()){
 				int baseTicks = GummiWeaponBlock.DEFAULT_COOLDOWN;
@@ -931,16 +940,18 @@ public class ClientEvents {
 				}
 			}
 
-			if(gummiBoostCD <= 0) {
-				if (InputHandler.Keybinds.ACTION.getKeybind().isDown() && ship.canPush(Direction.NORTH)) {
-					Vec3 boost = ship.getViewVector(1F).scale(ship.shipStats.getEffectiveSpeed()*10);
-					ship.push(boost.x, 0, boost.z);
-					ship.boostVertically(boost.y);
-					PacketHandler.sendToServer(new CSGummiBoostPacket(ship.getId()));
-					gummiBoostCD = 5 * 20;
-				}
-			} else {
+			if (gummiBoostCD > 0) {
 				gummiBoostCD--;
+			}
+
+			boolean stored = gummiBoostCD <= (ship.shipStats.boosts() - 1) * GUMMI_BOOST_COOLDOWN;
+			if (stored && gummiBoostTicks <= 0 && InputHandler.Keybinds.ACTION.getKeybind().isDown() && ship.canPush(Direction.NORTH)) {
+				Vec3 boost = ship.getViewVector(1F).scale(ship.shipStats.getEffectiveSpeed()*10);
+				ship.push(boost.x, 0, boost.z);
+				ship.boostVertically(boost.y);
+				PacketHandler.sendToServer(new CSGummiBoostPacket(ship.getId()));
+				gummiBoostCD += GUMMI_BOOST_COOLDOWN;
+				gummiBoostTicks = 20;
 			}
 		}
 	}
@@ -1736,6 +1747,7 @@ public class ClientEvents {
 			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiBoosters.stream().map(Supplier::get).toList().toArray(new Block[0]));
 			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiHolys.stream().map(Supplier::get).toList().toArray(new Block[0]));
 			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiFlares.stream().map(Supplier::get).toList().toArray(new Block[0]));
+			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiHastes.stream().map(Supplier::get).toList().toArray(new Block[0]));
 			event.register(ModBusEvents::getRailColour, ModBlocks.flowmotionRails.stream().map(Supplier::get).toList().toArray(new Block[0]));
 		}
 
@@ -1821,6 +1833,7 @@ public class ClientEvents {
 			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiBoosters.stream().map(Supplier::get).toList().toArray(new Block[0]));
 			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiHolys.stream().map(Supplier::get).toList().toArray(new Block[0]));
 			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiFlares.stream().map(Supplier::get).toList().toArray(new Block[0]));
+			event.register(ModBusEvents::getGummiBlockColour, ModBlocks.gummiHastes.stream().map(Supplier::get).toList().toArray(new Block[0]));
 			event.register(ModBusEvents::getRailColour, ModBlocks.flowmotionRails.stream().map(Supplier::get).toList().toArray(new Block[0]));
 		}
 	}

@@ -394,6 +394,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final EnumProperty<Quarter> QUARTER = EnumProperty.create("quarter", Quarter.class);
     public static final BooleanProperty STEEP = BooleanProperty.create("steep");
+    public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -416,7 +417,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             case PILLAR -> List.of(AXIS);
             case MULTIBLOCK2x1x2 -> List.of(QUARTER, HORIZONTAL_FACING, X, Z);
             case MULTIBLOCK2x2x2 -> List.of(HORIZONTAL_FACING, X, Y, Z);
-	        case MULTIBLOCK1x1x2 -> List.of(FACING, Z);
+	        case MULTIBLOCK1x1x2 -> List.of(QUARTER, HORIZONTAL_FACING, VERTICAL, X);
 	        case MULTIBLOCK1x1x3 -> List.of(FACING, LENGTH);
         };
         if (gummiProperties.tinted) {
@@ -428,7 +429,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         StateDefinition.Builder<Block, BlockState> builder = new StateDefinition.Builder<>(this);
         this.createBlockStateDefinition(builder);
         this.stateDefinition = builder.create(Block::defaultBlockState, BlockState::new);
-        this.registerDefaultState(this.stateDefinition.any());
+        this.registerDefaultState(this.stateDefinition.any().trySetValue(VERTICAL, false));
     }
 
     @Nullable
@@ -471,7 +472,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
 
     /** Whether the quarter of the wall aimed at decides how it is placed */
     public boolean isPlacedByQuarter() {
-        return placementType == GummiPlacementType.EDGE || shape.isTriangular();
+        return placementType == GummiPlacementType.EDGE || placementType == GummiPlacementType.MULTIBLOCK1x1x2 || shape.isTriangular();
     }
 
     public boolean isTinted() {
@@ -552,8 +553,8 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 yield List.of(pos, pos1, pos2, pos3, pos4, pos5, pos6, pos7);
             }
             case MULTIBLOCK1x1x2 -> {
-                Direction facing = state.getValue(FACING);
-                Direction otherDirection = state.getValue(Z) == 0 ? facing : facing.getOpposite();
+                Direction along = !state.getValue(VERTICAL) ? state.getValue(HORIZONTAL_FACING) : state.getValue(QUARTER) == Quarter.TOP ? Direction.DOWN : Direction.UP;
+                Direction otherDirection = state.getValue(X) == 0 ? along : along.getOpposite();
                 yield List.of(pos, pos.relative(otherDirection));
             }
             case MULTIBLOCK1x1x3 -> {
@@ -647,12 +648,22 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 }
             }
             case MULTIBLOCK1x1x2 -> {
-                BlockPos otherPos = blockpos.relative(direction);
-                if (level.getBlockState(otherPos).getBlock() == Blocks.AIR) {
-                    yield this.defaultBlockState().setValue(FACING, direction);
-                } else {
+                // It lies along the surface: the way the player looks, or towards the side of the wall aimed at
+                boolean wall = direction.getAxis().isHorizontal();
+                Direction side = wall ? flatSide(direction, getQuarter(context)) : facing;
+
+                if (!level.getBlockState(blockpos.relative(side)).isAir()) {
+                    side = side.getOpposite();
+                }
+                if (!level.getBlockState(blockpos.relative(side)).isAir()) {
                     yield null;
                 }
+                if (side.getAxis().isVertical()) {
+                    yield defaultBlockState().setValue(HORIZONTAL_FACING, direction).setValue(VERTICAL, true).setValue(QUARTER, side == Direction.UP ? Quarter.BOTTOM : Quarter.TOP);
+                }
+
+                Quarter quarter = direction == Direction.UP ? Quarter.BOTTOM : direction == Direction.DOWN ? Quarter.TOP : side.getClockWise() == direction ? Quarter.RIGHT : Quarter.LEFT;
+                yield defaultBlockState().setValue(HORIZONTAL_FACING, side).setValue(QUARTER, quarter);
             }
             case MULTIBLOCK1x1x3 -> {
                 if (level.getBlockState(blockpos.relative(direction)).getBlock() == Blocks.AIR && level.getBlockState(blockpos.relative(direction, 2)).getBlock() == Blocks.AIR) {
@@ -719,14 +730,9 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             }
         } else if (placementType == GummiPlacementType.MULTIBLOCK1x1x2) {
             if (newState.getBlock() == Blocks.AIR) {
-                Direction facing = state.getValue(FACING);
+                BlockPos otherPos = getMultiBlockPositions(pos, state).get(1);
 
-                Direction otherDirection = state.getValue(Z) == 0 ? facing : facing.getOpposite();
-
-                BlockPos otherPos = pos.relative(otherDirection);
-                BlockState otherState = level.getBlockState(otherPos);
-
-                if (otherState.getBlock() instanceof GummiBlockBase otherGummi && otherGummi.getPlacementType() == GummiPlacementType.MULTIBLOCK1x1x2 && otherState.getValue(FACING) == facing && otherState.getValue(Z) != state.getValue(Z)) {
+                if (level.getBlockState(otherPos) == state.cycle(X)) {
                     level.setBlock(otherPos, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
@@ -779,12 +785,11 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 level.setBlock(pos3.relative(Direction.UP), state.setValue(X, 1).setValue(Z, 1).setValue(Y, 1), 3);
             }
         } else if (placementType == GummiPlacementType.MULTIBLOCK1x1x2) {
-            Direction facing = state.getValue(FACING);
-            BlockPos pos1 = pos.relative(facing);
+            BlockPos pos1 = getMultiBlockPositions(pos, state).get(1);
 
             if (level.getBlockState(pos1).getBlock() == Blocks.AIR) {
                 super.setPlacedBy(level, pos, state, placer, stack);
-                level.setBlock(pos1, state.setValue(Z, 1), 3);
+                level.setBlock(pos1, state.setValue(X, 1), 3);
             }
         } else if (placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
             Direction facing = state.getValue(FACING);
@@ -871,7 +876,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
                 return RenderShape.INVISIBLE;
             }
         } else if (placementType == GummiPlacementType.MULTIBLOCK1x1x2) {
-            if (state.getValue(Z) == 0) {
+            if (state.getValue(X) == 0) {
                 return RenderShape.MODEL;
             } else {
                 return RenderShape.INVISIBLE;
@@ -908,7 +913,10 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             case PILLAR -> {
                 return rotatePillar(state, rotation);
             }
-            case MULTIBLOCK1x1x2, MULTIBLOCK1x1x3 -> {
+            case MULTIBLOCK1x1x2 -> {
+                return state.setValue(HORIZONTAL_FACING, rotation.rotate(state.getValue(HORIZONTAL_FACING)));
+            }
+            case MULTIBLOCK1x1x3 -> {
                 return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
             }
         }
@@ -965,7 +973,12 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         if (placementType == GummiPlacementType.END) {
             return turnEnd(state, mirror::mirror);
         }
-        if (placementType == GummiPlacementType.MULTIBLOCK1x1x2 || placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
+        if (placementType == GummiPlacementType.MULTIBLOCK1x1x2) {
+            Quarter quarter = state.getValue(QUARTER);
+            boolean wall = quarter == Quarter.LEFT || quarter == Quarter.RIGHT;
+            return state.setValue(HORIZONTAL_FACING, mirror.mirror(state.getValue(HORIZONTAL_FACING))).setValue(QUARTER, wall && mirror != Mirror.NONE ? quarter.opposite() : quarter);
+        }
+        if (placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
             return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
         }
         return super.mirror(state, mirror);
@@ -994,7 +1007,9 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
             } else {
                 tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.shape_size_2x2x2").withStyle(ChatFormatting.GRAY));
             }
-            tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.place_corner").withStyle(ChatFormatting.GRAY));
+            if (placementType != GummiPlacementType.MULTIBLOCK1x1x2) {
+                tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.place_corner").withStyle(ChatFormatting.GRAY));
+            }
         }
         if (shape.canLie()) {
             tooltipComponents.add(Component.translatable("kingdomkeys.gummi.block.sneak_lying").withStyle(ChatFormatting.GRAY));

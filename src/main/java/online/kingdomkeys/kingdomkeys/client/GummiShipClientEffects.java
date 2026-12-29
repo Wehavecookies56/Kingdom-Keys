@@ -129,8 +129,7 @@ public class GummiShipClientEffects {
 
 	/** Whether the player's own ship is being propelled, by the boost key or by a ring */
 	public static boolean isBoosting() {
-		// ClientEvents sets the cooldown to 100 ticks on boost, so its first second is the boost itself
-		return ClientEvents.gummiBoostCD > 80 || ringBoost > 0;
+		return ClientEvents.gummiBoostTicks > 0 || ringBoost > 0;
 	}
 
 	// Entity.playSound does nothing on the client, so it goes through the sound manager

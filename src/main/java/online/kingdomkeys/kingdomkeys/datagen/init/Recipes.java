@@ -494,6 +494,17 @@ public class Recipes extends RecipeProvider {
 		addDyeing(consumer, ModBlocks.gummiBoosters);
 		addDyeing(consumer, ModBlocks.gummiHolys);
 		addDyeing(consumer, ModBlocks.gummiFlares);
+		addDyeing(consumer, ModBlocks.gummiHastes);
+
+		ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiHastes.getFirst().get())
+				.pattern("PPP")
+				.pattern("GRG")
+				.pattern("PPP")
+				.define('P', Blocks.PISTON)
+				.define('R', Blocks.REDSTONE_BLOCK)
+				.define('G', ModItems.gummiMeteorFragment.get())
+				.unlockedBy("gummi_haste", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.PISTON))
+				.save(consumer);
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiFlares.getFirst().get())
 				.pattern("GPG")

@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiCostLevel;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiHangarBlock;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiHasteBlock;
 import online.kingdomkeys.kingdomkeys.client.ClientUtils;
 import online.kingdomkeys.kingdomkeys.client.gui.elements.PopupWarningScreen;
 import online.kingdomkeys.kingdomkeys.client.gui.elements.RadarChart;
@@ -51,6 +52,7 @@ import java.util.Optional;
 public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> {
 	private static final DecimalFormat df = new DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.US));
 	private static final ResourceLocation texture = KingdomKeys.rl("textures/gui/gummi_hangar.png");
+	private static final ResourceLocation fuelBarTexture = KingdomKeys.rl("textures/gui/hpbar.png");
 
 	private static final int PANEL_WIDTH = 104;
 	/** Clears the upgrade tab, which sticks 17 pixels out of the right edge */
@@ -509,17 +511,19 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 		updateShip();
 
 		// A ship as blocks counts as one more alongside any finished ones standing on the plate
-		boolean blocksOnPlate = structure != null && Utils.getShipStats(structure).weight() > 0;
+		GummiShipEntity.ShipStats stats = structure == null ? null : Utils.getShipStats(structure);
+		boolean blocksOnPlate = stats != null && stats.weight() > 0;
 		int ships = Utils.getAmountOfGummiShipsInBuildPlate(minecraft.level, menu.TE.getBlockPos(), hangar.getValue(GummiHangarBlock.FACING), size) + (blocksOnPlate ? 1 : 0);
 		Component stopped = !hangar.getValue(GummiHangarBlock.ACTIVE) ? Component.translatable("kingdomkeys.gummi.hangar.stopped_redstone")
 				: menu.TE.tooManyCores ? Component.translatable("kingdomkeys.gummi.hangar.stopped_cores")
-				: ships > 1 ? Component.translatable("kingdomkeys.gummi.hangar.several_ships", ships) : null;
+				: ships > 1 ? Component.translatable("kingdomkeys.gummi.hangar.several_ships", ships)
+				: stats != null && stats.hastes() > GummiHasteBlock.MAX_BOOSTS ? Component.translatable(Strings.WarningTooManyHastes, stats.hastes(), GummiHasteBlock.MAX_BOOSTS) : null;
 		if (stopped != null) {
 			gui.drawString(font, stopped, (imageWidth - font.width(stopped)) / 2, -11, 0xFF5555, true);
 		}
 		chartTooltip = null;
 		if(structure != null){
-			drawStatsPanel(gui, Utils.getShipStats(structure), menu.TE.getCostLimitLevel(), mouseX - leftPos, mouseY - topPos);
+			drawStatsPanel(gui, stats, menu.TE.getCostLimitLevel(), mouseX - leftPos, mouseY - topPos);
 
 			BlockPos origin = menu.TE.getBlockPos();
 			ItemStack stack = menu.TE.inventory.get().getStackInSlot(0);
@@ -546,7 +550,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
                 if(menu.TE.maxBurnTime > 0) {
                     float progress = ((float) menu.TE.burnTime / menu.TE.maxBurnTime) * 14;
                     int v = (int) progress+1;
-                    blit(gui, KingdomKeys.rl("textures/gui/gummi_hangar.png"), 152, 39 + 14 - v, 242, 14 - v, 14, v);
+                    blit(gui, texture, 152, 39 + 14 - v, 242, 14 - v, 14, v);
                 }
             }
             gui.pose().popPose();
@@ -561,8 +565,6 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
                 float max = menu.getMaxEnergy();
                 float fill = Mth.clamp(val / max, 0F, 1F);
 
-                ResourceLocation tex = KingdomKeys.rl("textures/gui/hpbar.png");
-
                 gui.pose().translate(165.5, 79, 1);
                 gui.pose().scale(scaleX, scaleY, 1);
 
@@ -570,7 +572,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
                 gui.pose().pushPose();
                 {
                     gui.pose().scale(2F / 3F, 1F, 1F);
-                    this.blit(gui, tex, 0, 0, 0, 72, 12, 2);
+                    this.blit(gui, fuelBarTexture, 0, 0, 0, 72, 12, 2);
                 }
                 gui.pose().popPose();
 
@@ -579,7 +581,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
                 {
                     gui.pose().translate(0, 1, 0);
                     gui.pose().scale(2F / 3F, 28F, 1F);
-                    this.blit(gui, tex, 0, 0, 0, 74, 12, 1);
+                    this.blit(gui, fuelBarTexture, 0, 0, 0, 74, 12, 1);
                 }
                 gui.pose().popPose();
 
@@ -588,7 +590,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
                 {
                     gui.pose().translate(0, 29, 0);
                     gui.pose().scale(2F / 3F, 1F, 1F);
-                    this.blit(gui, tex, 0, 0, 0, 72, 12, 2);
+                    this.blit(gui, fuelBarTexture, 0, 0, 0, 72, 12, 2);
                 }
                 gui.pose().popPose();
 
@@ -599,7 +601,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 
                     gui.pose().translate(0, 30 - scaledHeight, 0);
                     gui.pose().scale(2F/3F, scaledHeight, 1F);
-                    this.blit(gui, tex, 0, 0, 0, 78, 12, 1);
+                    this.blit(gui, fuelBarTexture, 0, 0, 0, 78, 12, 1);
                 }
                 gui.pose().popPose();
             }

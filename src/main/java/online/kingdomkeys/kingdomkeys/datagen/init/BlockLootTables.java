@@ -175,7 +175,8 @@ public class BlockLootTables extends BlockLootSubProvider {
 
                         ModBlocks.gummiBoosters,
 						ModBlocks.gummiFlares,
-						ModBlocks.gummiHolys
+						ModBlocks.gummiHolys,
+						ModBlocks.gummiHastes
 				)
 				.flatMap(list -> list.stream().map(Supplier::get))
 				.toList();

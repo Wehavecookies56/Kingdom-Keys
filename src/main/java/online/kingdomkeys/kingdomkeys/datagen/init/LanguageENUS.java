@@ -255,6 +255,7 @@ public class LanguageENUS extends KKLanguageProvider {
         // Gummi - ships, phone, hangar and blueprints
         add(Gummi_Block + ".shape_size_2x1x2", "Shape size: 2x1x2");
         add(Gummi_Block + ".shape_size_2x2x2", "Shape size: 2x2x2");
+        add(Gummi_Block + ".shape_size_1x1x2", "Shape size: 1x1x2");
         add(Gummi_Block + ".shape_size_1x1x3", "Shape size: 1x1x3");
         add(Gummi_Block + ".stat.cost", "Cost: %s");
         add(Gummi_Block + ".stat.armor", "Armor: %s");
@@ -267,6 +268,7 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Gummi_Block + ".stat.seats", "Seats: %s");
         add(Gummi_Block + ".place_corner", "Place in the bottom-left corner of the area for correct orientation");
         add(Gummi_Block + ".sneak_lying", "Sneak while placing to lay it on its back");
+        add(Gummi_Block + ".haste", "Each one gives the ship a boost, up to %s");
         add(Gummi_Blueprint + ".blank", "(blank)");
         add(Gummi_Hangar + ".cant_place", "You can't place the Gummi Hangar here");
         add(Gummi_Hangar + ".stored_fuel", "Stored fuel: ");
@@ -932,6 +934,7 @@ public class LanguageENUS extends KKLanguageProvider {
         addTintedBlock(ModBlocks.gummiBoosters, "Booster/G %s");
         addTintedBlock(ModBlocks.gummiHolys, "Holy/G %s");
         addTintedBlock(ModBlocks.gummiFlares, "Flare/G %s");
+        addTintedBlock(ModBlocks.gummiHastes, "Haste/G %s");
 
         /**KK stuff**/
         //Abilities
@@ -3141,6 +3144,7 @@ public class LanguageENUS extends KKLanguageProvider {
         add(WarningBannedBlocks, "Structure contains banned blocks: ");
         add(WarningNoCore, "Structure doesn't contain a core");
         add(WarningSingleCore, "Structure must contain a single core, currently has ");
+        add(WarningTooManyHastes, "Haste/G limit exceeded: %1$s out of %2$s");
         add(WarningMultiblockOutside, "A multiblock structure must fit completely inside the build area");
         add(WarningShipTooBig, "This Gummi Ship is too big");
         add(WarningFileUnreadable, "That file couldn't be read as a Gummi Ship");

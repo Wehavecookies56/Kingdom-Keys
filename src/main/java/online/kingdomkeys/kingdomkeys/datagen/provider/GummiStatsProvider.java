@@ -57,6 +57,8 @@ public class GummiStatsProvider implements DataProvider {
 		stats.put("gummi_flare", engine(40).topSpeed(110).lowSpeed(90).horsepower(30).build());
 		stats.put("gummi_holy", engine(45).topSpeed(120).lowSpeed(100).horsepower(80).build());
 
+		stats.put("gummi_haste", new GummiStatsBuilder().weight(1).armour(1).cost(20).build());
+
 		stats.put("gummi_aero_square", new GummiStatsBuilder().weight(1).armour(1).cost(2).mobility(10).build());
 		stats.put("gummi_aero_triangle", new GummiStatsBuilder().weight(1).armour(1).cost(2).mobility(5).build());
 

@@ -1733,6 +1733,7 @@ public class Strings {
 			WarningBannedBlocks = "warning.gummi.banned_blocks",
 			WarningNoCore = "warning.gummi.no_core",
 			WarningSingleCore = "warning.gummi.single_core",
+			WarningTooManyHastes = "warning.gummi.too_many_hastes",
 			WarningMultiblockOutside = "warning.gummi.multiblock_outside",
 			WarningShipTooBig = "warning.gummi.ship_too_big",
 			WarningBlueprintTooBig = "warning.gummi.blueprint_too_big",

@@ -207,6 +207,7 @@ public class ModBlocks {
             gummiBoosters = new ArrayList<>(),
             gummiHolys = new ArrayList<>(),
             gummiFlares = new ArrayList<>(),
+            gummiHastes = new ArrayList<>(),
 
             flowmotionRails = new ArrayList<>()
         ;
@@ -286,6 +287,7 @@ public class ModBlocks {
         createNewGummiEngineBlock("gummi_booster", gummiBoosters, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x2x2), new GummiEngineBlock.Flame(0.21, 0.765F, GummiEngineBlock.FlameColours.HOT)); // Firaga-G
         createNewGummiEngineBlock("gummi_flare", gummiFlares, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK1x1x3), new GummiEngineBlock.Flame(0.07, 0.375F, GummiEngineBlock.FlameColours.HOT)); // Flare-G, 1x1x3
         createNewGummiEngineBlock("gummi_holy", gummiHolys, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK2x2x2), new GummiEngineBlock.Flame(0.21, 0.765F, GummiEngineBlock.FlameColours.HOT)); // Holy-G, costing what Rocket/G does in KH3
+        createNewGummiHasteBlock("gummi_haste", gummiHastes, GummiBlockProperties.of().withPlacement(GummiPlacementType.MULTIBLOCK1x1x2));
 
         for (DyeColor dye : DyeColor.values()) {
             String name = "flowmotion_rail_" + dye.getName();
@@ -336,6 +338,14 @@ public class ModBlocks {
     private static void createNewGummiEngineBlock(String name, List<Supplier<Block>> blocks, GummiBlockProperties gummiBlockProperties, GummiEngineBlock.Flame flame) {
         for(DyeColor dye : DyeColor.values()) {
             Supplier<Block> newBlock = BLOCKS.register(name+"_"+dye.getName(), () -> new GummiEngineBlock(gummiBlockProperties.withColour(dye, blocks), flame));
+            createNewBlockItem(name+"_"+dye.getName(), newBlock);
+            blocks.add(newBlock);
+        }
+    }
+
+    private static void createNewGummiHasteBlock(String name, List<Supplier<Block>> blocks, GummiBlockProperties gummiBlockProperties) {
+        for(DyeColor dye : DyeColor.values()) {
+            Supplier<Block> newBlock = BLOCKS.register(name+"_"+dye.getName(), () -> new GummiHasteBlock(gummiBlockProperties.withColour(dye, blocks)));
             createNewBlockItem(name+"_"+dye.getName(), newBlock);
             blocks.add(newBlock);
         }

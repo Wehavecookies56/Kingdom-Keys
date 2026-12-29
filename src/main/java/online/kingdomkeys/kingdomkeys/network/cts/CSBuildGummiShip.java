@@ -17,6 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiCostLevel;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiHangarBlock;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiHasteBlock;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
 import online.kingdomkeys.kingdomkeys.entity.GummiShipEntity;
 import online.kingdomkeys.kingdomkeys.entity.block.GummiCoreTileEntity;
@@ -91,7 +92,13 @@ public record CSBuildGummiShip(String name, int containerID) implements Packet {
 		}
 
 		GummiStructure struct = Utils.getGummiStructureWithFacing(player.getUUID(), name, level, origin, hangar.getValue(GummiHangarBlock.FACING), size);
-		Component tooBig = GummiCostLevel.overLimit(Utils.getShipStats(struct), container.TE.getCostLimitLevel());
+		GummiShipEntity.ShipStats stats = Utils.getShipStats(struct);
+		if (stats.hastes() > GummiHasteBlock.MAX_BOOSTS) {
+			SCShowWarning.send(player, Component.translatable(Strings.WarningTooManyHastes, stats.hastes(), GummiHasteBlock.MAX_BOOSTS), ModSounds.error.get());
+			return;
+		}
+
+		Component tooBig = GummiCostLevel.overLimit(stats, container.TE.getCostLimitLevel());
 		if (tooBig != null) {
 			SCShowWarning.send(player, tooBig, ModSounds.error.get());
 			return;

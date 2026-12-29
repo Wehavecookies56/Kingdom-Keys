@@ -79,7 +79,7 @@ public class GummiBlockProperties {
 
     public GummiBlockProperties withPlacement(GummiPlacementType placementType) {
         this.placementType = placementType;
-        if (placementType == GummiPlacementType.MULTIBLOCK2x2x2 || placementType == GummiPlacementType.MULTIBLOCK2x1x2 || placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
+        if (placementType == GummiPlacementType.MULTIBLOCK2x2x2 || placementType == GummiPlacementType.MULTIBLOCK2x1x2 || placementType == GummiPlacementType.MULTIBLOCK1x1x2 || placementType == GummiPlacementType.MULTIBLOCK1x1x3) {
             this.properties = properties.pushReaction(PushReaction.IGNORE);
             this.isMultiBlock = true;
         }

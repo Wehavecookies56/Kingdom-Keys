@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": {
+      "item": "kingdomkeys:gummi_meteor_fragment"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "GRG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kingdomkeys:gummi_haste_white"
+  }
+}

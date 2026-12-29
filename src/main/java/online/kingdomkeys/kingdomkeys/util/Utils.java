@@ -724,6 +724,7 @@ public class Utils {
 		int cost = 0;
 		int mobility = 0;
 		int offense = 0;
+		int hastes = 0;
 		LinkedList<Vec3> passengers = new LinkedList<>();
 		LinkedList<Vec3> weapons = new LinkedList<>();
 		int weight = 0;
@@ -781,6 +782,8 @@ public class Utils {
 							}
 						} else if (state.getBlock() instanceof GummiAeroBlock aero) {
 							mobility += aero.getMobility();
+						} else if (state.getBlock() instanceof GummiHasteBlock && origin) {
+							hastes++;
 						} else if (state.getBlock() instanceof GummiEngineBlock engine && origin) {
 							horsepower += engine.getHorsepower();
 							if (engine.getTopSpeed() > topSpeed) {
@@ -800,7 +803,7 @@ public class Utils {
 			speed = lowSpeed + (topSpeed - lowSpeed) * drive;
 		}
 
-		return new GummiShipEntity.ShipStats(speed,weight,armour,weapons,impact,passengers,mobility,horsepower,cost,offense);
+		return new GummiShipEntity.ShipStats(speed,weight,armour,weapons,impact,passengers,mobility,horsepower,cost,offense,hastes);
 	}
 
 	public static GummiStructure resizeStructure(GummiStructure original, int newSize) {

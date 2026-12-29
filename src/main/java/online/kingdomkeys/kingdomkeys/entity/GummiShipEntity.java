@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiBlockBase;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiEngineBlock;
-import online.kingdomkeys.kingdomkeys.block.gummi.GummiPlacementType;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiHasteBlock;
 import online.kingdomkeys.kingdomkeys.block.gummi.GummiWeaponBlock;
 import online.kingdomkeys.kingdomkeys.config.ModConfigs;
 import online.kingdomkeys.kingdomkeys.data.GummiShipData;
@@ -67,9 +67,13 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		super(type, world);
 	}
 
-	public record ShipStats(float speed, int weight, int armour, List<Vec3> firepower, HashMap<GummiWeaponBlock.ShotType,Integer> impact, List<Vec3> passengerSlots, int mobility, int horsepower, int cost, int offense) {
+	public record ShipStats(float speed, int weight, int armour, List<Vec3> firepower, HashMap<GummiWeaponBlock.ShotType,Integer> impact, List<Vec3> passengerSlots, int mobility, int horsepower, int cost, int offense, int hastes) {
 		public static final float SPEED_SCALE = 0.03F;
 		public static final float MIN_TURN = 1F, MAX_TURN = 20F;
+
+		public int boosts() {
+			return Math.min(hastes, GummiHasteBlock.MAX_BOOSTS);
+		}
 
 		public float getEffectiveSpeed(){
 			return speed() * SPEED_SCALE;
@@ -297,6 +301,9 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	}
 
 	public void boost(Player player){
+		if (getShipStats().boosts() == 0) {
+			return;
+		}
 		level().broadcastEntityEvent(this, BOOST_EVENT);
 		// Seems entity push is not needed in server
 		if(shipStats.impact() == null || shipStats.impact().isEmpty()){
@@ -384,22 +391,9 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 					BlockState state = structure.getBlocks()[x][y][z];
 					if (state != null && !state.isAir()) {
 						Block block = state.getBlock();
-						if(block instanceof GummiBlockBase gummi) {
-							if (gummi.getPlacementType() == GummiPlacementType.MULTIBLOCK2x1x2) {
-								if (!(state.getValue(GummiBlockBase.X) == 0 && state.getValue(GummiBlockBase.Z) == 0)) {
-									continue; //skip fake blocks
-								}
-							} else if (gummi.getPlacementType() == GummiPlacementType.MULTIBLOCK2x2x2) {
-								if (!(state.getValue(GummiBlockBase.X) == 0 && state.getValue(GummiBlockBase.Y) == 0 && state.getValue(GummiBlockBase.Z) == 0)) {
-									continue; //skip fake blocks
-								}
-							} else if (gummi.getPlacementType() == GummiPlacementType.MULTIBLOCK1x1x3) {
-								if (state.getValue(GummiBlockBase.LENGTH) != 0) {
-									continue; //skip fake blocks
-								}
-							}
+						if (!Utils.isGummiOrigin(state)) {
+							continue; //skip fake blocks
 						}
-
 
 						if (block.builtInRegistryHolder().is(BlockTagsGen.GUMMI_DROPS)) {
 							items.add(block.asItem());

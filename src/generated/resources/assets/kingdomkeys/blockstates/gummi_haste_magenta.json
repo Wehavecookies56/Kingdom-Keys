@@ -1,0 +1,292 @@
+{
+  "variants": {
+    "facing=east,quarter=bottom,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "y": 180
+    },
+    "facing=east,quarter=bottom,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "y": 180
+    },
+    "facing=east,quarter=bottom,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "y": 180
+    },
+    "facing=east,quarter=bottom,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "y": 180
+    },
+    "facing=east,quarter=left,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,quarter=left,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,quarter=left,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,quarter=left,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,quarter=right,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,quarter=right,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,quarter=right,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,quarter=right,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,quarter=top,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,quarter=top,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,quarter=top,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,quarter=top,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,quarter=bottom,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "y": 90
+    },
+    "facing=north,quarter=bottom,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "y": 90
+    },
+    "facing=north,quarter=bottom,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "y": 90
+    },
+    "facing=north,quarter=bottom,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "y": 90
+    },
+    "facing=north,quarter=left,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,quarter=left,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,quarter=left,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,quarter=left,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,quarter=right,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,quarter=right,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,quarter=right,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,quarter=right,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,quarter=top,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,quarter=top,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,quarter=top,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,quarter=top,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,quarter=bottom,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "y": 270
+    },
+    "facing=south,quarter=bottom,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "y": 270
+    },
+    "facing=south,quarter=bottom,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "y": 270
+    },
+    "facing=south,quarter=bottom,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "y": 270
+    },
+    "facing=south,quarter=left,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,quarter=left,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,quarter=left,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,quarter=left,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,quarter=right,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,quarter=right,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,quarter=right,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,quarter=right,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,quarter=top,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,quarter=top,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,quarter=top,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,quarter=top,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,quarter=bottom,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste"
+    },
+    "facing=west,quarter=bottom,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste"
+    },
+    "facing=west,quarter=bottom,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical"
+    },
+    "facing=west,quarter=bottom,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical"
+    },
+    "facing=west,quarter=left,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270
+    },
+    "facing=west,quarter=left,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 270
+    },
+    "facing=west,quarter=left,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270
+    },
+    "facing=west,quarter=left,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 270
+    },
+    "facing=west,quarter=right,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90
+    },
+    "facing=west,quarter=right,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 90
+    },
+    "facing=west,quarter=right,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90
+    },
+    "facing=west,quarter=right,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 90
+    },
+    "facing=west,quarter=top,vertical=false,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180
+    },
+    "facing=west,quarter=top,vertical=false,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste",
+      "x": 180
+    },
+    "facing=west,quarter=top,vertical=true,x=0": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180
+    },
+    "facing=west,quarter=top,vertical=true,x=1": {
+      "model": "kingdomkeys:block/gummi/gummi_haste_vertical",
+      "x": 180
+    }
+  }
+}

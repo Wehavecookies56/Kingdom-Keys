@@ -75,12 +75,12 @@ public class BlockStates extends BlockStateProvider {
 			} else if (block instanceof GummiBlockBase gummiBlockBase) {
 				if (gummiBlockBase.getPlacementType() == GummiPlacementType.STANDARD) {
 					simpleBlock(block, new ModelFile.UncheckedModelFile(KingdomKeys.rl("block/" + name)));
-				} else if (gummiBlockBase.getPlacementType() == GummiPlacementType.EDGE || gummiBlockBase.getPlacementType() == GummiPlacementType.MULTIBLOCK2x1x2) {
+				} else if (gummiBlockBase.getPlacementType() == GummiPlacementType.EDGE || gummiBlockBase.getPlacementType() == GummiPlacementType.MULTIBLOCK2x1x2 || gummiBlockBase.getPlacementType() == GummiPlacementType.MULTIBLOCK1x1x2) {
 					getVariantBuilder(block).forAllStates(blockState -> {
 						ConfiguredModel.Builder<?> builder = ConfiguredModel.builder();
 						Quarter quarter = blockState.getValue(GummiBlockBase.QUARTER);
 						Direction facing = blockState.getValue(GummiBlockBase.HORIZONTAL_FACING);
-						String modelPath = GummiBlockBase.isLying(blockState) ? path + "_lying" : path;
+						String modelPath = GummiBlockBase.isLying(blockState) ? path + "_lying" : blockState.getOptionalValue(GummiBlockBase.VERTICAL).orElse(false) ? path + "_vertical" : path;
 
 						builder.modelFile(new ModelFile.ExistingModelFile(KingdomKeys.rl(modelPath), models().existingFileHelper));
 
@@ -138,31 +138,6 @@ public class BlockStates extends BlockStateProvider {
 						};
 
 						return ConfiguredModel.builder().modelFile(new ModelFile.ExistingModelFile(KingdomKeys.rl(path), models().existingFileHelper)).rotationX(x).rotationY(y).build();
-					});
-				} else if (gummiBlockBase.getPlacementType() == GummiPlacementType.MULTIBLOCK1x1x2) {
-					getVariantBuilder(block).forAllStates(blockState -> {
-						ConfiguredModel.Builder<?> builder = ConfiguredModel.builder();
-						Direction facing = blockState.getValue(GummiBlockBase.FACING);
-
-						builder.modelFile(new ModelFile.ExistingModelFile(KingdomKeys.rl(path), models().existingFileHelper));
-
-						int x = switch (facing) {
-							case UP -> 180;
-							case DOWN -> 0;
-							case SOUTH, EAST, WEST -> 90;
-							case NORTH -> 270;
-						};
-
-						int y = switch (facing) {
-							case EAST -> 270;
-							case WEST -> 90;
-							default -> 0;
-						};
-
-						builder.rotationX(x);
-						builder.rotationY(y);
-
-						return builder.build();
 					});
 				} else if (gummiBlockBase.getPlacementType() == GummiPlacementType.CORNER) {
 					getVariantBuilder(block).forAllStates(blockState -> {
