@@ -137,7 +137,8 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 	}
 
 	// How far shots converge, and how far off an enemy can be from the look and still be picked up
-	private static final double AIM_DISTANCE = 60, AIM_RANGE = 64, AIM_ASSIST = Math.toRadians(8);
+	public static final double AIM_DISTANCE = 60;
+	private static final double AIM_RANGE = 64, AIM_ASSIST = Math.toRadians(8);
 
 	/** The enemy the aim assist is holding, or null. Used by both sides, so the sight and the shots agree */
 	public GummiEnemyEntity aimTarget(Player player, float partialTick) {

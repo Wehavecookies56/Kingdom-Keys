@@ -11,6 +11,7 @@
 * Damage taken from enemy ships and crashes repairs itself after 10 seconds without taking more.
   * Any other damage still has to be repaired at a hangar.
 * Aiming sight when flying in third person, showing where the shots will go. It locks onto enemy ships close to it and the shots follow them.
+  * The third person camera flies higher and further back, so the ship does not cover the sight.
 * Gummi Ship engine sound that changes pitch with speed, and a boost sound for the boost key and speed rings.
 * Wider FOV (follows the FOV Effects option) and speed lines while boosting.
 * ServerConfig gummiDirectionalEngines (off by default) makes Gummi Ships move only the ways their engines push them.
@@ -27,6 +28,8 @@
 * ServerConfig gummiHangarUpgradePrices sets the munny price of each Gummi Hangar level and, with the amount of prices, the highest level they can be upgraded to.
   * Fewer prices limit the size of the ships, and more prices allow bigger ones, up to 25x25x25. By default it is the same as before.
   * Hangars that are already over the limit keep their level.
+* Two buttons to rotate the ship being built 90º clockwise or counterclockwise in the hangar.
+* Button to center the ship being built in the hangar.
 * Eight new gummi block shapes, in every color and with Shell and Dispel versions: Square Pyramid, Square Pyramid Base, Square Pyramid Tip, Steep Wedge Base, Steep Wedge Tip, Triangular Pyramid, Triangular Pyramid Base and Triangular Pyramid Tip.
   * Each base and tip are the two halves of a shape two blocks tall, so placing the tip on the base completes it.
   * Sneak while placing a steep wedge to lay it on its back.
@@ -57,6 +60,7 @@
 * Stored Gummi Ships are saved per player instead of in the Gummiphone, so there is no limit of one and losing the phone does not lose them.
   * A ship already stored in a Gummiphone moves to its owner when they use it.
 * Gummi Ships can be taken out without clicking on a block, like in the Ocean Between.
+* The area button of the Gummi Hangar has now been splitted into two, one for the width and one for the depth, each with a Both option.
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.
 * Gummi blocks have a single stonecutter recipe each, which takes any other shape, instead of one per shape. Recipe ids now end in _from_stonecutting, for datapacks that change them. Down from 4064 recipes to 848, new shapes included (they would have been 14176).
 * Dyeing Gummi Boosters, Holys and Flares has a single recipe per color, which takes any other color, instead of one per pair of colors. Recipe ids now end in _from_dye. Down from 720 recipes to 48.

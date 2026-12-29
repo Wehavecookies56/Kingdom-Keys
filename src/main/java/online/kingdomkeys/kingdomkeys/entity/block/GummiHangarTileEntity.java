@@ -45,6 +45,7 @@ import online.kingdomkeys.kingdomkeys.item.GummiCostChipItem;
 import online.kingdomkeys.kingdomkeys.item.GummiShipBlueprintItem;
 import online.kingdomkeys.kingdomkeys.item.ModComponents;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
+import online.kingdomkeys.kingdomkeys.lib.LineDisplay;
 import online.kingdomkeys.kingdomkeys.menu.GummiHangarMenu;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
@@ -61,6 +62,7 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 	private final ItemStackHandler itemStackHandler = createInventory();
 	public final Lazy<IItemHandler> inventory = Lazy.of(() -> itemStackHandler);
 	private String lastShipName = "";
+	private LineDisplay areaWidth = LineDisplay.OFF, areaDepth = LineDisplay.OFF;
 
     public int burnTime;
     private int buildCooldown;
@@ -81,6 +83,27 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
 	public String getLastShipName() {
 		return lastShipName;
+	}
+
+	public LineDisplay getAreaWidth() {
+		return areaWidth;
+	}
+
+	public LineDisplay getAreaDepth() {
+		return areaDepth;
+	}
+
+	/** Moves one of the two on to its next option. An outline needs both, so they turn on and off together */
+	public void cycleArea(boolean depth) {
+		LineDisplay next = (depth ? areaDepth : areaWidth).next();
+		LineDisplay other = depth ? areaWidth : areaDepth;
+		if (next == LineDisplay.OFF || other == LineDisplay.OFF) {
+			other = next;
+		}
+		areaWidth = depth ? other : next;
+		areaDepth = depth ? next : other;
+		setChanged();
+		getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
     public boolean isBuilding() {
@@ -139,6 +162,8 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
 		if (compound.contains("LastShipName"))
 			lastShipName = compound.getString("LastShipName");
+		areaWidth = LineDisplay.values()[Mth.clamp(compound.getInt("AreaWidth"), 0, LineDisplay.values().length - 1)];
+		areaDepth = LineDisplay.values()[Mth.clamp(compound.getInt("AreaDepth"), 0, LineDisplay.values().length - 1)];
         building = compound.getBoolean("Building");
         burnTime = compound.getInt("BurnTime");
         maxBurnTime = compound.getInt("MaxBurnTime");
@@ -153,6 +178,8 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 		super.saveAdditional(compound, provider);
 		compound.put("inv", itemStackHandler.serializeNBT(provider));
 		compound.putString("LastShipName", lastShipName);
+		compound.putInt("AreaWidth", areaWidth.ordinal());
+		compound.putInt("AreaDepth", areaDepth.ordinal());
 
         compound.putBoolean("Building", building);
         compound.putInt("BurnTime", burnTime);

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,10 +17,13 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -204,6 +208,28 @@ public class GummiShipClientEffects {
 			}
 		}
 		buffers.endBatch(RenderType.lightning());
+	}
+
+	/** How far up the camera has to go for the line to the sight to pass over the whole ship */
+	public static float cameraRise(Camera camera, GummiShipEntity ship, Vec3 eye, float partialTick) {
+		Vec3 forward = new Vec3(camera.getLookVector()), up = new Vec3(camera.getUpVector());
+		double distance = eye.subtract(camera.getPosition()).dot(forward);
+		Vec3i size = ship.getRealSize();
+		double rise = 0;
+		for (int i = 0; i < 8; i++) {
+			Vec3 corner = new Vec3(((i & 1) - 0.5) * size.getX(), (i >> 1 & 1) * size.getY(), ((i >> 2) - 0.5) * size.getZ())
+					.xRot(-ship.getViewXRot(partialTick) * Mth.DEG_TO_RAD).yRot(-ship.getViewYRot(partialTick) * Mth.DEG_TO_RAD)
+					.add(ship.getPosition(partialTick)).subtract(eye);
+			double ahead = corner.dot(forward);
+			double gap = (distance + ahead) * 0.05;
+			rise = Math.max(rise, (corner.dot(up) + gap) * (GummiShipEntity.AIM_DISTANCE + distance) / (GummiShipEntity.AIM_DISTANCE - ahead));
+		}
+		// Any higher and the ship would leave the screen
+		rise = Math.min(rise, distance * 0.6);
+
+		Vec3 from = camera.getPosition();
+		HitResult hit = ship.level().clip(new ClipContext(from, from.add(up.scale(rise + 0.3)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, ship));
+		return (float) (hit.getType() == HitResult.Type.MISS ? rise : Math.max(0, hit.getLocation().distanceTo(from) - 0.3));
 	}
 
 	/** Third person only: first person already has the game's crosshair */

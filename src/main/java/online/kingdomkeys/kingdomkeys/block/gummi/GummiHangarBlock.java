@@ -42,7 +42,6 @@ import online.kingdomkeys.kingdomkeys.entity.ModEntities;
 import online.kingdomkeys.kingdomkeys.entity.block.GummiHangarTileEntity;
 import online.kingdomkeys.kingdomkeys.item.ICreativeTab;
 import online.kingdomkeys.kingdomkeys.item.ModComponents;
-import online.kingdomkeys.kingdomkeys.lib.LineDisplay;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 
 import javax.annotation.Nullable;
@@ -51,7 +50,6 @@ import java.util.List;
 @EventBusSubscriber
 public class GummiHangarBlock extends BaseEntityBlock implements EntityBlock, INoDataGen, ICreativeTab {
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
-    public static final EnumProperty<LineDisplay> SHOW_LINES = EnumProperty.create("show_lines", LineDisplay.class);
 	public static final BooleanProperty DISPLAY_BLUEPRINT = BooleanProperty.create("display_blueprint");
 	public static final IntegerProperty LEVEL = IntegerProperty.create("size",0,10); //5 XS (0), 7 S (1), 9 M (2), 11 L (3), 13 XL (4), the rest only by command or by adding prices to the config
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -74,14 +72,13 @@ public class GummiHangarBlock extends BaseEntityBlock implements EntityBlock, IN
 	@Nullable
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(ACTIVE,false).setValue(SHOW_LINES,LineDisplay.OFF).setValue(LEVEL,0).setValue(DISPLAY_BLUEPRINT,false).setValue(SHOW_COST,true);
+		return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(ACTIVE,false).setValue(LEVEL,0).setValue(DISPLAY_BLUEPRINT,false).setValue(SHOW_COST,true);
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING);
-		builder.add(SHOW_LINES);
 		builder.add(LEVEL);
 		builder.add(DISPLAY_BLUEPRINT);
         builder.add(ACTIVE);

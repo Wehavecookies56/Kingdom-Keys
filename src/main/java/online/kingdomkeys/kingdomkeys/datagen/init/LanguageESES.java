@@ -267,6 +267,9 @@ public class LanguageESES extends KKLanguageProvider {
         add(Container_GummiHangar + ".moveshipright","Mover nave hacia la derecha");
         add(Container_GummiHangar + ".moveshiphigher","Mover nave hacia arriba");
         add(Container_GummiHangar + ".moveshiplower","Mover nave hacia abajo");
+        add(Container_GummiHangar + ".rotateshipcw","Girar nave 90º en sentido horario");
+        add(Container_GummiHangar + ".rotateshipccw","Girar nave 90º en sentido antihorario");
+        add(Container_GummiHangar + ".centership","Centrar nave en el área");
 
         add(Container_GummiHangar + ".noblueprintimp","Debes meter unos planos para importarlos");
         add(Container_GummiHangar + ".noblueprintname","Debes especificar un nombre para los planos");
@@ -3091,7 +3094,8 @@ public class LanguageESES extends KKLanguageProvider {
         add("kingdomkeys.party.invitation", "Has recibido una invitación para el grupo '%s'");
 
         // Gummi - ships, phone, hangar and blueprints
-        add("kingdomkeys.gummi.hangar.area_value", "Área: %s");
+        add("kingdomkeys.gummi.hangar.area_width", "Ancho %s");
+        add("kingdomkeys.gummi.hangar.area_depth", "Fondo %s");
         add("kingdomkeys.gummi.hangar.stopped_redstone", "Carga detenida por una señal de redstone");
         add("kingdomkeys.gummi.hangar.stopped_cores", "Carga detenida: hay más de un núcleo en la zona");
         add("kingdomkeys.gummi.hangar.several_ships", "Hay %s naves en la zona, deja solo una para ver sus datos");
@@ -3099,6 +3103,7 @@ public class LanguageESES extends KKLanguageProvider {
         add("kingdomkeys.gummi.hangar.area.off", "Off");
         add("kingdomkeys.gummi.hangar.area.odd", "Impar");
         add("kingdomkeys.gummi.hangar.area.even", "Par");
+        add("kingdomkeys.gummi.hangar.area.both", "Ambos");
 
         // Keyblades
         add("kingdomkeys.keyblade.data_missing.desc1", "Si ves esto, el json de la llave espada falta o no se ha podido cargar");

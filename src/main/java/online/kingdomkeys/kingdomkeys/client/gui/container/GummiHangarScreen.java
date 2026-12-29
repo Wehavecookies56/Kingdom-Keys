@@ -63,6 +63,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 
 	/** Twice the old twelve, which is what the four file buttons needed to stop being cramped */
 	private static final int BUTTON_HEIGHT = 16;
+	private static final int TOGGLE_HEIGHT = 12;
 	/** Trimmed from twenty so name plus two button rows land exactly on the move arrows' top edge */
 	private static final int NAME_HEIGHT = 16;
 	/** Square, for the buttons that are a symbol rather than a word */
@@ -74,7 +75,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 		this.imageHeight = 212;
 	}
 
-	ExtendedButton build, editShip, imp, exp, saveFile, loadFile, moveShipFW,moveShipBW,moveShipLeft,moveShipRight,moveShipUp,moveShipDown, showLines, showCost, autoBuild;
+	ExtendedButton build, editShip, imp, exp, saveFile, loadFile, moveShipFW,moveShipBW,moveShipLeft,moveShipRight,moveShipUp,moveShipDown, rotateShipCW, rotateShipCCW, centerShip, showWidth, showDepth, showCost, autoBuild;
 	EditBox name;
 	GummiStructure structure;
 
@@ -173,37 +174,49 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 			}
 		}));
 
-        addRenderableWidget(showLines = new ExtendedButton(build.getX(), build.getY() - BUTTON_HEIGHT, editShip.getWidth(), BUTTON_HEIGHT, Component.translatable("kingdomkeys.gummi.hangar.area_value", menu.TE.getBlockState().getValue(GummiHangarBlock.SHOW_LINES).getDisplayName()), p -> {
-            PacketHandler.sendToServer(new CSShowHangarLinesPacket(menu.containerId));
-            showLines.setMessage(Component.translatable("kingdomkeys.gummi.hangar.area_value", menu.TE.getBlockState().getValue(GummiHangarBlock.SHOW_LINES).next().getDisplayName()));
+        addRenderableWidget(showDepth = new ExtendedButton(build.getX(), build.getY() - TOGGLE_HEIGHT, build.getWidth(), TOGGLE_HEIGHT, areaLabel(true), p -> {
+            PacketHandler.sendToServer(new CSShowHangarLinesPacket(true, menu.containerId));
         }));
 
-        addRenderableWidget(showCost = new ExtendedButton(build.getX(), showLines.getY() - BUTTON_HEIGHT, editShip.getWidth(), BUTTON_HEIGHT, Component.translatable("kingdomkeys.gummi.hangar.cost_value", CommonComponents.optionStatus(menu.TE.getBlockState().getValue(GummiHangarBlock.SHOW_COST))), p -> {
+        addRenderableWidget(showWidth = new ExtendedButton(build.getX(), showDepth.getY() - TOGGLE_HEIGHT, build.getWidth(), TOGGLE_HEIGHT, areaLabel(false), p -> {
+            PacketHandler.sendToServer(new CSShowHangarLinesPacket(false, menu.containerId));
+        }));
+
+        addRenderableWidget(showCost = new ExtendedButton(build.getX(), showWidth.getY() - TOGGLE_HEIGHT, build.getWidth(), TOGGLE_HEIGHT, Component.translatable("kingdomkeys.gummi.hangar.cost_value", CommonComponents.optionStatus(menu.TE.getBlockState().getValue(GummiHangarBlock.SHOW_COST))), p -> {
             PacketHandler.sendToServer(new CSShowHangarCostPacket(menu.containerId));
             showCost.setMessage(Component.translatable("kingdomkeys.gummi.hangar.cost_value", CommonComponents.optionStatus(!menu.TE.getBlockState().getValue(GummiHangarBlock.SHOW_COST))));
         }));
 
 		int x = editShip.getX();
 		int y = topPos + 81;
-		addRenderableWidget(moveShipDown = new ExtendedButton(x, y, 20, 10, Component.literal("⤓"), p -> {
+		addRenderableWidget(moveShipDown = new ExtendedButton(x, y, 14, 10, Component.literal("⤓"), p -> {
 			PacketHandler.sendToServer(new CSMoveGummiShipPacket("DOWN", menu.containerId));
 		}));
-		addRenderableWidget(moveShipFW = new ExtendedButton(x + 20, y, 20, 10, Component.literal("↑"), p -> {
+		addRenderableWidget(moveShipFW = new ExtendedButton(x + 14, y, 14, 10, Component.literal("↑"), p -> {
 			PacketHandler.sendToServer(new CSMoveGummiShipPacket("FORWARD", menu.containerId));
 		}));
-		addRenderableWidget(moveShipUp = new ExtendedButton(x + 40, y, 20, 10, Component.literal("⤒"), p -> {
+		addRenderableWidget(moveShipUp = new ExtendedButton(x + 28, y, 14, 10, Component.literal("⤒"), p -> {
 			PacketHandler.sendToServer(new CSMoveGummiShipPacket("UP", menu.containerId));
+		}));
+		addRenderableWidget(rotateShipCW = new ExtendedButton(x + 42, y, 14, 10, Component.literal("⟳"), p -> {
+			PacketHandler.sendToServer(new CSMoveGummiShipPacket("CLOCKWISE", menu.containerId));
+		}));
+		addRenderableWidget(centerShip = new ExtendedButton(x + 56, y, 14, 20, Component.literal("⌖"), p -> {
+			PacketHandler.sendToServer(new CSMoveGummiShipPacket("CENTER", menu.containerId));
 		}));
 
 		y += 10;
-		addRenderableWidget(moveShipLeft = new ExtendedButton(x, y, 20, 10, Component.literal("←"), p -> {
+		addRenderableWidget(moveShipLeft = new ExtendedButton(x, y, 14, 10, Component.literal("←"), p -> {
 			PacketHandler.sendToServer(new CSMoveGummiShipPacket("LEFT", menu.containerId));
 		}));
-		addRenderableWidget(moveShipBW = new ExtendedButton(x+20, y, 20, 10, Component.literal("↓"), p -> {
+		addRenderableWidget(moveShipBW = new ExtendedButton(x + 14, y, 14, 10, Component.literal("↓"), p -> {
 			PacketHandler.sendToServer(new CSMoveGummiShipPacket("BACKWARD", menu.containerId));
 		}));
-		addRenderableWidget(moveShipRight = new ExtendedButton(x + 40, y, 20, 10, Component.literal("→"), p -> {
+		addRenderableWidget(moveShipRight = new ExtendedButton(x + 28, y, 14, 10, Component.literal("→"), p -> {
 			PacketHandler.sendToServer(new CSMoveGummiShipPacket("RIGHT", menu.containerId));
+		}));
+		addRenderableWidget(rotateShipCCW = new ExtendedButton(x + 42, y, 14, 10, Component.literal("⟲"), p -> {
+			PacketHandler.sendToServer(new CSMoveGummiShipPacket("COUNTERCLOCKWISE", menu.containerId));
 		}));
 	}
 
@@ -242,6 +255,10 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 	}
 
 
+    private Component areaLabel(boolean depth) {
+        return Component.translatable("kingdomkeys.gummi.hangar.area_" + (depth ? "depth" : "width"), (depth ? menu.TE.getAreaDepth() : menu.TE.getAreaWidth()).getDisplayName());
+    }
+
     private Component autoBuildLabel() {
         return Component.literal(menu.TE.isBuilding() ? "\u23F8" : "\u25B6");
     }
@@ -271,6 +288,8 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 
 		upgradeButton.visible = hangar.getValue(GummiHangarBlock.LEVEL) < Utils.getMaxHangarLevel();
 
+        showWidth.setMessage(areaLabel(false));
+        showDepth.setMessage(areaLabel(true));
         autoBuild.setMessage(autoBuildLabel());
         autoBuild.active = ModConfigs.SERVER.gummiHangarAutoBuild.get() && hasContainer(origin);
 
@@ -340,6 +359,18 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 		}
 		if(isHoveringButton(moveShipDown,mouseX,mouseY)){
 			list.add(Component.translatable(ChatFormatting.WHITE + Component.translatable("container.gummi_hangar.moveshiplower").getString()));
+			gui.renderTooltip(font, list, Optional.empty(), mouseX, mouseY);
+		}
+		if(isHoveringButton(rotateShipCW,mouseX,mouseY)){
+			list.add(Component.translatable(ChatFormatting.WHITE + Component.translatable("container.gummi_hangar.rotateshipcw").getString()));
+			gui.renderTooltip(font, list, Optional.empty(), mouseX, mouseY);
+		}
+		if(isHoveringButton(rotateShipCCW,mouseX,mouseY)){
+			list.add(Component.translatable(ChatFormatting.WHITE + Component.translatable("container.gummi_hangar.rotateshipccw").getString()));
+			gui.renderTooltip(font, list, Optional.empty(), mouseX, mouseY);
+		}
+		if(isHoveringButton(centerShip,mouseX,mouseY)){
+			list.add(Component.translatable(ChatFormatting.WHITE + Component.translatable("container.gummi_hangar.centership").getString()));
 			gui.renderTooltip(font, list, Optional.empty(), mouseX, mouseY);
 		}
 

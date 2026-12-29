@@ -215,6 +215,9 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Container_GummiHangar + ".moveshipright","Move ship to the right");
         add(Container_GummiHangar + ".moveshiphigher","Move ship higher");
         add(Container_GummiHangar + ".moveshiplower","Move ship lower");
+        add(Container_GummiHangar + ".rotateshipcw","Rotate ship 90º clockwise");
+        add(Container_GummiHangar + ".rotateshipccw","Rotate ship 90º counterclockwise");
+        add(Container_GummiHangar + ".centership","Centre ship in the area");
 
         add(Container_GummiHangar + ".noblueprintimp","You need to place a blueprint to import it");
         add(Container_GummiHangar + ".noblueprintname","You need to specify the blueprint name");
@@ -3052,7 +3055,8 @@ public class LanguageENUS extends KKLanguageProvider {
         add("kingdomkeys.party.invitation", "You got an invitation to the party '%s'");
 
         // Gummi - ships, phone, hangar and blueprints
-        add(Gummi_Hangar + ".area_value", "Area: %s");
+        add(Gummi_Hangar + ".area_width", "Width: %s");
+        add(Gummi_Hangar + ".area_depth", "Depth: %s");
         add(Gummi_Hangar + ".stopped_redstone", "Charging stopped by a redstone signal");
         add(Gummi_Hangar + ".stopped_cores", "Charging stopped: more than one core on the plate");
         add(Gummi_Hangar + ".several_ships", "%s ships on the plate, leave only one to see it's data");
@@ -3060,6 +3064,7 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Gummi_Hangar + ".area.off", "Off");
         add(Gummi_Hangar + ".area.odd", "Odd");
         add(Gummi_Hangar + ".area.even", "Even");
+        add(Gummi_Hangar + ".area.both", "Both");
 
         // Keyblades
         add("kingdomkeys.keyblade.data_missing.desc1", "If you see this then either the keyblade json is missing or failed to load");

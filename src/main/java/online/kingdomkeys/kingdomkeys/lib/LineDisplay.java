@@ -1,25 +1,14 @@
 package online.kingdomkeys.kingdomkeys.lib;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.StringRepresentable;
 
-public enum LineDisplay implements StringRepresentable {
-    OFF("off"), ODD("odd"), EVEN("even");
+public enum LineDisplay {
+    OFF("off"), ODD("odd"), EVEN("even"), BOTH("both");
 
     final String name;
 
     LineDisplay(String name) {
         this.name = name;
-    }
-
-    @Override
-    public String toString() {
-        return this.name;
-    }
-
-    @Override
-    public String getSerializedName() {
-        return this.name;
     }
 
     public Component getDisplayName() {
@@ -30,8 +19,13 @@ public enum LineDisplay implements StringRepresentable {
         return switch (this) {
             case OFF -> ODD;
             case ODD -> EVEN;
-            case EVEN -> OFF;
+            case EVEN -> BOTH;
+            case BOTH -> OFF;
         };
+    }
+
+    public boolean shows(boolean even) {
+        return this == BOTH || this == (even ? EVEN : ODD);
     }
 
 }

@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -58,6 +59,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -120,6 +122,7 @@ import online.kingdomkeys.kingdomkeys.world.HeartlessForm;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -930,7 +933,13 @@ public class Utils {
 	}
 
 	public static void moveShip(Level level, BlockPos origin, Direction facing, int size, String moveDirStr) {
+		Rotation rotation = switch (moveDirStr.toUpperCase()) {
+			case "CLOCKWISE" -> Rotation.CLOCKWISE_90;
+			case "COUNTERCLOCKWISE" -> Rotation.COUNTERCLOCKWISE_90;
+			default -> Rotation.NONE;
+		};
 		Direction realDir = switch (moveDirStr.toUpperCase()) {
+			case "CLOCKWISE", "COUNTERCLOCKWISE", "CENTER" -> null;
 			case "FORWARD" -> facing.getOpposite();
 			case "BACKWARD" -> facing;
 			case "LEFT" -> switch (facing) {
@@ -951,10 +960,6 @@ public class Utils {
 			case "DOWN" -> Direction.DOWN;
 			default -> throw new IllegalStateException("Unexpected value: " + moveDirStr.toUpperCase());
 		};
-
-		int dx = realDir.getStepX();
-		int dy = realDir.getStepY();
-		int dz = realDir.getStepZ();
 
 		int[] offsets = Utils.getShipOffset(facing, size);
 		if (offsets == null)
@@ -996,10 +1001,27 @@ public class Utils {
 			}
 		}
 
+		if (positions.isEmpty()) {
+			return;
+		}
+
+		UnaryOperator<BlockPos> target;
+		if (realDir != null) {
+			target = pos -> pos.relative(realDir);
+		} else if (rotation != Rotation.NONE) {
+			target = turnInPlace(positions, rotation, minCorner, maxCorner);
+		} else {
+			Vec3i toCentre = shiftToCentre(positions, facing, minCorner, size);
+			if (toCentre.equals(Vec3i.ZERO)) {
+				return;
+			}
+			target = pos -> pos.offset(toCentre);
+		}
+
 		//To prevent moving outside the building area
 		boolean canMove = true;
 		for (BlockPos pos : positions) {
-			BlockPos newPos = pos.offset(dx, dy, dz);
+			BlockPos newPos = target.apply(pos);
 			if (newPos.getX() < minCorner.getX() || newPos.getX() > maxCorner.getX() || newPos.getY() < minCorner.getY() || newPos.getY() > maxCorner.getY() || newPos.getZ() < minCorner.getZ() || newPos.getZ() > maxCorner.getZ()) {
 				canMove = false;
 				break;
@@ -1016,8 +1038,8 @@ public class Utils {
 		}
 
 		for (BlockPos pos : positions) {
-			BlockState state = blocks.get(pos);
-			BlockPos newPos = pos.offset(dx, dy, dz);
+			BlockState state = rotateBlock(blocks.get(pos), rotation);
+			BlockPos newPos = target.apply(pos);
 			level.setBlock(newPos, state, 3);
 
 			CompoundTag data = blockEntities.get(pos);
@@ -1032,6 +1054,32 @@ public class Utils {
 				moved.setChanged();
 			}
 		}
+	}
+
+	/** How far the ship is from the centre of the area for its width and depth, as an even one leaves a row free on one side */
+	private static Vec3i shiftToCentre(List<BlockPos> positions, Direction facing, BlockPos minCorner, int size) {
+		BoundingBox ship = BoundingBox.encapsulatingPositions(positions).orElseThrow();
+		// The free row is on the same side as in the outlines the hangar shows
+		int freeX = facing == Direction.NORTH || facing == Direction.EAST ? 1 : 0;
+		int freeZ = facing == Direction.SOUTH || facing == Direction.EAST ? 1 : 0;
+		int x = minCorner.getX() + (size - ship.getXSpan() + freeX) / 2;
+		int z = minCorner.getZ() + (size - ship.getZSpan() + freeZ) / 2;
+		return new Vec3i(x - ship.minX(), 0, z - ship.minZ());
+	}
+
+	/** Where each block goes when the ship turns around its own center, pushed back in if that takes it out of the area */
+	private static UnaryOperator<BlockPos> turnInPlace(List<BlockPos> positions, Rotation rotation, BlockPos minCorner, BlockPos maxCorner) {
+		BoundingBox ship = BoundingBox.encapsulatingPositions(positions).orElseThrow();
+		int width = ship.getXSpan(), depth = ship.getZSpan();
+		int minX = Mth.clamp(ship.minX() + (width - depth) / 2, minCorner.getX(), maxCorner.getX() + 1 - depth);
+		int minZ = Mth.clamp(ship.minZ() + (depth - width) / 2, minCorner.getZ(), maxCorner.getZ() + 1 - width);
+
+		return pos -> {
+			int x = pos.getX() - ship.minX(), z = pos.getZ() - ship.minZ();
+			return rotation == Rotation.CLOCKWISE_90
+					? new BlockPos(minX + depth - 1 - z, pos.getY(), minZ + x)
+					: new BlockPos(minX + z, pos.getY(), minZ + width - 1 - x);
+		};
 	}
 
 	public static GummiStructure getGummiStructureWithFacing(UUID ownerID, String nameInHangar, Level level, BlockPos origin, Direction facing, int size) {

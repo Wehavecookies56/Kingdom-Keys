@@ -388,7 +388,7 @@ public class ClientEvents {
 				int maxSize = Math.max(Math.max(realSize.getX(), realSize.getY()), realSize.getZ());
 
 				if (Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
-					event.setDistance(maxSize * 1.2F);
+					event.setDistance(maxSize * 1.7F);
 				} else if(Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_FRONT) {
 					event.setDistance(maxSize * 0.8F);
 				}

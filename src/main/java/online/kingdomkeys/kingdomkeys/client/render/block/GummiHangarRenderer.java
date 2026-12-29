@@ -269,33 +269,8 @@ public class GummiHangarRenderer implements BlockEntityRenderer<GummiHangarTileE
             }
 
             float dist = (float) Math.sqrt(Minecraft.getInstance().player.distanceToSqr(TE.getBlockPos().getX(), TE.getBlockPos().getY(), TE.getBlockPos().getZ()));
-            LineDisplay perimeter = state.getValue(GummiHangarBlock.SHOW_LINES);
             if(dist < 80) {
-                float a = (80-dist)/100F;
-                if(perimeter == LineDisplay.ODD) {
-                    float r = 0.3F, g = 0.8F, b = 1F;
-
-                    LevelRenderer.renderLineBox(matrixStackIn, vertexLines, origin.x(), origin.y(), origin.z(), dest.x(), dest.y(), dest.z(), r, g, b, a);
-                    // X shape
-                    ClientUtils.drawLine(vertexLines, matrixStackIn, origin.x(), origin.y(), origin.z(), dest.x(), origin.y(), dest.z(), r, g, b, a);
-                    ClientUtils.drawLine(vertexLines, matrixStackIn, dest.x(), origin.y(), origin.z(), origin.x(), origin.y(), dest.z(), r, g, b, a);
-
-                } else if(perimeter == LineDisplay.EVEN) {
-                    float r = 1F, g = 0.4F, b = 1F;
-
-                    double x1 = origin.x(), x2 = dest.x(), z1 = origin.z(), z2 = dest.z();
-                    switch (facing) {
-                        case NORTH -> { x1 += 1; z2 -= 1; }
-                        case SOUTH -> { x2 -= 1; z2 += 1; }
-                        case EAST -> { x1 += 1; z1 += 1; }
-                        case WEST -> { x2 -= 1; z2 -= 1; }
-                    }
-
-                    LevelRenderer.renderLineBox(matrixStackIn, vertexLines, x1, origin.y(), z1, x2, dest.y(), z2, r, g, b, a);
-                    // X shape
-                    ClientUtils.drawLine(vertexLines, matrixStackIn, x1, origin.y(), z1, x2, origin.y(), z2, r, g, b, a);
-                    ClientUtils.drawLine(vertexLines, matrixStackIn, x2, origin.y(), z1, x1, origin.y(), z2, r, g, b, a);
-                }
+                renderAreas(TE.getAreaWidth(), TE.getAreaDepth(), facing, origin, dest, matrixStackIn, vertexLines, (80-dist)/100F);
             }
 
             if (state.getValue(GummiHangarBlock.SHOW_COST) && dist < HOLOGRAM_RANGE) {
@@ -328,6 +303,43 @@ public class GummiHangarRenderer implements BlockEntityRenderer<GummiHangarTileE
             }
         }
         matrixStackIn.popPose();
+    }
+
+    private static void renderAreas(LineDisplay width, LineDisplay depth, Direction facing, Vec3 origin, Vec3 dest, PoseStack poseStack, VertexConsumer lines, float a) {
+        for (int area = 0; area < 4; area++) {
+            boolean evenWidth = (area & 1) != 0, evenDepth = (area & 2) != 0;
+            // With both options on both axes, the two mixed ones would only clutter the centre
+            if (!width.shows(evenWidth) || !depth.shows(evenDepth) || evenWidth != evenDepth && width == LineDisplay.BOTH && depth == LineDisplay.BOTH) {
+                continue;
+            }
+
+            boolean alongZ = facing.getAxis() == Direction.Axis.Z;
+            int trimX = (alongZ ? evenWidth : evenDepth) ? 1 : 0, trimZ = (alongZ ? evenDepth : evenWidth) ? 1 : 0;
+            double x1 = origin.x(), x2 = dest.x(), z1 = origin.z(), z2 = dest.z();
+            switch (facing) {
+                case NORTH -> { x1 += trimX; z2 -= trimZ; }
+                case SOUTH -> { x2 -= trimX; z2 += trimZ; }
+                case EAST -> { x1 += trimX; z1 += trimZ; }
+                case WEST -> { x2 -= trimX; z2 -= trimZ; }
+            }
+
+            // Blue for odd, pink for even, yellow for an even width only and green for an even depth only
+            float r = evenWidth ? 1F : evenDepth ? 0.4F : 0.3F;
+            float g = evenWidth ? evenDepth ? 0.4F : 0.85F : evenDepth ? 1F : 0.8F;
+            float b = evenWidth == evenDepth ? 1F : 0.3F;
+            renderArea(poseStack, lines, x1, z1, x2, z2, (int) dest.y(), r, g, b, a);
+        }
+    }
+
+    // The outline of the area, with an X on the floor that crosses at its centre
+    private static void renderArea(PoseStack poseStack, VertexConsumer lines, double x1, double z1, double x2, double z2, int height, float r, float g, float b, float a) {
+        LevelRenderer.renderLineBox(poseStack, lines, x1, 0, z1, x2, height, z2, r, g, b, a);
+        ClientUtils.drawLine(lines, poseStack, x1, 0, z1, x2, 0, z2, r, g, b, a);
+        ClientUtils.drawLine(lines, poseStack, x2, 0, z1, x1, 0, z2, r, g, b, a);
+        // And a + along its axes
+        double midX = (x1 + x2) / 2, midZ = (z1 + z2) / 2;
+        ClientUtils.drawLine(lines, poseStack, midX, 0, z1, midX, 0, z2, r, g, b, a);
+        ClientUtils.drawLine(lines, poseStack, x1, 0, midZ, x2, 0, midZ, r, g, b, a);
     }
 
     private static final float TRAIL_R = 0.35F, TRAIL_G = 1F, TRAIL_B = 0.45F;
