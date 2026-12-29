@@ -174,6 +174,8 @@ public class PacketHandler {
 		server(CSGummiFirePacket.TYPE, CSGummiFirePacket.STREAM_CODEC);
 		server(CSMoveGummiShipPacket.TYPE, CSMoveGummiShipPacket.STREAM_CODEC);
         server(CSShowHangarLinesPacket.TYPE, CSShowHangarLinesPacket.STREAM_CODEC);
+        server(CSResizeHangarAreaPacket.TYPE, CSResizeHangarAreaPacket.STREAM_CODEC);
+        server(CSSetHangarShipNamePacket.TYPE, CSSetHangarShipNamePacket.STREAM_CODEC);
         server(CSShowHangarCostPacket.TYPE, CSShowHangarCostPacket.STREAM_CODEC);
         server(CSToggleHangarBuildPacket.TYPE, CSToggleHangarBuildPacket.STREAM_CODEC);
         server(CSCombatActionPacket.TYPE, CSCombatActionPacket.STREAM_CODEC);

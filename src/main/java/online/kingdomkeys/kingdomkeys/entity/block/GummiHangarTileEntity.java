@@ -1,5 +1,6 @@
 package online.kingdomkeys.kingdomkeys.entity.block;
 
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -63,6 +64,9 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 	public final Lazy<IItemHandler> inventory = Lazy.of(() -> itemStackHandler);
 	private String lastShipName = "";
 	private LineDisplay areaWidth = LineDisplay.OFF, areaDepth = LineDisplay.OFF;
+	private int areaLevel = GummiHangarBlock.MAX_LEVEL;
+	/** The size of the area when the blueprint was placed, so resizing it does not move the hologram. 0 if it has not been placed */
+	private int blueprintSize;
 
     public int burnTime;
     private int buildCooldown;
@@ -81,8 +85,61 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
         this.getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
     }
 
+	/** The ship being imported keeps the name its blueprint has */
+	public void useBlueprintName() {
+		String name = itemStackHandler.getStackInSlot(0).getOrDefault(ModComponents.BLUEPRINT_NAME, "");
+		if (!name.isEmpty()) {
+			setLastShipName(name);
+		}
+	}
+
+	/** Shows the blueprint in the current area, or where it was if its ship is half built */
+	public void loadBlueprint() {
+		useBlueprintName();
+		if (blueprintSize == 0 || plateBounds() == null) {
+			placeBlueprint();
+		}
+	}
+
+	public void placeBlueprint() {
+		blueprintSize = getAreaSize();
+		setChanged();
+		getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+	}
+
+	/** The corners of the blocks in the build area, null if there are none */
+	@Nullable
+	public int[] plateBounds() {
+		return Utils.occupiedBounds(Utils.getGummiStructureWithFacing(Util.NIL_UUID, "", getLevel(), getBlockPos(), getBlockState().getValue(GummiHangarBlock.FACING), getAreaSize()));
+	}
+
+	/** Whether the area can go down a size without cutting the ship in it, nor the hologram it is being built from */
+	public boolean canShrinkArea(@Nullable int[] plateBounds) {
+		int size = getAreaSize();
+		if (plateBounds == null) {
+			return true;
+		}
+		GummiStructure blueprint = itemStackHandler.getStackInSlot(0).get(ModComponents.GUMMI_STRUCTURE);
+		GummiStructure hologram = blueprint != null && getBlockState().getValue(GummiHangarBlock.DISPLAY_BLUEPRINT) ? fitted(blueprint, size) : null;
+		return Utils.fitsSmallerArea(plateBounds, size) && (hologram == null || Utils.fitsSmallerArea(Utils.occupiedBounds(hologram), size));
+	}
+
 	public String getLastShipName() {
 		return lastShipName;
+	}
+
+	/** The side of the build area, which can be set smaller than what the level of the hangar allows */
+	public int getAreaSize() {
+		return GummiHangarBlock.getSize(Math.min(areaLevel, getBlockState().getValue(GummiHangarBlock.LEVEL)));
+	}
+
+	public void resizeArea(boolean bigger) {
+		int level = getBlockState().getValue(GummiHangarBlock.LEVEL);
+		int resized = Mth.clamp(Math.min(areaLevel, level) + (bigger ? 1 : -1), 0, level);
+		// At its biggest it keeps growing with the upgrades
+		areaLevel = resized == level ? GummiHangarBlock.MAX_LEVEL : resized;
+		setChanged();
+		getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
 	public LineDisplay getAreaWidth() {
@@ -138,7 +195,8 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
 			@Override
 			protected void onContentsChanged(int slot) {
-                if(slot == 0) {
+                if (slot == 0 && level != null && !level.isClientSide) {
+                    blueprintSize = 0;
                     setChanged();
                     level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
                     // Remove display if blueprint is removed
@@ -164,6 +222,8 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 			lastShipName = compound.getString("LastShipName");
 		areaWidth = LineDisplay.values()[Mth.clamp(compound.getInt("AreaWidth"), 0, LineDisplay.values().length - 1)];
 		areaDepth = LineDisplay.values()[Mth.clamp(compound.getInt("AreaDepth"), 0, LineDisplay.values().length - 1)];
+		areaLevel = compound.contains("AreaLevel") ? compound.getInt("AreaLevel") : GummiHangarBlock.MAX_LEVEL;
+		blueprintSize = compound.getInt("BlueprintSize");
         building = compound.getBoolean("Building");
         burnTime = compound.getInt("BurnTime");
         maxBurnTime = compound.getInt("MaxBurnTime");
@@ -180,6 +240,8 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 		compound.putString("LastShipName", lastShipName);
 		compound.putInt("AreaWidth", areaWidth.ordinal());
 		compound.putInt("AreaDepth", areaDepth.ordinal());
+		compound.putInt("AreaLevel", areaLevel);
+		compound.putInt("BlueprintSize", blueprintSize);
 
         compound.putBoolean("Building", building);
         compound.putInt("BurnTime", burnTime);
@@ -264,7 +326,7 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
             //Refuel ships, unless a redstone signal is holding it back
             if (state.getValue(GummiHangarBlock.ACTIVE)) {
-                int size = GummiHangarBlock.getSize(state.getValue(GummiHangarBlock.LEVEL));
+                int size = hangar.getAreaSize();
                 int repairAmount = state.getValue(GummiHangarBlock.LEVEL) + 1, transfer = repairAmount * REFUEL_SPEED;
                 List <GummiShipEntity> ships = Utils.getAllGummiShipsInBuildPlate(level, pos, state.getValue(GummiHangarBlock.FACING), size);
                 //Refuel all ships found in the area
@@ -358,7 +420,7 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
     }
 
     private boolean stillHasShip(Level level, BlockState state) {
-        int size = GummiHangarBlock.getSize(state.getValue(GummiHangarBlock.LEVEL));
+        int size = getAreaSize();
         return editedCorePos != null || !Utils.getAllGummiShipsInBuildPlate(level, worldPosition, state.getValue(GummiHangarBlock.FACING), size).isEmpty();
     }
 
@@ -477,7 +539,7 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
     private GummiStructure fitted;
     private GummiStructure fittedSource;
-    private int fittedSize;
+    private int fittedSize, fittedPlacedSize;
 
     public List<?> ghosts = List.of();
     public long ghostsAt = Long.MIN_VALUE;
@@ -487,10 +549,12 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 
     // Cache the structure so it doesn't have to rebuild it for every block
     public GummiStructure fitted(GummiStructure blueprint, int size) {
-        if (fittedSource != blueprint || fittedSize != size) {
+        int placedSize = blueprintSize == 0 ? size : blueprintSize;
+        if (fittedSource != blueprint || fittedSize != size || fittedPlacedSize != placedSize) {
             fittedSource = blueprint;
             fittedSize = size;
-            fitted = Utils.resizeStructure(blueprint, size);
+            fittedPlacedSize = placedSize;
+            fitted = Utils.resizeStructure(blueprint, size, placedSize);
         }
 
         return fitted;
@@ -521,7 +585,7 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
         }
 
         GummiStructure blueprint = blueprintStack.get(ModComponents.GUMMI_STRUCTURE);
-        int size = GummiHangarBlock.getSize(state.getValue(GummiHangarBlock.LEVEL));
+        int size = getAreaSize();
 
         if (blueprint == null) {
             return;

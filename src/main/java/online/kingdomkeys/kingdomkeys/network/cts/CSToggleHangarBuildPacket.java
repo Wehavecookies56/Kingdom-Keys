@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
+import online.kingdomkeys.kingdomkeys.item.ModComponents;
 import online.kingdomkeys.kingdomkeys.menu.GummiHangarMenu;
 import online.kingdomkeys.kingdomkeys.network.Packet;
 
@@ -31,7 +32,7 @@ public record CSToggleHangarBuildPacket(int containerID) implements Packet {
 			return;
 
 		GummiHangarMenu container = (GummiHangarMenu) player.containerMenu;
-		boolean building = !container.TE.isBuilding();
+		boolean building = !container.TE.isBuilding() && container.getItems().getFirst().has(ModComponents.GUMMI_STRUCTURE);
 		container.TE.setBuilding(building);
 
 		if (building) {
@@ -42,6 +43,7 @@ public record CSToggleHangarBuildPacket(int containerID) implements Packet {
 			if (!hangar.getValue(DISPLAY_BLUEPRINT)) {
 				level.setBlockAndUpdate(origin, hangar.setValue(DISPLAY_BLUEPRINT, true));
 			}
+			container.TE.loadBlueprint();
 		}
 	}
 

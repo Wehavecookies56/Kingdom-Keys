@@ -22,7 +22,12 @@ public class GummiHangarMenu extends AbstractContainerMenu {
 	public final GummiHangarTileEntity TE;
 	private final ContainerLevelAccess canInteractWith;
 
-	public static final int COST_SLOT_X = 132, COST_SLOT_Y = 58; // Beside the fuel slot, clear of the ship move buttons
+	public enum Page { SHIP, BLUEPRINT, SETTINGS }
+
+	/** The page the screen shows, which hides the slots of the others. Always null on the server */
+	public Page page;
+
+	public static final int FUEL_SLOT_X = 146, HANGAR_SLOTS_Y = 95;
 	private static final int GUMMI_HANGAR_SLOTS = GummiHangarTileEntity.NUMBER_OF_SLOTS; // must match TileEntityInventoryBasic.NUMBER_OF_SLOTS
 
 	public static final int TILE_INVENTORY_YPOS = 20; // the ContainerScreenBasic needs to know these so it can tell where to draw the Titles
@@ -64,7 +69,7 @@ public class GummiHangarMenu extends AbstractContainerMenu {
         int i,j;
 		//Gummi Ship slot
 		IItemHandler iih = TE.inventory.get();
-		addSlot(new SlotItemHandler(iih, 0, 152, 18) {
+		addSlot(new PageSlot(Page.BLUEPRINT, iih, 0, 18) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return GummiShipBlueprintItem.isBlueprint(stack);
@@ -72,14 +77,14 @@ public class GummiHangarMenu extends AbstractContainerMenu {
 		});
 
         //Fuel slot
-        addSlot(new SlotItemHandler(iih, 1, 152, 58) {
+        addSlot(new PageSlot(Page.SHIP, iih, 1, FUEL_SLOT_X) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getBurnTime(RecipeType.SMELTING) > 0;
             }
         });
 
-        addSlot(new SlotItemHandler(iih, GummiHangarTileEntity.COST_SLOT, COST_SLOT_X, COST_SLOT_Y) {
+        addSlot(new PageSlot(Page.SHIP, iih, GummiHangarTileEntity.COST_SLOT, 126) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof GummiCostChipItem;
@@ -96,6 +101,20 @@ public class GummiHangarMenu extends AbstractContainerMenu {
 		//Player hotbar slots
 		for (i = 0; i < 9; ++i) {
 			addSlot(new Slot(playerInventory, i, 8 + i * 18, 45 + 17 + (3 + 4) * 18));
+		}
+	}
+
+	private class PageSlot extends SlotItemHandler {
+		private final Page shownIn;
+
+		PageSlot(Page shownIn, IItemHandler items, int index, int x) {
+			super(items, index, x, HANGAR_SLOTS_Y);
+			this.shownIn = shownIn;
+		}
+
+		@Override
+		public boolean isActive() {
+			return page == null || page == shownIn;
 		}
 	}
 
@@ -129,6 +148,8 @@ public class GummiHangarMenu extends AbstractContainerMenu {
 				}
 			} else if (!this.moveItemStackTo(itemstack1, 0, GUMMI_HANGAR_SLOTS, false)) {
 				return ItemStack.EMPTY;
+			} else if (page != null) {
+				showPageFor(itemstack);
 			}
 
 			if (itemstack1.isEmpty()) {
@@ -138,6 +159,15 @@ public class GummiHangarMenu extends AbstractContainerMenu {
 			}
 		}
 		return itemstack;
+	}
+
+	private void showPageFor(ItemStack stack) {
+		for (Slot slot : slots) {
+			if (slot instanceof PageSlot pageSlot && pageSlot.mayPlace(stack)) {
+				page = pageSlot.shownIn;
+				return;
+			}
+		}
 	}
 
     private final ContainerData data;

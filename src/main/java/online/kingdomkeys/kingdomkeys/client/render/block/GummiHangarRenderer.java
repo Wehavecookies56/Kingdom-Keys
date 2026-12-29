@@ -244,7 +244,7 @@ public class GummiHangarRenderer implements BlockEntityRenderer<GummiHangarTileE
             }
 
             Direction facing = state.getValue(GummiHangarBlock.FACING);
-            int size = GummiHangarBlock.getSize(state.getValue(GummiHangarBlock.LEVEL));
+            int size = TE.getAreaSize();
             VertexConsumer vertexLines = bufferIn.getBuffer(RenderType.LINES);
 
             Vec3 origin = new Vec3(0,0,0);

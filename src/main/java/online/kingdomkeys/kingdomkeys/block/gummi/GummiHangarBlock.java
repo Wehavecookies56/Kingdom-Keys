@@ -51,7 +51,8 @@ import java.util.List;
 public class GummiHangarBlock extends BaseEntityBlock implements EntityBlock, INoDataGen, ICreativeTab {
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
 	public static final BooleanProperty DISPLAY_BLUEPRINT = BooleanProperty.create("display_blueprint");
-	public static final IntegerProperty LEVEL = IntegerProperty.create("size",0,10); //5 XS (0), 7 S (1), 9 M (2), 11 L (3), 13 XL (4), the rest only by command or by adding prices to the config
+	public static final int MAX_LEVEL = 10;
+	public static final IntegerProperty LEVEL = IntegerProperty.create("size",0,MAX_LEVEL); //5 XS (0), 7 S (1), 9 M (2), 11 L (3), 13 XL (4), the rest only by command or by adding prices to the config
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final BooleanProperty SHOW_COST = BooleanProperty.create("show_cost");
 

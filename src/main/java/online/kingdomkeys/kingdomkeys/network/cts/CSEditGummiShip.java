@@ -43,7 +43,7 @@ public record CSEditGummiShip(String name, int containerID) implements Packet {
 		Level level = player.level();
 
 		BlockState hangar = level.getBlockState(origin);
-		int size = GummiHangarBlock.getSize(hangar.getValue(GummiHangarBlock.LEVEL));
+		int size = container.TE.getAreaSize();
 		GummiShipEntity gummi = Utils.getGummiShipInBuildPlate(level, origin, hangar.getValue(GummiHangarBlock.FACING), size);
 		if(gummi != null){
 			GummiStructure struct = gummi.structure;

@@ -1,6 +1,5 @@
 package online.kingdomkeys.kingdomkeys.client.gui.container;
 
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.client.ClientUtils;
@@ -17,11 +16,11 @@ import java.util.stream.Stream;
 /** The ships saved as files, each cell holding the raw file to send it on */
 public class GummiShipFilesScreen extends GummiShipGridScreen<byte[]> {
 
-	private final int containerID;
+	private final GummiHangarScreen hangar;
 
-	public GummiShipFilesScreen(Screen parent, int containerID) {
-		super("container.gummi_hangar.load_file", Color.CYAN, parent);
-		this.containerID = containerID;
+	public GummiShipFilesScreen(GummiHangarScreen hangar) {
+		super("container.gummi_hangar.load_file", Color.CYAN, hangar);
+		this.hangar = hangar;
 	}
 
 	@Override
@@ -54,7 +53,8 @@ public class GummiShipFilesScreen extends GummiShipGridScreen<byte[]> {
 			return;
 		}
 
-		PacketHandler.sendToServer(new CSLoadGummiShipFile(ship.name(), ship.data(), containerID));
+		PacketHandler.sendToServer(new CSLoadGummiShipFile(ship.name(), ship.data(), hangar.getMenu().containerId));
+		hangar.setShipName(ship.name());
 		minecraft.setScreen(parent);
 	}
 }

@@ -51,7 +51,7 @@ public record CSBuildGummiShip(String name, int containerID) implements Packet {
 		Level level = player.level();
 		BlockState hangar = level.getBlockState(origin);
 
-		int size = GummiHangarBlock.getSize(hangar.getValue(GummiHangarBlock.LEVEL));
+		int size = container.TE.getAreaSize();
 		ArrayList<Block> bannedBlocks = Utils.getBannedBlocks(level,origin,hangar.getValue(GummiHangarBlock.FACING), size);
 		if(bannedBlocks != null && !bannedBlocks.isEmpty()) {
 			MutableComponent bannedBlocksNames = Component.empty();

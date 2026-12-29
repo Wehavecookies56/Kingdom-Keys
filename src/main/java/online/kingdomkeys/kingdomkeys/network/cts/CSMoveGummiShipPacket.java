@@ -40,7 +40,7 @@ public record CSMoveGummiShipPacket(String direction, int containerID) implement
 		Level level = player.level();
 
 		BlockState hangar = level.getBlockState(origin);
-		int size = GummiHangarBlock.getSize(hangar.getValue(GummiHangarBlock.LEVEL));
+		int size = container.TE.getAreaSize();
 		Direction facing = hangar.getValue(GummiHangarBlock.FACING);
 
 		Utils.moveShip(player.level(), origin, facing, size, direction);

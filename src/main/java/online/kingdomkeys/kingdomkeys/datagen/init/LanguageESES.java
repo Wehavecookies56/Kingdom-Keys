@@ -252,13 +252,11 @@ public class LanguageESES extends KKLanguageProvider {
         add(Container_GummiHangar + ".gummifound","Ya hay una Nave Gummi en la zona");
         add(Container_GummiHangar + ".gummitoobig","Hay una Nave Gummi demasiado grande para el hangar en la zona");
         add(Container_GummiHangar + ".noname","Necesitas nombrar tu Nave Gummi");
-        add(Container_GummiHangar + ".save_file", "Guardar");
-        add(Container_GummiHangar + ".load_file", "Cargar");
+        add(Container_GummiHangar + ".save_file", "Guardar en archivo");
+        add(Container_GummiHangar + ".load_file", "Cargar archivo");
         add(Container_GummiHangar + ".file_saved", "Guardada en kingdomkeys/gummi_ships/%s.nbt");
         add(Container_GummiHangar + ".file_loaded", "%s cargada en el plano");
         add(Container_GummiHangar + ".no_saved_ships", "Todavía no hay nada guardado en kingdomkeys/gummi_ships");
-        add(Container_GummiHangar + ".noblueprintsave", "No hay ningún plano que guardar");
-        add(Container_GummiHangar + ".noblueprintload", "No hay ningún plano donde cargarla");
         add(Container_GummiHangar + ".file_unwritable", "No se ha podido escribir el archivo, mira el log");
         add(Container_GummiHangar + ".nothing_to_save", "Pon primero en la ranura un plano con una nave");
         add(Container_GummiHangar + ".moveshipfw","Mover nave hacia delante");
@@ -270,10 +268,31 @@ public class LanguageESES extends KKLanguageProvider {
         add(Container_GummiHangar + ".rotateshipcw","Girar nave 90º en sentido horario");
         add(Container_GummiHangar + ".rotateshipccw","Girar nave 90º en sentido antihorario");
         add(Container_GummiHangar + ".centership","Centrar nave en el área");
+        add(Container_GummiHangar + ".page.ship", "Nave");
+        add(Container_GummiHangar + ".page.blueprint", "Plano");
+        add(Container_GummiHangar + ".page.settings", "Ajustes de la zona");
+        add(Container_GummiHangar + ".panel.show", "Mostrar datos");
+        add(Container_GummiHangar + ".panel.hide", "Ocultar datos");
+        add(Container_GummiHangar + ".empty", "Nada que mostrar");
+        add(Container_GummiHangar + ".noblueprint", "Pon un plano en la ranura");
+        add(Container_GummiHangar + ".noblocks", "No hay bloques en la zona");
+        add(Container_GummiHangar + ".save", "Guardar");
+        add(Container_GummiHangar + ".save.tooltip", "Guarda en el plano la nave de la zona");
+        add(Container_GummiHangar + ".load", "Cargar");
+        add(Container_GummiHangar + ".load.tooltip", "Muestra un holograma de la nave para construirla");
+        add(Container_GummiHangar + ".build.tooltip", "Construye al momento la nave del plano creativo");
+        add(Container_GummiHangar + ".hide", "Ocultar");
+        add(Container_GummiHangar + ".hide.tooltip", "Oculta el holograma");
+        add(Container_GummiHangar + ".area_size", "Zona");
+        add(Container_GummiHangar + ".area_smaller", "Zona más pequeña");
+        add(Container_GummiHangar + ".area_smaller.cut", "Parte de la nave quedaría fuera de la zona");
+        add(Container_GummiHangar + ".area_bigger", "Zona más grande, hasta el nivel del hangar");
+        add(Container_GummiHangar + ".upgrade", "Mejorar");
+        add(Container_GummiHangar + ".upgrade.max", "El hangar está al nivel máximo");
+        add(Container_GummiHangar + ".position", "Nave");
+        add(Container_GummiHangar + ".fuel", "Combustible");
 
-        add(Container_GummiHangar + ".noblueprintimp","Debes meter unos planos para importarlos");
         add(Container_GummiHangar + ".noblueprintname","Debes especificar un nombre para los planos");
-        add(Container_GummiHangar + ".noblueprintexp","Debes meter unos planos para exportarlos");
 
         add(Container_GummiHangar + ".build","Ensamblar");
         add(Container_GummiHangar + ".autobuild","Autoensamblar");
@@ -281,8 +300,6 @@ public class LanguageESES extends KKLanguageProvider {
         add(Container_GummiHangar + ".autobuild.disabled","Desactivado en la config del servidor");
         add(Container_GummiHangar + ".autobuild.nochest","No hay ningún contenedor al lado del hangar");
         add(Container_GummiHangar + ".edit","Modificar");
-        add(Container_GummiHangar + ".import","Importar");
-        add(Container_GummiHangar + ".export","Exportar");
 
         add(Container_GummiHangar + ".power","Pot. motora");
         add(Container_GummiHangar + ".firepower","Pot. ofensiva");
@@ -3184,7 +3201,9 @@ public class LanguageESES extends KKLanguageProvider {
         add(WarningPartyLeave, "Saldrás de '%s'.");
         add(WarningPartyKick, "%s saldrá del grupo.");
         add(WarningShipOverwrite, "'%s' ya existe y se va a reemplazar, ¿estás seguro?.");
+        add(WarningBlueprintOverwrite, "El plano ya tiene '%s', que se va a reemplazar, ¿estás seguro?");
         add(WarningPlateOccupied, "Ya hay una nave gummi en la plataforma, apártala primero.");
+        add(WarningPlateNotClear, "La zona de construcción tiene que estar despejada para construir un plano creativo.");
         add(WarningBannedBlocks, "La estructura contiene bloques prohibidos: ");
         add(WarningNoCore, "La estructura no tiene un núcleo");
         add(WarningSingleCore, "La estructura solo puede tener un núcleo, actualmente hay ");

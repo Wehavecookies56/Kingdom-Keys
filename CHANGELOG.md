@@ -61,6 +61,14 @@
   * A ship already stored in a Gummiphone moves to its owner when they use it.
 * Gummi Ships can be taken out without clicking on a block, like in the Ocean Between.
 * The area button of the Gummi Hangar has now been splitted into two, one for the width and one for the depth, each with a Both option.
+* New interface for the Gummi Hangar, with a page for the ship, one for blueprints and ship files, and one for the settings of the build area.
+  * Shows a spinning 3D preview of the ship or blueprint.
+  * The panel with the stats can be collapsed, and also shows blueprints and finished ships.
+  * The build area can be set smaller than the level of the hangar.
+  * The hangar remembers the name typed for the ship.
+  * Saving over a blueprint that already has a ship asks for confirmation.
+  * Loading a blueprint or a ship file also gives its name to the ship.
+  * The build area has to be clear to build a creative blueprint.
 * The Load File screen of the Gummi Hangar uses the same scrollbar as the menus.
 * Gummi blocks have a single stonecutter recipe each, which takes any other shape, instead of one per shape. Recipe ids now end in _from_stonecutting, for datapacks that change them. Down from 4064 recipes to 848, new shapes included (they would have been 14176).
 * Dyeing Gummi Boosters, Holys and Flares has a single recipe per color, which takes any other color, instead of one per pair of colors. Recipe ids now end in _from_dye. Down from 720 recipes to 48.
@@ -73,6 +81,7 @@
 * Gummi Ships Could get fully repaired when their chunk was reloaded or when travelling to another dimension.
 * Crash or failed import when loading a ship file that is not a cube (different width, height and depth).
 * Gummi Hangars from older versions lost their blueprint and fuel when loading the world.
+* The hologram of a blueprint no longer moves when the Gummi Hangar is upgraded or its area resized.
 * [EFM] Antiform no longer floats above the ground when standing, walking and running.
 * Zero Gravity did not hold targets properly when several were affected at once.
 * In multiplayer, on rare occasions a player's Grand Magic could turn into another player's.

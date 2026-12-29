@@ -205,8 +205,6 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Container_GummiHangar + ".file_saved", "Saved to kingdomkeys/gummi_ships/%s.nbt");
         add(Container_GummiHangar + ".file_loaded", "Loaded %s into the blueprint");
         add(Container_GummiHangar + ".no_saved_ships", "Nothing saved yet in kingdomkeys/gummi_ships");
-        add(Container_GummiHangar + ".noblueprintsave", "There's no blueprint to save");
-        add(Container_GummiHangar + ".noblueprintload", "There's no blueprint to load onto");
         add(Container_GummiHangar + ".file_unwritable", "Couldn't write the file, see the log");
         add(Container_GummiHangar + ".nothing_to_save", "Put a blueprint with a ship on it in the slot first");
         add(Container_GummiHangar + ".moveshipfw","Move ship forward");
@@ -218,10 +216,31 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Container_GummiHangar + ".rotateshipcw","Rotate ship 90º clockwise");
         add(Container_GummiHangar + ".rotateshipccw","Rotate ship 90º counterclockwise");
         add(Container_GummiHangar + ".centership","Center ship in the area");
+        add(Container_GummiHangar + ".page.ship", "Ship");
+        add(Container_GummiHangar + ".page.blueprint", "Blueprint");
+        add(Container_GummiHangar + ".page.settings", "Build area settings");
+        add(Container_GummiHangar + ".panel.show", "Show stats");
+        add(Container_GummiHangar + ".panel.hide", "Hide stats");
+        add(Container_GummiHangar + ".empty", "Nothing to show");
+        add(Container_GummiHangar + ".noblueprint", "Put a blueprint in the slot");
+        add(Container_GummiHangar + ".noblocks", "There are no blocks in the building area");
+        add(Container_GummiHangar + ".save", "Save");
+        add(Container_GummiHangar + ".save.tooltip", "Saves the ship in the building area to the blueprint");
+        add(Container_GummiHangar + ".load", "Load");
+        add(Container_GummiHangar + ".load.tooltip", "Shows a hologram of the ship to build it");
+        add(Container_GummiHangar + ".build.tooltip", "Builds the ship of the creative blueprint at once");
+        add(Container_GummiHangar + ".hide", "Hide");
+        add(Container_GummiHangar + ".hide.tooltip", "Hides the hologram");
+        add(Container_GummiHangar + ".area_size", "Area size");
+        add(Container_GummiHangar + ".area_smaller", "Smaller building area");
+        add(Container_GummiHangar + ".area_smaller.cut", "Part of the ship would be left out of the area");
+        add(Container_GummiHangar + ".area_bigger", "Bigger building area, up to the level of the hangar");
+        add(Container_GummiHangar + ".upgrade", "Upgrade");
+        add(Container_GummiHangar + ".upgrade.max", "The hangar is at its highest level");
+        add(Container_GummiHangar + ".position", "Ship");
+        add(Container_GummiHangar + ".fuel", "Fuel");
 
-        add(Container_GummiHangar + ".noblueprintimp","You need to place a blueprint to import it");
         add(Container_GummiHangar + ".noblueprintname","You need to specify the blueprint name");
-        add(Container_GummiHangar + ".noblueprintexp","You need to place a blueprint to export it");
 
         add(Container_GummiHangar + ".build","Build");
         add(Container_GummiHangar + ".autobuild","Auto build");
@@ -229,8 +248,6 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Container_GummiHangar + ".autobuild.disabled","Disabled in the server config");
         add(Container_GummiHangar + ".autobuild.nochest","No container next to the hangar");
         add(Container_GummiHangar + ".edit","Edit");
-        add(Container_GummiHangar + ".import","Import");
-        add(Container_GummiHangar + ".export","Export");
 
         add(Container_GummiHangar + ".power","Engine power");
         add(Container_GummiHangar + ".firepower","Firepower");
@@ -3145,7 +3162,9 @@ public class LanguageENUS extends KKLanguageProvider {
         add(WarningPartyLeave, "You will leave '%s'.");
         add(WarningPartyKick, "%s will be removed from the party.");
         add(WarningShipOverwrite, "'%s' already exists and will be replaced, are you sure?");
+        add(WarningBlueprintOverwrite, "The blueprint already has '%s', which will be replaced, are you sure?");
         add(WarningPlateOccupied, "There is already a gummi ship on the build plate, move it out of the way first.");
+        add(WarningPlateNotClear, "The build area has to be clear to build a creative blueprint.");
         add(WarningBannedBlocks, "Structure contains banned blocks: ");
         add(WarningNoCore, "Structure doesn't contain a core");
         add(WarningSingleCore, "Structure must contain a single core, currently has ");

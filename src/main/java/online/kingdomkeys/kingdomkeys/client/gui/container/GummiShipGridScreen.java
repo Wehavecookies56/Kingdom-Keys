@@ -3,6 +3,7 @@ package online.kingdomkeys.kingdomkeys.client.gui.container;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.client.ClientUtils;
@@ -91,7 +93,7 @@ public abstract class GummiShipGridScreen<T> extends MenuBackground {
 		return List.of();
 	}
 
-	private static List<BlockPos> shell(GummiStructure structure) {
+	static List<BlockPos> shell(GummiStructure structure) {
 		BlockState[][][] blocks = structure.getBlocks();
 		List<BlockPos> visible = new ArrayList<>();
 
@@ -162,7 +164,10 @@ public abstract class GummiShipGridScreen<T> extends MenuBackground {
 			gui.fill(x, y, x + CELL, y + CELL + LABEL, hovered ? 0x50FFFFFF : 0x60000000);
 			gui.renderOutline(x, y, CELL, CELL + LABEL, hovered ? 0xFFFFFFFF : 0xFF404040);
 
-			renderShip(gui, ship, x, y, hovered ? spin : RESTING_ANGLE);
+			GummiStructure structure = ship.structure();
+			BoundingBox bounds = new BoundingBox(0, 0, 0, structure.getWidth() - 1, structure.getHeight() - 1, structure.getDepth() - 1);
+			float scale = CELL * FIT / Math.max(structure.getWidth(), Math.max(structure.getHeight(), structure.getDepth()));
+			renderShip(gui, structure, ship.visible(), bounds, x + CELL / 2F, y + CELL / 2F, scale, hovered ? spin : RESTING_ANGLE);
 
 			gui.drawCenteredString(font, label(ship), x + CELL / 2, y + 2, 0xC0C0C0);
 			ClientUtils.drawScrollingString(gui, font, Component.literal(ship.name()), x + 2, x + CELL - 2, y + CELL + 1, 0xFFFFFF, true);
@@ -186,31 +191,26 @@ public abstract class GummiShipGridScreen<T> extends MenuBackground {
 		return "Lv" + (level + 1) + " " + side + "³";
 	}
 
-	private void renderShip(GuiGraphics gui, Cell<T> ship, int x, int y, float spin) {
-		GummiStructure structure = ship.structure();
+	/** Draws a ship seen from above and turned by spin, with the center of its bounds at x, y */
+	static void renderShip(GuiGraphics gui, GummiStructure structure, List<BlockPos> visible, BoundingBox bounds, float x, float y, float scale, float spin) {
 		BlockState[][][] blocks = structure.getBlocks();
-
-		int width = structure.getWidth();
-		int height = structure.getHeight();
-		int depth = structure.getDepth();
-		float scale = CELL * FIT / Math.max(width, Math.max(height, depth));
 
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		{
-			pose.translate(x + CELL / 2F, y + CELL / 2F, 100F);
+			pose.translate(x, y, 100F);
 			pose.scale(scale, -scale, scale);
 			pose.mulPose(Axis.XP.rotationDegrees(30F));
 			pose.mulPose(Axis.YP.rotationDegrees(spin));
-			pose.translate(-width / 2F, -height / 2F, -depth / 2F);
+			pose.translate(-bounds.minX() - bounds.getXSpan() / 2F, -bounds.minY() - bounds.getYSpan() / 2F, -bounds.minZ() - bounds.getZSpan() / 2F);
 
 			Lighting.setupFor3DItems();
 			MultiBufferSource.BufferSource buffers = gui.bufferSource();
 
-			for (BlockPos at : ship.visible()) {
+			for (BlockPos at : visible) {
 				pose.pushPose();
 				pose.translate(at.getX(), at.getY(), at.getZ());
-				minecraft.getBlockRenderer().renderSingleBlock(blocks[at.getX()][at.getY()][at.getZ()], pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, Sheets.translucentCullBlockSheet());
+				Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blocks[at.getX()][at.getY()][at.getZ()], pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, Sheets.translucentCullBlockSheet());
 				pose.popPose();
 			}
 

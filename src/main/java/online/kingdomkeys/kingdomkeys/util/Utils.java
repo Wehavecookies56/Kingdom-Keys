@@ -810,24 +810,33 @@ public class Utils {
 	}
 
 	public static GummiStructure resizeStructure(GummiStructure original, int newSize) {
+		return resizeStructure(original, newSize, newSize);
+	}
+
+	/** Places the ship as in an area of placedSize, without moving it from there because the area is now newSize */
+	public static GummiStructure resizeStructure(GummiStructure original, int newSize, int placedSize) {
 		int width = original.getWidth(), height = original.getHeight(), depth = original.getDepth();
 		int[] bounds = occupiedBounds(original);
-
-		// Padding is added or taken off evenly on both sides, so the ship keeps its place over the plate
-		int centredX = (newSize - width) / 2, centredZ = (newSize - depth) / 2;
-		int offsetX = centredX,
-			offsetY = 0,
-			offsetZ = centredZ;
 
 		if (bounds != null) {
 			if (!fits(bounds, newSize)) {
 				return null;
 			}
+			while (!fits(bounds, placedSize)) {
+				placedSize += 2;
+			}
+		}
 
+		// Padding is added or taken off evenly on both sides, so the ship keeps its place over the plate
+		int offsetX = (placedSize - width) / 2, offsetY = 0, offsetZ = (placedSize - depth) / 2;
+		// The area grows to both sides but only away from the hangar, which is at the end of the depth
+		int grownX = (newSize - placedSize) / 2, grownZ = newSize - placedSize;
+
+		if (bounds != null) {
 			// The even trim is what is wanted, but a ship sitting off to one side of its cube gets pushed until it fits
-			offsetX = fitOffset(centredX, bounds[0], bounds[1], newSize);
-			offsetY = fitOffset(0, bounds[2], bounds[3], newSize);
-			offsetZ = fitOffset(centredZ, bounds[4], bounds[5], newSize);
+			offsetX = fitOffset(fitOffset(offsetX, bounds[0], bounds[1], placedSize) + grownX, bounds[0], bounds[1], newSize);
+			offsetY = fitOffset(fitOffset(offsetY, bounds[2], bounds[3], placedSize), bounds[2], bounds[3], newSize);
+			offsetZ = fitOffset(fitOffset(offsetZ, bounds[4], bounds[5], placedSize) + grownZ, bounds[4], bounds[5], newSize);
 		}
 
 		GummiStructure resized = new GummiStructure(original.getOwnerID(), original.getName(), newSize, newSize, newSize);
@@ -887,6 +896,11 @@ public class Utils {
 		}
 
 		return maxX < 0 ? null : new int[]{minX, maxX, minY, maxY, minZ, maxZ};
+	}
+
+	/** Whether nothing gets cut when the build area goes down a size, which takes a block off each side and two off the top and the far end */
+	public static boolean fitsSmallerArea(int[] bounds, int size) {
+		return bounds == null || bounds[0] > 0 && bounds[1] < size - 1 && bounds[3] < size - 2 && bounds[4] > 1;
 	}
 
 	public static Vec3i getRealGummiStructureSize(GummiStructure structure){

@@ -49,12 +49,13 @@ public record CSImportExportGummiShip(String name, int containerID, boolean expo
 		Level level = player.level();
 
 		BlockState hangar = level.getBlockState(origin);
-		GummiStructure struct = Utils.getGummiStructureWithFacing(player.getUUID(), name, level, origin, hangar.getValue(GummiHangarBlock.FACING), GummiHangarBlock.getSize(hangar.getValue(GummiHangarBlock.LEVEL)));
+		GummiStructure struct = Utils.getGummiStructureWithFacing(player.getUUID(), name, level, origin, hangar.getValue(GummiHangarBlock.FACING), container.TE.getAreaSize());
 
 		if(export) {
 			if (GummiShipBlueprintItem.isBlueprint(stack)) {
 				stack.set(ModComponents.GUMMI_STRUCTURE, struct.withoutBlockEntities());
 				stack.set(ModComponents.BLUEPRINT_NAME, name);
+				container.TE.placeBlueprint();
 			}
 		} else {
 			//IMPORT
@@ -62,7 +63,12 @@ public record CSImportExportGummiShip(String name, int containerID, boolean expo
 
 			// The creative blueprint directly builds it
 			if (GummiShipBlueprintItem.isCreative(stack) && blueprint != null) {
-				int hangarSize = GummiHangarBlock.getSize(hangar.getValue(GummiHangarBlock.LEVEL));
+				int hangarSize = container.TE.getAreaSize();
+				if (Utils.occupiedBounds(struct) != null || Utils.getAmountOfGummiShipsInBuildPlate(level, origin, hangar.getValue(GummiHangarBlock.FACING), hangarSize) > 0) {
+					SCShowWarning.send(player, Component.translatable(Strings.WarningPlateNotClear), ModSounds.error.get());
+					return;
+				}
+
 				GummiStructure fitted = Utils.resizeStructure(blueprint, hangarSize);
 
 				if (fitted == null) {
@@ -73,10 +79,14 @@ public record CSImportExportGummiShip(String name, int containerID, boolean expo
 				}
 
 				Utils.placeGummiStructure(level, origin, hangar.getValue(GummiHangarBlock.FACING), hangarSize, fitted, null);
+				container.TE.useBlueprintName();
 				return;
 			}
 
 			level.setBlockAndUpdate(origin,hangar.setValue(DISPLAY_BLUEPRINT, !hangar.getValue(DISPLAY_BLUEPRINT)));
+			if (!hangar.getValue(DISPLAY_BLUEPRINT)) {
+				container.TE.loadBlueprint();
+			}
 		}
 	}
 

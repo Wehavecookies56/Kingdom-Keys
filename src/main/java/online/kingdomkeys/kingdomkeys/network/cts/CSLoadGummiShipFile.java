@@ -67,6 +67,8 @@ public record CSLoadGummiShipFile(String name, byte[] data, int containerID) imp
 
 			stack.set(ModComponents.GUMMI_STRUCTURE, structure.withoutBlockEntities());
 			stack.set(ModComponents.BLUEPRINT_NAME, name);
+			container.TE.useBlueprintName();
+			container.TE.placeBlueprint();
 			player.sendSystemMessage(Component.translatable("container.gummi_hangar.file_loaded", name));
 		} catch (Exception e) {
 			KingdomKeys.LOGGER.error("Could not load gummi ship {} sent by {}", name, player.getName().getString(), e);
