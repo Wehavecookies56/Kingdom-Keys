@@ -1184,14 +1184,19 @@ public class LanguageESES extends KKLanguageProvider {
         addBlock(ModBlocks.gummiFire, "Gummi Piro");
         addBlock(ModBlocks.gummiFira, "Gummi Piro+");
         addBlock(ModBlocks.gummiFiraga, "Gummi Piro++");
+        addBlock(ModBlocks.gummiFiraga2, "Gummi Piro++ 02");
         addBlock(ModBlocks.gummiBlizzard, "Gummi Hielo");
         addBlock(ModBlocks.gummiBlizzara, "Gummi Hielo+");
         addBlock(ModBlocks.gummiBlizzaga, "Gummi Hielo++");
+        addBlock(ModBlocks.gummiBlizzaga2, "Gummi Hielo++ 02");
         addBlock(ModBlocks.gummiGravity, "Gummi Gravedad");
         addBlock(ModBlocks.gummiGravira, "Gummi Gravedad+");
         addBlock(ModBlocks.gummiGraviga, "Gummi Gravedad++");
+        addBlock(ModBlocks.gummiGraviga2, "Gummi Gravedad++ 02");
         addBlock(ModBlocks.gummiWater, "Gummi Aqua");
         addBlock(ModBlocks.gummiWatera, "Gummi Aqua+");
+        addBlock(ModBlocks.gummiWaterga, "Gummi Aqua++");
+        addBlock(ModBlocks.gummiWaterga2, "Gummi Aqua++ 02");
 
         addBlock(ModBlocks.gummiCore, "Núcleo Gummi");
 

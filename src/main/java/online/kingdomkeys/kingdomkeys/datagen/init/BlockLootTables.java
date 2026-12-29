@@ -90,14 +90,19 @@ public class BlockLootTables extends BlockLootSubProvider {
 		dropSelf(ModBlocks.gummiFire.get());
 		dropSelf(ModBlocks.gummiFira.get());
 		dropSelf(ModBlocks.gummiFiraga.get());
+		dropSelf(ModBlocks.gummiFiraga2.get());
 		dropSelf(ModBlocks.gummiBlizzard.get());
 		dropSelf(ModBlocks.gummiBlizzara.get());
 		dropSelf(ModBlocks.gummiBlizzaga.get());
+		dropSelf(ModBlocks.gummiBlizzaga2.get());
 		dropSelf(ModBlocks.gummiGravity.get());
         dropSelf(ModBlocks.gummiGravira.get());
 		dropSelf(ModBlocks.gummiGraviga.get());
+		dropSelf(ModBlocks.gummiGraviga2.get());
 		dropSelf(ModBlocks.gummiWater.get());
         dropSelf(ModBlocks.gummiWatera.get());
+		dropSelf(ModBlocks.gummiWaterga.get());
+		dropSelf(ModBlocks.gummiWaterga2.get());
 
 		dropSelf(ModBlocks.gummiThruster.get());
 		dropSelf(ModBlocks.gummiVernier.get());

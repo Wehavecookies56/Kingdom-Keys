@@ -692,6 +692,19 @@ public class Recipes extends RecipeProvider {
 				.unlockedBy("gummi_watera", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.waterSpell.get()))
 				.save(consumer);
 
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiWaterga.get())
+				.requires(Blocks.DISPENSER)
+				.requires(ModItems.gummiMeteorFragment.get())
+				.requires(ModItems.waterSpell.get(), 3)
+				.unlockedBy("gummi_waterga", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.waterSpell.get()))
+				.save(consumer);
+
+		// Each weapon turns into its G-02 version and back
+		alternateWeapon(consumer, ModBlocks.gummiFiraga.get(), ModBlocks.gummiFiraga2.get());
+		alternateWeapon(consumer, ModBlocks.gummiBlizzaga.get(), ModBlocks.gummiBlizzaga2.get());
+		alternateWeapon(consumer, ModBlocks.gummiGraviga.get(), ModBlocks.gummiGraviga2.get());
+		alternateWeapon(consumer, ModBlocks.gummiWaterga.get(), ModBlocks.gummiWaterga2.get());
+
 		//Engines
 		ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.gummiVernier.get())
 				.pattern("P")
@@ -1583,5 +1596,16 @@ public class Recipes extends RecipeProvider {
 		ShapelessRecipeBuilder builder = ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, output);
 		builder.requires(input, amount);
 		builder.unlockedBy(id, InventoryChangeTrigger.TriggerInstance.hasItems(input)).save(consumer, KingdomKeys.rl(id + amount));
+	}
+
+	private void alternateWeapon(RecipeOutput consumer, Block weapon, Block alternate) {
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, alternate)
+				.requires(weapon)
+				.unlockedBy(getHasName(weapon), has(weapon))
+				.save(consumer, KingdomKeys.rl(getConversionRecipeName(alternate, weapon)));
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, weapon)
+				.requires(alternate)
+				.unlockedBy(getHasName(alternate), has(alternate))
+				.save(consumer, KingdomKeys.rl(getConversionRecipeName(weapon, alternate)));
 	}
 }

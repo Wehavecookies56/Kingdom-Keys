@@ -36,15 +36,20 @@ public class GummiStatsProvider implements DataProvider {
 
 		stats.put("gummi_fire", weapon(40).firepower(36).fuelPerShot(35).cooldown(4).build());
 		stats.put("gummi_fira", weapon(50).firepower(47).fuelPerShot(41).cooldown(5).build());
-		stats.put("gummi_firaga", weapon(60).firepower(58).fuelPerShot(47).cooldown(6).build());
+		stats.put("gummi_firaga", weapon(60).firepower(60).fuelPerShot(47).cooldown(6).build());
+		stats.put("gummi_firaga2", weapon(60).firepower(60).fuelPerShot(47).cooldown(6).build());
 		stats.put("gummi_blizzard", weapon(70).firepower(54).fuelPerShot(71).cooldown(6).build());
 		stats.put("gummi_blizzara", weapon(110).firepower(90).fuelPerShot(108).cooldown(8).build());
-		stats.put("gummi_blizzaga", weapon(150).firepower(126).fuelPerShot(145).cooldown(10).build());
+		stats.put("gummi_blizzaga", weapon(150).firepower(136).fuelPerShot(145).cooldown(10).build());
+		stats.put("gummi_blizzaga2", weapon(150).firepower(136).fuelPerShot(145).cooldown(10).build());
 		stats.put("gummi_gravity", weapon(70).firepower(80).fuelPerShot(145).cooldown(9).build());
 		stats.put("gummi_gravira", weapon(110).firepower(130).fuelPerShot(155).cooldown(12).build());
 		stats.put("gummi_graviga", weapon(150).firepower(180).fuelPerShot(165).cooldown(15).build());
+		stats.put("gummi_graviga2", weapon(150).firepower(180).fuelPerShot(165).cooldown(15).build());
 		stats.put("gummi_water", weapon(50).firepower(36).build());
 		stats.put("gummi_watera", weapon(70).firepower(45).build());
+		stats.put("gummi_waterga", weapon(90).firepower(54).build());
+		stats.put("gummi_waterga2", weapon(90).firepower(54).build());
 
 		stats.put("gummi_vernier", engine(24).topSpeed(80).lowSpeed(60).horsepower(10).build());
 		stats.put("gummi_thruster", engine(32).topSpeed(90).lowSpeed(70).horsepower(20).build());
