@@ -48,8 +48,10 @@
   * Sneak to go down.
 * The labels of the equipment menu with several slots (Weapon, Magic, Accessories, Armor and Items) can be clicked to collapse them into their first slot.
 * 3D model for Aced's Keyblade, made by Jun (makaihana975).
+* [EFM] Terra and Ventus combat styles, each with its own idle, walk, run and combo animations.
 
 ## Changed:
+* [EFM] Aqua combat style now has its own walk, run and combo animations, and a new idle one.
 * The Ocean Between is now brighter.
 * The boost of the Gummi Ships needs a Haste/G on board. Without it, the HUD does not show the boost.
   * Water weapons only work while boosting, so they need it too.
@@ -83,6 +85,7 @@
 * Gummi Hangars from older versions lost their blueprint and fuel when loading the world.
 * The hologram of a blueprint no longer moves when the Gummi Hangar is upgraded or its area resized.
 * [EFM] Antiform no longer floats above the ground when standing, walking and running.
+* [EFM] Combo Plus, Negative Combo and Finishing Plus did not work properly.
 * Zero Gravity did not hold targets properly when several were affected at once.
 * In multiplayer, on rare occasions a player's Grand Magic could turn into another player's.
 * Luxord's cards always dealt the minimum damage without Lucky Strike. Now it adds 20% per ability on top of the magic damage.

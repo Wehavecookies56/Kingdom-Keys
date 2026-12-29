@@ -24,9 +24,9 @@ public final class KKFightingStyles {
         registry.accept(KKFightingStyle.builder(SORA, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(RIKU, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(ROXAS, HandStyle.SINGLE).unavailable().build());
-        registry.accept(KKFightingStyle.builder(TERRA, HandStyle.SINGLE).unavailable().build());
+        registry.accept(KKFightingStyle.builder(TERRA, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(AQUA, HandStyle.SINGLE).build());
-        registry.accept(KKFightingStyle.builder(VENTUS, HandStyle.SINGLE).unavailable().build());
+        registry.accept(KKFightingStyle.builder(VENTUS, HandStyle.SINGLE).build());
 
         registry.accept(KKFightingStyle.builder(KH2_ROXAS_DUAL, HandStyle.DUAL).build());
         registry.accept(KKFightingStyle.builder(DAYS_ROXAS_DUAL, HandStyle.DUAL).build());

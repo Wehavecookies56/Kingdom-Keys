@@ -28,7 +28,7 @@ import java.util.Map;
 public class KKAnimations {
 
     public static AnimationManager.AnimationAccessor<? extends StaticAnimation>
-        SORA_IDLE, RIKU_IDLE, RIKU_WALK, RIKU_RUN, AQUA_IDLE, KH2_ROXAS_DUAL_IDLE, KH2_ROXAS_DUAL_WALK, VALOR_FORM_IDLE, WISDOM_FORM_IDLE, MASTER_FORM_IDLE, FINAL_FORM_IDLE, ANTI_FORM_IDLE, AXEL_IDLE, DEMYX_IDLE, LARXENE_IDLE,
+        SORA_IDLE, RIKU_IDLE, RIKU_WALK, RIKU_RUN, TERRA_IDLE, TERRA_WALK, TERRA_RUN, VENTUS_IDLE, VENTUS_WALK, VENTUS_RUN, AQUA_IDLE, AQUA_WALK, AQUA_RUN, KH2_ROXAS_DUAL_IDLE, KH2_ROXAS_DUAL_WALK, VALOR_FORM_IDLE, WISDOM_FORM_IDLE, MASTER_FORM_IDLE, FINAL_FORM_IDLE, ANTI_FORM_IDLE, AXEL_IDLE, DEMYX_IDLE, LARXENE_IDLE,
             LEXAEUS_IDLE, LUXORD_IDLE, MARLUXIA_IDLE, ROXAS_IDLE, SAIX_IDLE, VEXEN_IDLE, XALDIN_IDLE, XEMNAS_IDLE, XIGBAR_IDLE, ZEXION_IDLE;
     public static AnimationManager.AnimationAccessor<? extends StaticAnimation>
         ROXAS_RUN, WISDOM_FORM_RUN, MASTER_FORM_WALK, MASTER_FORM_RUN, ANTI_FORM_WALK, ANTI_FORM_RUN, XEMNAS_WALK, XEMNAS_RUN, XEMNAS_FLY, XIGBAR_WALK, XALDIN_WALK,
@@ -42,7 +42,7 @@ public class KKAnimations {
             MASTER_AUTO1,
             FINAL_AUTO1,
             ROXAS_AUTO1,
-            SORA_AUTO1, SORA_AUTO2, SORA_AUTO3, SORA_FINISHER1, RIKU_AUTO1, RIKU_AUTO2, RIKU_AUTO3, DUAL_ROXAS_AUTO1, DUAL_ROXAS_AUTO2, DUAL_ROXAS_AUTO3,
+            SORA_AUTO1, SORA_AUTO2, SORA_AUTO3, SORA_FINISHER1, RIKU_AUTO1, RIKU_AUTO2, RIKU_AUTO3, TERRA_AUTO1, TERRA_AUTO2, TERRA_AUTO3, TERRA_FINISHER1, VENTUS_AUTO1, VENTUS_AUTO2, VENTUS_AUTO3, VENTUS_FINISHER1, AQUA_AUTO1, AQUA_AUTO2, AQUA_AUTO3, AQUA_FINISHER1, DUAL_ROXAS_AUTO1, DUAL_ROXAS_AUTO2, DUAL_ROXAS_AUTO3,
             KK_SHIELD_AUTO1, KK_SHIELD_AUTO2, KK_SHIELD_AUTO3,
             AXEL_AUTO1;
 
@@ -217,9 +217,17 @@ public class KKAnimations {
         RIKU_IDLE = builder.nextAccessor("biped/living/single_keyblade/riku/riku_idle", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .6f));
         RIKU_WALK = builder.nextAccessor("biped/living/single_keyblade/riku/riku_walk", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 4f));
         RIKU_RUN = builder.nextAccessor("biped/living/single_keyblade/riku/riku_run", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 3f));
+        TERRA_IDLE = builder.nextAccessor("biped/living/single_keyblade/terra/terra_idle", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED));
+        TERRA_WALK = builder.nextAccessor("biped/living/single_keyblade/terra/terra_walk", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 1.6f));
+        TERRA_RUN = builder.nextAccessor("biped/living/single_keyblade/terra/terra_run", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED));
+        VENTUS_IDLE = builder.nextAccessor("biped/living/single_keyblade/ventus/ventus_idle", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED));
+        VENTUS_WALK = builder.nextAccessor("biped/living/single_keyblade/ventus/ventus_walk", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 1.4f));
+        VENTUS_RUN = builder.nextAccessor("biped/living/single_keyblade/ventus/ventus_run", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED));
         KH2_ROXAS_DUAL_IDLE = builder.nextAccessor("biped/living/dual_keyblade/kh2_roxas/idle", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 1f));
         KH2_ROXAS_DUAL_WALK = builder.nextAccessor("biped/living/dual_keyblade/kh2_roxas/walk", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 4f));
-        AQUA_IDLE = builder.nextAccessor("biped/living/single_keyblade/aqua/aqua_idle", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .6f));
+        AQUA_IDLE = builder.nextAccessor("biped/living/single_keyblade/aqua/aqua_idle", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED));
+        AQUA_WALK = builder.nextAccessor("biped/living/single_keyblade/aqua/aqua_walk", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED).addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 1.25f));
+        AQUA_RUN = builder.nextAccessor("biped/living/single_keyblade/aqua/aqua_run", animationAccessor -> new StaticAnimation(true, animationAccessor, Armatures.BIPED));
         SORA_SUMMON = builder.nextAccessor("biped/living/single_keyblade/sora/sora_summon", animationAccessor -> new ActionAnimation(0.05F, animationAccessor, Armatures.BIPED)
                 .addProperty(AnimationProperty.ActionAnimationProperty.CANCELABLE_MOVE, true)
                 .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 0.8F)
@@ -251,6 +259,54 @@ public class KKAnimations {
         RIKU_AUTO3 = builder.nextAccessor("biped/combat/riku_attack3", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
                 new AttackAnimation.Phase(0.0F, 0.28F, 0.28F, 1.15F, 1.20F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
                 .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> 2.6f));
+
+        TERRA_AUTO1 = builder.nextAccessor("biped/combat/terra_attack1", animationAccessor -> new ComboAttackAnimation(0.05F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.30F, 0.30F, 0.43F, 0.60F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        TERRA_AUTO2 = builder.nextAccessor("biped/combat/terra_attack2", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.40F, 0.40F, 0.58F, 0.75F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .8f));
+
+        TERRA_AUTO3 = builder.nextAccessor("biped/combat/terra_attack3", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.40F, 0.40F, 0.83F, 0.95F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .65f));
+
+        TERRA_FINISHER1 = builder.nextAccessor("biped/combat/terra_finisher1", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.70F, 0.70F, 0.87F, 1.05F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .65f));
+
+        VENTUS_AUTO1 = builder.nextAccessor("biped/combat/ventus_attack1", animationAccessor -> new ComboAttackAnimation(0.05F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.20F, 0.20F, 0.37F, 0.50F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        VENTUS_AUTO2 = builder.nextAccessor("biped/combat/ventus_attack2", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.33F, 0.33F, 0.53F, 0.65F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        VENTUS_AUTO3 = builder.nextAccessor("biped/combat/ventus_attack3", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.37F, 0.37F, 0.53F, 0.68F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        VENTUS_FINISHER1 = builder.nextAccessor("biped/combat/ventus_finisher1", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.40F, 0.40F, 0.55F, 0.75F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .8f));
+
+        AQUA_AUTO1 = builder.nextAccessor("biped/combat/aqua_attack1", animationAccessor -> new ComboAttackAnimation(0.05F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.20F, 0.20F, 0.37F, 0.50F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        AQUA_AUTO2 = builder.nextAccessor("biped/combat/aqua_attack2", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.25F, 0.25F, 0.50F, 0.68F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        AQUA_AUTO3 = builder.nextAccessor("biped/combat/aqua_attack3", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.22F, 0.22F, 0.37F, 0.50F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .9f));
+
+        AQUA_FINISHER1 = builder.nextAccessor("biped/combat/aqua_finisher1", animationAccessor -> new ComboAttackAnimation(0.16F, animationAccessor, Armatures.BIPED,
+                new AttackAnimation.Phase(0.0F, 0.13F, 0.13F, 0.35F, 0.55F, Float.MAX_VALUE, Armatures.BIPED.get().toolR, KKCollider.KEYBLADE))
+                .addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, (self, entitypatch, speed, prevElapsedTime, elapsedTime) -> .8f));
 
         DUAL_ROXAS_AUTO1 = builder.nextAccessor("biped/living/dual_keyblade/kh2_roxas/attack1", animationAccessor -> new ComboAttackAnimation(-0.85F, animationAccessor, Armatures.BIPED,
                 new AttackAnimation.Phase(0.0F, 1.25F, 1.25F, 1.65F, 1.95F, 1.95F, false, InteractionHand.MAIN_HAND, dualKeyblade),

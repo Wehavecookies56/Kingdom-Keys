@@ -1,103 +1,74 @@
 package online.kingdomkeys.kingdomkeys.integration.epicfight.skills;
 
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
 import online.kingdomkeys.kingdomkeys.ability.ModAbilities;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
-import yesman.epicfight.EpicFight;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.types.AttackAnimation;
-import yesman.epicfight.api.animation.types.EntityState;
-import yesman.epicfight.api.event.types.player.SkillCastEvent;
+import yesman.epicfight.api.event.EntityEventListener;
+import yesman.epicfight.api.event.EpicFightEventHooks;
+import yesman.epicfight.api.event.types.player.ModifyComboCounter;
+import yesman.epicfight.registry.EpicFightRegistries;
 import yesman.epicfight.registry.entries.EpicFightSkillDataKeys;
 import yesman.epicfight.registry.entries.EpicFightSkills;
 import yesman.epicfight.skill.*;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
-import yesman.epicfight.world.capabilities.item.CapabilityItem;
 
 import java.util.List;
 
 public class ComboExtender extends Skill {
-	private final DeferredHolder<SkillDataKey<?>, SkillDataKey<Integer>> combo = EpicFightSkillDataKeys.COMBO_COUNTER;
-	public static final DeferredRegister<SkillDataKey<?>> DATA_KEYS = DeferredRegister.create(KingdomKeys.rl(EpicFight.MODID, "skill_data_keys"), KingdomKeys.MODID);
-	public static final DeferredHolder<SkillDataKey<?>, SkillDataKey<Integer>> FINISHER_DATA = DATA_KEYS.register("finisher_data", () -> SkillDataKey.createSkillDataKey(ByteBufCodecs.INT, 0, false, ComboExtender.class));
-	//private final SkillDataKey<Integer> finisherData = SkillDataKey.createDataKey(ValueType.INTEGER);
-	public int numberOfNegativeCombo = 0;
-	public int numberOfComboPlus = 0;
-	public int numberOfFinishingPlus = 0;
-	public int totalComboOffset = 0;
-	public int finisherPlacement = 0;
-	public final int lastBasicAttackFromEnd = 4;
+	public static final DeferredRegister<SkillDataKey<?>> DATA_KEYS = DeferredRegister.create(EpicFightRegistries.Keys.SKILL_DATA_KEY, KingdomKeys.MODID);
+	//Hits done in the current combo. Epic Fight's own counter can't be used because it is limited to the size of the moveset
+	public static final DeferredHolder<SkillDataKey<?>, SkillDataKey<Integer>> COMBO_HITS = DATA_KEYS.register("combo_hits", () -> SkillDataKey.createSkillDataKey(ByteBufCodecs.INT, 0, false, ComboExtender.class));
 
 	public ComboExtender(SkillBuilder<?> builder) {
 		super(builder);
 	}
 
-    public static void skillCastEvent(SkillCastEvent event) {
-        SkillContainer skillContainer = event.getSkillContainer();
-        if (skillContainer.getSkill() instanceof ComboExtender skill) {
-        PlayerPatch<?> spp = skillContainer.getExecutor();
-        Player player = spp.getOriginal();
-        if (player.onGround() && !player.isSprinting() && event.getSkillContainer().getSkill() == EpicFightSkills.COMBO_ATTACKS.get()) {
-            if (!skill.isExecutableState(spp))
-                return;
-            PlayerData playerCapabilities = PlayerData.get(player);
-            event.cancel();
-            AnimationManager.AnimationAccessor<? extends AttackAnimation> attackMotion;
-            skill.numberOfComboPlus = playerCapabilities.getNumberOfAbilitiesEquipped(ModAbilities.COMBO_PLUS);
-            skill.numberOfNegativeCombo = playerCapabilities.getNumberOfAbilitiesEquipped(ModAbilities.NEGATIVE_COMBO);
-            skill.numberOfFinishingPlus = playerCapabilities.getNumberOfAbilitiesEquipped(ModAbilities.FINISHING_PLUS);
-            skill.totalComboOffset = skill.numberOfComboPlus - skill.numberOfNegativeCombo;
+	@Override
+	public void onInitiate(SkillContainer container, EntityEventListener eventListener) {
+		super.onInitiate(container, eventListener);
 
-            CapabilityItem cap = spp.getHoldingItemCapability(InteractionHand.MAIN_HAND);
-            List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> combo = cap.getAutoAttackMotion(spp);
-            SkillDataManager dataManager = spp.getSkill(EpicFightSkills.COMBO_ATTACKS.get()).getDataManager();
-            int comboCounter = dataManager.getDataValue(skill.combo);
+		eventListener.registerEvent(EpicFightEventHooks.Player.COMBO_ATTACK, event -> selectNextAttack(container), this);
 
-            int comboSize = combo.size();
-            if ((comboSize - skill.lastBasicAttackFromEnd) + skill.totalComboOffset < 0)
-                skill.totalComboOffset -= (comboSize - skill.lastBasicAttackFromEnd) + skill.totalComboOffset;
-
-            if (comboCounter >= (comboSize - skill.lastBasicAttackFromEnd) + skill.totalComboOffset) {
-                SkillDataManager finishDataManager = spp.getSkill(skill).getDataManager();
-                if (finishDataManager.getDataValue(FINISHER_DATA) == null) {
-                    skillContainer.getDataManager().registerData(FINISHER_DATA);
-                    skillContainer.getDataManager().setData(FINISHER_DATA, 0);
-                }
-                skill.finisherPlacement = finishDataManager.getDataValue(FINISHER_DATA);
-                int finisher = (skill.finisherPlacement % 2) + (comboSize - skill.lastBasicAttackFromEnd);
-                if (comboCounter >= (comboSize - skill.lastBasicAttackFromEnd) + skill.totalComboOffset + skill.numberOfFinishingPlus) {
-                    comboCounter = 0;
-                    skill.finisherPlacement = 0;
-                } else {
-                    comboCounter++;
-                    skill.finisherPlacement++;
-                }
-                attackMotion = combo.get(finisher);
-                finishDataManager.setData(FINISHER_DATA, skill.finisherPlacement);
-            } else {
-                attackMotion = combo.get(comboCounter % (comboSize - 4));
-                comboCounter++;
-            }
-
-            if (attackMotion != null) {
-                spp.playAnimationSynchronized(attackMotion, 0);
-            }
-            dataManager.setData(skill.combo, comboCounter);
-            spp.updateEntityState();
-        }
-        }
-    }
+		//Any action that breaks the combo (dash, air attack, dodge...) starts it over
+		eventListener.registerEvent(EpicFightEventHooks.Animation.START_ACTION, event -> container.runOnServer(patch -> {
+			int hits = container.getDataManager().getDataValue(COMBO_HITS);
+			hits = patch.getPrimaryItemCapability().handleComboCounter(ModifyComboCounter.Causal.ANOTHER_ACTION_ANIMATION, patch, event.getAnimation(), hits);
+			container.getDataManager().setData(COMBO_HITS, hits);
+		}), this);
+	}
 
 	@Override
-	public boolean isExecutableState(PlayerPatch<?> executor) {
-		EntityState playerState = executor.getEntityState();
-		Player player = executor.getOriginal();
+	public void updateContainer(SkillContainer container) {
+		super.updateContainer(container);
+		//Same time Epic Fight takes to reset its combo
+		container.runOnServer(patch -> {
+			if (patch.getTickSinceLastAction() > 16)
+				container.getDataManager().setData(COMBO_HITS, 0);
+		});
+	}
 
-		return !(player.isSpectator() || executor.isInAir() || !playerState.canBasicAttack());
+	//Sets the combo counter to the attack that Epic Fight has to play next
+	private static void selectNextAttack(SkillContainer container) {
+		PlayerPatch<?> patch = container.getExecutor();
+		List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> combo = patch.getPrimaryItemCapability().getAutoAttackMotion(patch);
+		//Basic attacks + finisher + dash + air attack
+		if (combo == null || combo.size() < 4)
+			return;
+
+		PlayerData playerData = PlayerData.get(patch.getOriginal());
+		int finisher = combo.size() - 3;
+		int basicHits = Math.max(0, finisher + playerData.getNumberOfAbilitiesEquipped(ModAbilities.COMBO_PLUS) - playerData.getNumberOfAbilitiesEquipped(ModAbilities.NEGATIVE_COMBO));
+		int totalHits = basicHits + 1 + playerData.getNumberOfAbilitiesEquipped(ModAbilities.FINISHING_PLUS);
+
+		int hits = container.getDataManager().getDataValue(COMBO_HITS);
+		int nextAttack = hits < basicHits ? hits % finisher : finisher;
+
+		patch.getSkill(EpicFightSkills.COMBO_ATTACKS.get()).getDataManager().setData(EpicFightSkillDataKeys.COMBO_COUNTER, nextAttack);
+		container.getDataManager().setData(COMBO_HITS, hits + 1 >= totalHits ? 0 : hits + 1);
 	}
 }

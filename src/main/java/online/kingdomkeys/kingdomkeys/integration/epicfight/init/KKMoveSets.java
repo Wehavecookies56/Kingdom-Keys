@@ -82,10 +82,11 @@ public class KKMoveSets {
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
 
     public static final DeferredMoveset AQUA_MOVESET = MOVESETS.registerMoveset("aqua", () -> Moveset.builder()
-            .addComboAttacks(KKAnimations.SORA_AUTO1, KKAnimations.SORA_AUTO2, KKAnimations.SORA_AUTO3, KKAnimations.SORA_FINISHER1,
+            .addComboAttacks(KKAnimations.AQUA_AUTO1, KKAnimations.AQUA_AUTO2, KKAnimations.AQUA_AUTO3, KKAnimations.AQUA_FINISHER1,
                     Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
             .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
-            .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.ROXAS_RUN)
+            .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.AQUA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.AQUA_WALK)
             .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.AQUA_IDLE)
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
             .setPassiveSkill(KKSkills.comboExtender)
@@ -98,6 +99,28 @@ public class KKMoveSets {
             .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.RIKU_RUN)
             .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.RIKU_WALK)
             .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.RIKU_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+
+    public static final DeferredMoveset TERRA_MOVESET = MOVESETS.registerMoveset("terra", () -> Moveset.builder()
+            .addComboAttacks(KKAnimations.TERRA_AUTO1, KKAnimations.TERRA_AUTO2, KKAnimations.TERRA_AUTO3, KKAnimations.TERRA_FINISHER1,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.TERRA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.TERRA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.TERRA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+
+    public static final DeferredMoveset VENTUS_MOVESET = MOVESETS.registerMoveset("ventus", () -> Moveset.builder()
+            .addComboAttacks(KKAnimations.VENTUS_AUTO1, KKAnimations.VENTUS_AUTO2, KKAnimations.VENTUS_AUTO3, KKAnimations.VENTUS_FINISHER1,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.VENTUS_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.VENTUS_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.VENTUS_IDLE)
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
             .setPassiveSkill(KKSkills.comboExtender)
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
