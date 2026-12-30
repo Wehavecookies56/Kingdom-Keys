@@ -89,7 +89,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 	private Button panelToggle;
 	private Button buildShip;
 	private Button saveBlueprint, loadBlueprint, saveFile, loadFile, autoBuild;
-	private Button smallerArea, biggerArea, upgrade, showCost, showWidth, showDepth;
+	private Button smallerArea, biggerArea, upgrade, showCost, showWidth, showDepth, detectArea;
 	private final List<Button> moveButtons = new ArrayList<>();
 
 	private int ticks;
@@ -238,6 +238,7 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 		showCost = addRenderableWidget(new ExtendedButton(x, y + 34, SETTINGS_WIDTH, SMALL_BUTTON, Component.empty(), p -> PacketHandler.sendToServer(new CSShowHangarCostPacket(menu.containerId))));
 		showWidth = addRenderableWidget(new ExtendedButton(x, y + 48, SETTINGS_WIDTH, SMALL_BUTTON, areaLabel(false), p -> PacketHandler.sendToServer(new CSShowHangarLinesPacket(false, menu.containerId))));
 		showDepth = addRenderableWidget(new ExtendedButton(x, y + 62, SETTINGS_WIDTH, SMALL_BUTTON, areaLabel(true), p -> PacketHandler.sendToServer(new CSShowHangarLinesPacket(true, menu.containerId))));
+		detectArea = addRenderableWidget(new ExtendedButton(leftPos + PAD_X, y + 55, SMALL_BUTTON * 3, SMALL_BUTTON, Component.translatable(KEY + "area_detect"), p -> PacketHandler.sendToServer(new CSDetectHangarLinesPacket(menu.containerId))));
 
 		addMoveButton(0, 0, "⤓", "DOWN", "moveshiplower");
 		addMoveButton(1, 0, "↑", "FORWARD", "moveshipfw");
@@ -418,6 +419,8 @@ public class GummiHangarScreen extends AbstractContainerScreen<GummiHangarMenu> 
 				showCost.setMessage(Component.translatable("kingdomkeys.gummi.hangar.cost_value", CommonComponents.optionStatus(hangar.getValue(GummiHangarBlock.SHOW_COST))));
 				showWidth.setMessage(areaLabel(false));
 				showDepth.setMessage(areaLabel(true));
+				detectArea.active = blocksOnPlate;
+				detectArea.setTooltip(blocksOnPlate ? tooltip("area_detect.tooltip") : problem(KEY + "noblocks"));
 
 				if (level >= Utils.getMaxHangarLevel()) {
 					upgrade.active = false;

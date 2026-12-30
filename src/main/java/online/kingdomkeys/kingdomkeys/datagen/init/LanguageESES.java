@@ -287,6 +287,8 @@ public class LanguageESES extends KKLanguageProvider {
         add(Container_GummiHangar + ".area_smaller", "Zona más pequeña");
         add(Container_GummiHangar + ".area_smaller.cut", "Parte de la nave quedaría fuera de la zona");
         add(Container_GummiHangar + ".area_bigger", "Zona más grande, hasta el nivel del hangar");
+        add(Container_GummiHangar + ".area_detect", "Auto");
+        add(Container_GummiHangar + ".area_detect.tooltip", "Ajusta los bordes según la nave");
         add(Container_GummiHangar + ".upgrade", "Mejorar");
         add(Container_GummiHangar + ".upgrade.max", "El hangar está al nivel máximo");
         add(Container_GummiHangar + ".position", "Nave");

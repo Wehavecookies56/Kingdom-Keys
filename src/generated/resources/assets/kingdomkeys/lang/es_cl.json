@@ -1311,6 +1311,8 @@
   "co.room_size": "TAMAÑO ESTANCIA",
   "container.gummi_hangar": "Hangar Gummi",
   "container.gummi_hangar.area_bigger": "Zona más grande, hasta el nivel del hangar",
+  "container.gummi_hangar.area_detect": "Auto",
+  "container.gummi_hangar.area_detect.tooltip": "Pone el ancho y el fondo en par o impar según la nave",
   "container.gummi_hangar.area_size": "Zona",
   "container.gummi_hangar.area_smaller": "Zona más pequeña",
   "container.gummi_hangar.area_smaller.cut": "Parte de la nave quedaría fuera de la zona",

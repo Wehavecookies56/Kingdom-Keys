@@ -30,6 +30,7 @@
   * Hangars that are already over the limit keep their level.
 * Two buttons to rotate the ship being built 90º clockwise or counterclockwise in the hangar.
 * Button to center the ship being built in the hangar.
+* Button to set the width and depth lines of the hangar to odd or even automatically, matching the ship being built.
 * Eight new gummi block shapes, in every color and with Shell and Dispel versions: Square Pyramid, Square Pyramid Base, Square Pyramid Tip, Steep Wedge Base, Steep Wedge Tip, Triangular Pyramid, Triangular Pyramid Base and Triangular Pyramid Tip.
   * Each base and tip are the two halves of a shape two blocks tall, so placing the tip on the base completes it.
   * Sneak while placing a steep wedge to lay it on its back.
@@ -48,10 +49,10 @@
   * Sneak to go down.
 * The labels of the equipment menu with several slots (Weapon, Magic, Accessories, Armor and Items) can be clicked to collapse them into their first slot.
 * 3D model for Aced's Keyblade, made by Jun (makaihana975).
-* [EFM] Terra and Ventus combat styles, each with its own idle, walk, run and combo animations.
+* [EFM] Terra, Aqua, Ventus, Roxas (one handed) and Roxas (two handed, KH2) combat styles, each with its own idle, walk, run and combo animations.
 
 ## Changed:
-* [EFM] Aqua combat style now has its own walk, run and combo animations, and a new idle one.
+* [EFM] The old KH2 Roxas dual combat style is now the KH Days dual style.
 * The Ocean Between is now brighter.
 * The boost of the Gummi Ships needs a Haste/G on board. Without it, the HUD does not show the boost.
   * Water weapons only work while boosting, so they need it too.

@@ -163,6 +163,18 @@ public class GummiHangarTileEntity extends BlockEntity implements MenuProvider {
 		getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
+	/** Sets both to odd or even, matching the ship in the build area */
+	public void detectArea() {
+		int[] bounds = plateBounds();
+		if (bounds == null) {
+			return;
+		}
+		areaWidth = (bounds[1] - bounds[0] + 1) % 2 == 0 ? LineDisplay.EVEN : LineDisplay.ODD;
+		areaDepth = (bounds[5] - bounds[4] + 1) % 2 == 0 ? LineDisplay.EVEN : LineDisplay.ODD;
+		setChanged();
+		getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+	}
+
     public boolean isBuilding() {
         return building;
     }

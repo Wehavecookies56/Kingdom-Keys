@@ -1311,6 +1311,8 @@
   "co.room_size": "ROOM SIZE",
   "container.gummi_hangar": "Gummi Hangar",
   "container.gummi_hangar.area_bigger": "Bigger building area, up to the level of the hangar",
+  "container.gummi_hangar.area_detect": "Auto",
+  "container.gummi_hangar.area_detect.tooltip": "Set the width and depth to odd or even to match the ship",
   "container.gummi_hangar.area_size": "Area size",
   "container.gummi_hangar.area_smaller": "Smaller building area",
   "container.gummi_hangar.area_smaller.cut": "Part of the ship would be left out of the area",

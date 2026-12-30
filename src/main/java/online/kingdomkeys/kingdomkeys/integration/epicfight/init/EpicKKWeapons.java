@@ -7,7 +7,6 @@ import yesman.epicfight.EpicFight;
 import yesman.epicfight.gameasset.ColliderPreset;
 import yesman.epicfight.registry.deferred.ItemPresetRegister;
 import yesman.epicfight.registry.deferred.holders.DeferredWeapon;
-import yesman.epicfight.registry.entries.EpicFightMovesets;
 import yesman.epicfight.registry.entries.EpicFightSounds;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.capabilities.item.WeaponCapability;
@@ -25,11 +24,11 @@ public class EpicKKWeapons {
                     .addMoveset(KKStyles.SORA, KKMoveSets.SORA_MOVESET)
                     .addMoveset(KKStyles.RIKU, KKMoveSets.RIKU_MOVESET)
                     .addMoveset(KKStyles.AQUA, KKMoveSets.AQUA_MOVESET)
-                    .addMoveset(KKStyles.ROXAS, KKMoveSets.SORA_MOVESET)
+                    .addMoveset(KKStyles.ROXAS, KKMoveSets.ROXAS_MOVESET)
                     .addMoveset(KKStyles.VENTUS, KKMoveSets.VENTUS_MOVESET)
                     .addMoveset(KKStyles.TERRA, KKMoveSets.TERRA_MOVESET)
                     .addMoveset(KKStyles.KH2_ROXAS_DUAL, KKMoveSets.KH2_ROXAS_DUAL_MOVESET)
-                    .addMoveset(KKStyles.DAYS_ROXAS_DUAL, EpicFightMovesets.SWORD_DUAL)
+                    .addMoveset(KKStyles.DAYS_ROXAS_DUAL, KKMoveSets.DAYS_ROXAS_DUAL_MOVESET)
                     .addMoveset(KKStyles.VALOR_FORM, KKMoveSets.VALOR_FORM_MOVESET)
                     .addMoveset(KKStyles.WISDOM_FORM, KKMoveSets.WISDOM_FORM_MOVESET)
                     .addMoveset(KKStyles.LIMIT_FORM, KKMoveSets.SORA_MOVESET)

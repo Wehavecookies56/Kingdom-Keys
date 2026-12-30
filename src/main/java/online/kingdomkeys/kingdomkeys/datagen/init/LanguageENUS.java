@@ -235,6 +235,8 @@ public class LanguageENUS extends KKLanguageProvider {
         add(Container_GummiHangar + ".area_smaller", "Smaller building area");
         add(Container_GummiHangar + ".area_smaller.cut", "Part of the ship would be left out of the area");
         add(Container_GummiHangar + ".area_bigger", "Bigger building area, up to the level of the hangar");
+        add(Container_GummiHangar + ".area_detect", "Auto");
+        add(Container_GummiHangar + ".area_detect.tooltip", "Set borders to match the ship");
         add(Container_GummiHangar + ".upgrade", "Upgrade");
         add(Container_GummiHangar + ".upgrade.max", "The hangar is at its highest level");
         add(Container_GummiHangar + ".position", "Ship");

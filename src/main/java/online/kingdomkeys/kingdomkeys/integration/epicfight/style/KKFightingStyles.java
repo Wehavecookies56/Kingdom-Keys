@@ -23,7 +23,7 @@ public final class KKFightingStyles {
     static void registerDefaults(Consumer<KKFightingStyle> registry) {
         registry.accept(KKFightingStyle.builder(SORA, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(RIKU, HandStyle.SINGLE).build());
-        registry.accept(KKFightingStyle.builder(ROXAS, HandStyle.SINGLE).unavailable().build());
+        registry.accept(KKFightingStyle.builder(ROXAS, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(TERRA, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(AQUA, HandStyle.SINGLE).build());
         registry.accept(KKFightingStyle.builder(VENTUS, HandStyle.SINGLE).build());

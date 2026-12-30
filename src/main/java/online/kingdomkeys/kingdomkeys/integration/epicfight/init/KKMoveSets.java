@@ -72,11 +72,22 @@ public class KKMoveSets {
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
 
     public static final DeferredMoveset KH2_ROXAS_DUAL_MOVESET = MOVESETS.registerMoveset("kh2_roxas_dual", () -> Moveset.builder()
-            .addComboAttacks(KKAnimations.DUAL_ROXAS_AUTO1, KKAnimations.DUAL_ROXAS_AUTO2, KKAnimations.DUAL_ROXAS_AUTO3,
+            .addComboAttacks(KKAnimations.KH2_ROXAS_DUAL_AUTO1, KKAnimations.KH2_ROXAS_DUAL_AUTO2, KKAnimations.KH2_ROXAS_DUAL_AUTO3,
                     Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
             .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
             .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.KH2_ROXAS_DUAL_IDLE)
+            .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.KH2_ROXAS_DUAL_RUN)
             .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.KH2_ROXAS_DUAL_WALK)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+
+    public static final DeferredMoveset DAYS_ROXAS_DUAL_MOVESET = MOVESETS.registerMoveset("days_roxas_dual", () -> Moveset.builder()
+            .addComboAttacks(KKAnimations.DAYS_ROXAS_DUAL_AUTO1, KKAnimations.DAYS_ROXAS_DUAL_AUTO2, KKAnimations.DAYS_ROXAS_DUAL_AUTO3,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.DAYS_ROXAS_DUAL_IDLE)
+            .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.DAYS_ROXAS_DUAL_WALK)
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
             .setPassiveSkill(KKSkills.comboExtender)
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
@@ -121,6 +132,17 @@ public class KKMoveSets {
             .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.VENTUS_RUN)
             .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.VENTUS_WALK)
             .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.VENTUS_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+
+    public static final DeferredMoveset ROXAS_MOVESET = MOVESETS.registerMoveset("roxas", () -> Moveset.builder()
+            .addComboAttacks(KKAnimations.KH2_ROXAS_AUTO1, KKAnimations.KH2_ROXAS_AUTO2, KKAnimations.KH2_ROXAS_AUTO3, KKAnimations.KH2_ROXAS_FINISHER1,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, KKAnimations.KH2_ROXAS_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, KKAnimations.KH2_ROXAS_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.KH2_ROXAS_IDLE)
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
             .setPassiveSkill(KKSkills.comboExtender)
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
