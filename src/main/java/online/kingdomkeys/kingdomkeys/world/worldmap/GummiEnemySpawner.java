@@ -19,7 +19,7 @@ import java.util.List;
 /** Waves of enemies for pilots out in open space, never close to a world */
 public class GummiEnemySpawner {
 
-	private static final int INTERVAL = 20 * 25, CAP = 4;
+	private static final int INTERVAL = 20 * 15, MIN_WAVE = 2, MAX_WAVE = 4, CAP = 6;
 	private static final double SAFE_MARGIN = 64;
 
 	@SubscribeEvent
@@ -33,7 +33,7 @@ public class GummiEnemySpawner {
 				continue;
 			}
 			int around = level.getEntitiesOfClass(GummiEnemyEntity.class, player.getBoundingBox().inflate(128)).size();
-			int wave = Math.min(1 + level.random.nextInt(3), CAP - around);
+			int wave = Math.min(level.random.nextIntBetweenInclusive(MIN_WAVE, MAX_WAVE), CAP - around);
 			if (wave <= 0) {
 				continue;
 			}

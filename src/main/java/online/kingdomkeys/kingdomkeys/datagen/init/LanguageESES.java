@@ -87,6 +87,7 @@ public class LanguageESES extends KKLanguageProvider {
 
         //COMMON
         addConfigKey(ModConfigs.getCommonConfig().recipeDropChance, "Probabilidad de soltar recetas");
+        addConfigKey(ModConfigs.getCommonConfig().gummiBlueprintDropChance, "Probabilidad de que las naves enemigas suelten su plano");
         addConfigKey(ModConfigs.getCommonConfig().bombExplodeWithFire, "Sincorazón bomba explotan con fuego");
         addConfigKey(ModConfigs.getCommonConfig().keybladeOpenDoors, "Llave espada abre puertas de hierro");
         addConfigKey(ModConfigs.getCommonConfig().driveHeal, "Cura de Fusión");

@@ -201,10 +201,7 @@ public class Utils {
 				continue;
 			}
 
-			ItemStack stack = new ItemStack(ModItems.gummiShipBlueprint.get());
-			stack.set(ModComponents.GUMMI_STRUCTURE, structure.withoutBlockEntities());
-			stack.set(ModComponents.BLUEPRINT_NAME, structure.getName());
-			blueprints.add(stack);
+			blueprints.add(GummiShipBlueprintItem.getShipBlueprint(structure));
 		}
 
 		return blueprints;

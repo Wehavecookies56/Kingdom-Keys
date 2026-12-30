@@ -1,10 +1,12 @@
 ## Added:
 * Custom sky for the Ocean Between, with nebulae, twinkling stars and shooting stars.
 * Routes of speed rings between worlds: flying through a ring propels the ship along the route. A route shows up once you know both worlds.
-* Heartless gummi ships in the Ocean Between: every few seconds a small wave may attack ships flying far from any world.
+* Heartless gummi ships in the Ocean Between: every few seconds a wave may attack ships flying far from any world.
   * They drop gummi meteor fragments and sometimes electrum or mythril shards, straight into the pilot's inventory.
+  * Their health is the armor of their ship and their damage the offense of its weapons.
+  * They may also drop the blueprint of their ship, a 2% chance by default. CommonConfig gummiBlueprintDropChance changes it.
   * Can be turned off with ServerConfig gummiEnemies.
-* Five enemy ship designs. Datapacks can add more by saving a ship in the Gummi Hangar and placing its file in data/<namespace>/gummi_enemies.
+* Six enemy ship designs. Datapacks can add more by saving a ship in the Gummi Hangar and placing its file in data/<namespace>/gummi_enemies.
   * They need a core, a cockpit and 512 blocks at most.
 * Crashing into meteorites in the Ocean Between makes the ship bounce and take damage, more the faster it was going.
   * The damage can be turned off with ServerConfig gummiCrashDamage.

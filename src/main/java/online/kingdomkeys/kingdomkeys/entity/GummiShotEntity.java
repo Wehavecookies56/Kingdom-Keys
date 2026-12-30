@@ -129,7 +129,7 @@ public class GummiShotEntity extends ThrowableProjectile{
                     gravityExplosion();
                 } else {
                     if(enemyFire)
-                        ship.hazardHurt(ship.damageSources().thrown(this, this.getOwner()), Math.max(0.5F, ship.getArmour() * 0.05F));
+                        ship.hazardHurt(ship.damageSources().thrown(this, this.getOwner()), dmg);
                     else if(this.getOwner() != null)
                         ship.hurt(ship.damageSources().thrown(this, this.getOwner()), dmg);
                     else

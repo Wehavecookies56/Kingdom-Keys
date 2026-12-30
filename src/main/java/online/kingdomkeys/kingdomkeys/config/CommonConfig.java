@@ -17,7 +17,7 @@ import java.util.List;
 public class CommonConfig {
 	public ModConfigSpec.EnumValue<SpawningMode> heartlessSpawningMode;
 	public ModConfigSpec.ConfigValue<List<? extends String>> mobSpawnRate, startingRecipes, starterKeyblades;
-	public ModConfigSpec.IntValue rodHeartlessLevelScale, rodHeartlessMaxLevel, driveHeal, recipeDropChance, biomeMemoryDropChance, gummiBlocksDropPercent, hpDropProbability, mpDropProbability, munnyDropProbability, driveDropProbability, focusDropProbability, mobLevelStats, nobodyHealthPercent, nobodyStrengthPercent, coEntranceChunkX, coEntranceChunkZ;
+	public ModConfigSpec.IntValue rodHeartlessLevelScale, rodHeartlessMaxLevel, driveHeal, recipeDropChance, biomeMemoryDropChance, gummiBlueprintDropChance, gummiBlocksDropPercent, hpDropProbability, mpDropProbability, munnyDropProbability, driveDropProbability, focusDropProbability, mobLevelStats, nobodyHealthPercent, nobodyStrengthPercent, coEntranceChunkX, coEntranceChunkZ;
 	public ModConfigSpec.BooleanValue respawnROD, mobLevelingUp, bombExplodeWithFire, allowBlocksInHangarArea, keybladeOpenDoors, playerSpawnHeartless, bossDespawnIfNoTarget, needKeybladeForHeartless, hideOrgNames, generateCOEntrance;
 	public ModConfigSpec.DoubleValue drivePointsMultiplier, focusPointsMultiplier, shotlockMult, critMult, fuelConsumeFactor;
 
@@ -135,6 +135,11 @@ public class CommonConfig {
                 .comment("Biome Memory drop chance")
                 .translation(KingdomKeys.MODID + ".config.biome_memory_drop_chance")
                 .defineInRange("biomeMemoryDropChance", 1, 0, 100);
+
+        gummiBlueprintDropChance = builder
+                .comment("Chance of an enemy gummi ship dropping its blueprint")
+                .translation(KingdomKeys.MODID + ".config.gummi_blueprint_drop_chance")
+                .defineInRange("gummiBlueprintDropChance", 2, 0, 100);
         builder.pop();
 
         builder.push("spawning");

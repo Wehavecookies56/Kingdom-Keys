@@ -21,6 +21,14 @@ public class GummiShipBlueprintItem extends Item implements IItemCategory, ICrea
         super(properties);
     }
 
+    /** A survival blueprint with the ship on it */
+    public static ItemStack getShipBlueprint(GummiStructure structure) {
+        ItemStack stack = new ItemStack(ModItems.gummiShipBlueprint.get());
+        stack.set(ModComponents.GUMMI_STRUCTURE, structure.withoutBlockEntities());
+        stack.set(ModComponents.BLUEPRINT_NAME, structure.getName());
+        return stack;
+    }
+
     /** True for both the survival blueprint and the creative one, which share this class */
     public static boolean isBlueprint(ItemStack stack) {
         return stack.getItem() instanceof GummiShipBlueprintItem;

@@ -11,8 +11,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import online.kingdomkeys.kingdomkeys.KingdomKeys;
-import online.kingdomkeys.kingdomkeys.item.ModComponents;
-import online.kingdomkeys.kingdomkeys.item.ModItems;
+import online.kingdomkeys.kingdomkeys.item.GummiShipBlueprintItem;
 import online.kingdomkeys.kingdomkeys.lib.GummiShipLoader;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 import org.jetbrains.annotations.NotNull;
@@ -41,12 +40,7 @@ public class GummiBlueprintModifier extends LootModifier {
 			return generatedLoot;
 		}
 
-		ItemStack blueprint = new ItemStack(ModItems.gummiShipBlueprint.get());
-
-		blueprint.set(ModComponents.GUMMI_STRUCTURE, structure.withoutBlockEntities());
-		blueprint.set(ModComponents.BLUEPRINT_NAME, structure.getName());
-
-		generatedLoot.add(blueprint);
+		generatedLoot.add(GummiShipBlueprintItem.getShipBlueprint(structure));
 		return generatedLoot;
 	}
 

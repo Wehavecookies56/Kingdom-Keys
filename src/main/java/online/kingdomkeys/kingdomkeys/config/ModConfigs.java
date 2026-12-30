@@ -388,7 +388,7 @@ public class ModConfigs {
     public static SpawningMode heartlessSpawningMode;
     public static List<String> mobSpawnRate;
 
-    public static int driveHeal, hpDropProbability, mpDropProbability, munnyDropProbability, driveDropProbability, focusDropProbability, gummiBlocksDropPercent, recipeDropChance, biomeMemoryDropChance, coEntranceChunkX, coEntranceChunkZ;
+    public static int driveHeal, hpDropProbability, mpDropProbability, munnyDropProbability, driveDropProbability, focusDropProbability, gummiBlocksDropPercent, recipeDropChance, biomeMemoryDropChance, gummiBlueprintDropChance, coEntranceChunkX, coEntranceChunkZ;
 
     public static double shotlockMult, critMult, drivePointsMultiplier, focusPointsMultiplier, fuelConsumeFactor;
 
@@ -418,6 +418,7 @@ public class ModConfigs {
 
         recipeDropChance = COMMON.recipeDropChance.get();
         biomeMemoryDropChance = COMMON.biomeMemoryDropChance.get();
+        gummiBlueprintDropChance = COMMON.gummiBlueprintDropChance.get();
 
         hpDropProbability = COMMON.hpDropProbability.get();
         mpDropProbability = COMMON.mpDropProbability.get();

@@ -23,7 +23,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import online.kingdomkeys.kingdomkeys.block.gummi.GummiWeaponBlock;
 import online.kingdomkeys.kingdomkeys.client.sound.ModSounds;
+import online.kingdomkeys.kingdomkeys.config.ModConfigs;
+import online.kingdomkeys.kingdomkeys.item.GummiShipBlueprintItem;
 import online.kingdomkeys.kingdomkeys.item.ModItems;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 import online.kingdomkeys.kingdomkeys.util.Utils;
@@ -32,10 +35,13 @@ import online.kingdomkeys.kingdomkeys.world.worldmap.GummiEnemyDesigns;
 /** Heartless craft of the Ocean Between: circles the nearest piloted gummi ship and shoots at it */
 public class GummiEnemyEntity extends FlyingMob implements Enemy {
 	private static final double SIGHT = 96, ORBIT = 18, SPEED = 0.45;
+	/** What a ship without weapons shoots with, the same as a Fire/G */
+	private static final int UNARMED_FIREPOWER = 36;
 
 	private static final EntityDataAccessor<CompoundTag> DESIGN = SynchedEntityData.defineId(GummiEnemyEntity.class, EntityDataSerializers.COMPOUND_TAG);
 
 	private int fireCooldown = 40, lonelyTicks;
+	private float shotDamage;
 	private GummiStructure structure;
 	// Middle of the blocks actually placed, and how much room they take up
 	private Vec3 centre = Vec3.ZERO;
@@ -69,14 +75,16 @@ public class GummiEnemyEntity extends FlyingMob implements Enemy {
 		}
 	}
 
-	/** Server side: gives this enemy its shape, and health to match its size */
+	/** Server side: gives this enemy its shape, with the armour and weapons of the ship as its health and damage */
 	public void setDesign(CompoundTag design) {
 		if (design == null) {
 			discard();
 			return;
 		}
 		entityData.set(DESIGN, design);
-		getAttribute(Attributes.MAX_HEALTH).setBaseValue(Mth.clamp(15 + GummiEnemyDesigns.countBlocks(structure) * 0.8, 20, 150));
+		GummiShipEntity.ShipStats stats = Utils.getShipStats(structure);
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(stats.armour());
+		shotDamage = Math.max(stats.offense(), UNARMED_FIREPOWER) * GummiWeaponBlock.DAMAGE_SCALE;
 		setHealth(getMaxHealth());
 	}
 
@@ -160,7 +168,7 @@ public class GummiEnemyEntity extends FlyingMob implements Enemy {
 		Vec3 aim = target.subtract(from).normalize();
 		// From the nose, not from inside the hull
 		from = from.add(aim.scale(length / 2 + 0.8));
-		GummiShotEntity shot = new GummiShotEntity(level(), this, "fire", 2F);
+		GummiShotEntity shot = new GummiShotEntity(level(), this, "fire", shotDamage);
 		shot.setPos(from.x, from.y, from.z);
 		shot.shoot(aim.x, aim.y, aim.z, 1.1F, 3F);
 		level().addFreshEntity(shot);
@@ -178,6 +186,9 @@ public class GummiEnemyEntity extends FlyingMob implements Enemy {
 				Utils.giveItems(player, false, new ItemStack(ModItems.gummiMeteorFragment.get(), 2 + random.nextInt(3)));
 				if (random.nextInt(4) == 0) {
 					Utils.giveItems(player, false, new ItemStack(random.nextBoolean() ? ModItems.electrum.get() : ModItems.mythril_shard.get()));
+				}
+				if (structure != null && random.nextInt(100) < ModConfigs.gummiBlueprintDropChance + Utils.getLootingLevel(player)) {
+					Utils.giveItems(player, false, GummiShipBlueprintItem.getShipBlueprint(structure));
 				}
 			}
 			discard();

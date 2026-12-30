@@ -85,6 +85,7 @@ public class LanguageENUS extends KKLanguageProvider {
 
         //COMMON
         addConfigKey(ModConfigs.getCommonConfig().recipeDropChance, "Recipe drop chance");
+        addConfigKey(ModConfigs.getCommonConfig().gummiBlueprintDropChance, "Enemy gummi ship blueprint drop chance");
         addConfigKey(ModConfigs.getCommonConfig().bombExplodeWithFire, "Bomb Heartless explode on fire");
         addConfigKey(ModConfigs.getCommonConfig().keybladeOpenDoors, "Keyblade open iron doors");
         addConfigKey(ModConfigs.getCommonConfig().driveHeal, "Drive form heal");
