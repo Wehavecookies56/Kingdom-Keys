@@ -11,6 +11,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +38,7 @@ import java.util.WeakHashMap;
 import static online.kingdomkeys.kingdomkeys.client.render.magic.MagicShapes.color;
 import static online.kingdomkeys.kingdomkeys.client.render.magic.MagicShapes.easeOut;
 
-/** Effects of the spells that have no entity of their own: domes, impacts, healing and the clock of Stop */
+/** Effects of the spells that have no entity of their own: domes, impacts, healing and the clocks of Stop and Slow */
 @EventBusSubscriber(value = Dist.CLIENT)
 public class MagicEffectRenderer {
 
@@ -47,8 +48,8 @@ public class MagicEffectRenderer {
 
 	private static final Map<Integer, Integer> DOMES = new HashMap<>();
 	private static final List<Effect> EFFECTS = new ArrayList<>();
-	// How long each stopped entity was going to be stopped for
-	private static final Map<LivingEntity, Integer> STOPPED = new WeakHashMap<>();
+	// How long the effect of each entity was going to last
+	private static final Map<LivingEntity, Integer> STOPPED = new WeakHashMap<>(), SLOWED = new WeakHashMap<>();
 
 	private record Effect(SCMagicEffectPacket packet, int start) {}
 
@@ -319,16 +320,33 @@ public class MagicEffectRenderer {
 		}
 	}
 
-	/** Clock over whoever is stopped, whose hand completes the lap when time starts again */
+	/** Clock over whoever is stopped or slowed, whose hand completes the lap when the effect ends */
 	@SubscribeEvent
-	public static void stopClock(RenderLivingEvent.Post<? extends LivingEntity, ? extends EntityModel<?>> event) {
+	public static void clocks(RenderLivingEvent.Post<? extends LivingEntity, ? extends EntityModel<?>> event) {
 		LivingEntity entity = event.getEntity();
-		MobEffectInstance stop = entity.getEffect(ModMobEffects.STOP);
-		if (stop == null || stop.getDuration() <= 0) {
-			STOPPED.remove(entity);
-			return;
+		MobEffectInstance slowness = entity.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+		// The spell uses the vanilla effect, but unlike potions it hides its particles
+		boolean slowSpell = slowness != null && !slowness.isVisible();
+		float stopped = lap(entity, entity.getEffect(ModMobEffects.STOP), STOPPED, event.getPartialTick());
+		float slowed = lap(entity, slowSpell ? slowness : null, SLOWED, event.getPartialTick());
+		if (stopped >= 0) {
+			clock(event, stopped, 0x203070, 0x101838, 0xFFF0B0, 0xD09830, 0xFFFFFF);
+		} else if (slowed >= 0) {
+			clock(event, slowed, 0x3A1060, 0x16042A, 0xA860F0, 0x4C1880, 0xE4CCFF);
 		}
-		float progress = 1 - (stop.getDuration() - event.getPartialTick()) / STOPPED.merge(entity, stop.getDuration(), Math::max);
+	}
+
+	// From 0 to 1, or -1 without the effect
+	private static float lap(LivingEntity entity, MobEffectInstance effect, Map<LivingEntity, Integer> durations, float partialTick) {
+		if (effect == null || effect.getDuration() <= 0) {
+			durations.remove(entity);
+			return -1;
+		}
+		return Math.max(0, 1 - (effect.getDuration() - partialTick) / durations.merge(entity, effect.getDuration(), Math::max));
+	}
+
+	private static void clock(RenderLivingEvent.Post<? extends LivingEntity, ? extends EntityModel<?>> event, float progress, int centre, int edge, int light, int dark, int hand) {
+		LivingEntity entity = event.getEntity();
 		float size = 0.35F + 0.1F * entity.getBbWidth();
 
 		PoseStack poseStack = event.getPoseStack();
@@ -340,14 +358,14 @@ public class MagicEffectRenderer {
 
 		poseStack.pushPose();
 		poseStack.mulPose(Axis.XP.rotationDegrees(90));
-		MagicShapes.ring(poseStack.last(), consumer, 0, 0, color(0x203070, 0.45F), 0.9F, 0, color(0x101838, 0.6F), 0);
-		MagicShapes.ring(poseStack.last(), consumer, 0.88F, 0, color(0xFFF0B0, 0.95F), 1, 0, color(0xD09830, 0.95F), 0);
+		MagicShapes.ring(poseStack.last(), consumer, 0, 0, color(centre, 0.45F), 0.9F, 0, color(edge, 0.6F), 0);
+		MagicShapes.ring(poseStack.last(), consumer, 0.88F, 0, color(light, 0.95F), 1, 0, color(dark, 0.95F), 0);
 		poseStack.popPose();
 
 		for (int hour = 0; hour < 12; hour++) {
-			hand(poseStack.last(), consumer, Mth.TWO_PI * hour / 12, hour % 3 == 0 ? 0.62F : 0.72F, 0.82F, 0.03F, 0xFFF0B0);
+			hand(poseStack.last(), consumer, Mth.TWO_PI * hour / 12, hour % 3 == 0 ? 0.62F : 0.72F, 0.82F, 0.03F, light);
 		}
-		hand(poseStack.last(), consumer, Mth.TWO_PI * progress, -0.15F, 0.7F, 0.05F, 0xFFFFFF);
+		hand(poseStack.last(), consumer, Mth.TWO_PI * progress, -0.15F, 0.7F, 0.05F, hand);
 		poseStack.popPose();
 	}
 
