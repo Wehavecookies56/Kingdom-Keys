@@ -147,7 +147,7 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		GummiEnemyEntity best = null;
 		double bestAngle = AIM_ASSIST;
 		for (GummiEnemyEntity enemy : level().getEntitiesOfClass(GummiEnemyEntity.class, getBoundingBox().inflate(AIM_RANGE), GummiEnemyEntity::isAlive)) {
-			Vec3 to = enemy.getPosition(partialTick).add(0, enemy.getBbHeight() / 2, 0).subtract(eye);
+			Vec3 to = enemy.getCore(partialTick).subtract(eye);
 			double angle = Math.acos(Mth.clamp(to.normalize().dot(look), -1, 1));
 			if (angle < bestAngle && to.length() < AIM_RANGE && player.hasLineOfSight(enemy)) {
 				bestAngle = angle;
@@ -162,7 +162,7 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		if (target == null) {
 			return player.getEyePosition(partialTick).add(player.getViewVector(partialTick).scale(AIM_DISTANCE));
 		}
-		Vec3 centre = target.getPosition(partialTick).add(0, target.getBbHeight() / 2, 0);
+		Vec3 centre = target.getCore(partialTick);
 		// Lead by the time the shots take to arrive, worked out again as the enemy will be further along by then
 		Vec3 point = centre;
 		for (int i = 0; i < 3; i++) {
@@ -473,9 +473,23 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		return structure == null ? null : structure.getOwnerID();
 	}
 
+	// Parked ships are as solid as the ground, and getting into their bounding box is not touching them
+	@Override
+	public void push(Entity entity) {
+		if (!canBeCollidedWith()) {
+			super.push(entity);
+		}
+	}
+
+	@Override
+	public boolean hasEnoughSpaceFor(Entity entity) {
+		return super.hasEnoughSpaceFor(entity) && getHull(1F) != null && !getHull(1F).collisions(entity.getBoundingBox().inflate(0.2)).isEmpty();
+	}
+
 	@Override
 	public void onAddedToLevel() {
 		super.onAddedToLevel();
+		GummiHull.load(this);
 		if (!level().isClientSide) {
 			GummiShipData.get(getServer()).onLoaded(this);
 		}
@@ -761,6 +775,16 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		boostLift = (float) lift * 0.5F;
 	}
 
+	private Vec3 carryWay, carryPull;
+	private double carrySpeed;
+
+	/** Pilot side: the next tick goes at least this fast that way, with a pull towards another */
+	public void carry(Vec3 way, double speed, Vec3 pull) {
+		carryWay = way;
+		carrySpeed = speed;
+		carryPull = pull;
+	}
+
 	@Override
 	void controlBoat() {
 		if (level().isClientSide) {
@@ -938,6 +962,11 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 				boostLift = Math.abs(boostLift) < 0.001F ? 0F : boostLift * 0.5F;
 			}
 
+			if (carryWay != null) {
+				this.setDeltaMovement(this.getDeltaMovement().add(carryPull).add(carryWay.scale(Math.max(0, carrySpeed - this.getDeltaMovement().dot(carryWay)))));
+				carryWay = null;
+			}
+
 			if (rollTicks > 0) {
 				Vec3 right = this.calculateViewVector(0F, this.getYRot()).cross(new Vec3(0, 1, 0)).normalize();
 				this.setDeltaMovement(this.getDeltaMovement().add(right.scale(getRollPush())));
@@ -965,6 +994,19 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		}
 
 		return realSize;
+	}
+
+	private GummiStructure hullFrom;
+	private GummiHull.Shape hullShape;
+
+	@Nullable
+	public GummiHull getHull(float partialTick) {
+		if (structure != hullFrom) {
+			hullFrom = structure;
+			boolean[] even = Utils.isStructureEven(structure);
+			hullShape = GummiHull.Shape.of(structure, new Vec3((even[0] ? 0.5 : 0) - structure.getWidth() / 2.0, 0, (even[1] ? -0.5 : 0) - structure.getDepth() / 2.0));
+		}
+		return hullShape == null ? null : new GummiHull(hullShape, getPosition(partialTick), getViewYRot(partialTick), getViewXRot(partialTick), getRoll(partialTick), getRollPivot());
 	}
 
 	@Override
@@ -996,6 +1038,9 @@ public class GummiShipEntity extends KKVehicleEntity implements IEntityWithCompl
 		// Nobody at the controls: both sides forget the throttle, so a new pilot starts from a clean state
 		if (getControllingPassenger() == null) {
 			setPilotThrusting(false);
+			// Only as precise as it is sent to the clients, or its blocks would not be in the same place for those walking on it
+			setYRot(Mth.floor(getYRot() * 256F / 360F + 0.001F) * 360F / 256F);
+			setXRot(Mth.approach(getXRot(), 0F, pitchTurnRate));
 		}
 		if (rollTicks > 0 && --rollTicks == 0) {
 			rollDir = 0;

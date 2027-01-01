@@ -17,8 +17,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import online.kingdomkeys.kingdomkeys.block.ModBlocks;
+import online.kingdomkeys.kingdomkeys.world.worldmap.GummiRoutes;
+import online.kingdomkeys.kingdomkeys.world.worldmap.GummiWorld;
+import online.kingdomkeys.kingdomkeys.world.worldmap.GummiWorldLoader;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class WorldMapChunkGenerator extends ChunkGenerator {
@@ -87,6 +92,10 @@ public class WorldMapChunkGenerator extends ChunkGenerator {
 	}
 
 	private void placeRock(WorldGenLevel level, RandomSource random, BlockPos centre, int radius) {
+		Collection<GummiWorld> worlds = GummiWorldLoader.all().values();
+		if (GummiRoutes.tubes(worlds, Set.copyOf(worlds)).stream().anyMatch(tube -> tube.contains(centre.getCenter(), radius + 4))) {
+			return;
+		}
 		BlockState meteor = ModBlocks.gummiMeteor.get().defaultBlockState();
 		BlockState basalt = Blocks.BASALT.defaultBlockState();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

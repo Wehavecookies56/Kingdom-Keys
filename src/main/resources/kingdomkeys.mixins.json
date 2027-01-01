@@ -5,10 +5,12 @@
   "refmap": "kingdomkeys.refmap.json",
   "plugin": "online.kingdomkeys.kingdomkeys.mixin.KKMixinPlugin",
   "mixins": [
+    "EntityGetterMixin",
     "ItemStackMixin",
     "LevelChunkMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "ProjectileUtilMixin",
     "ServerGamePacketListenerImplMixin",
     "TellMeTheErrorMixin",
     "jer.NeoForgePlatformHelperMixin"
@@ -20,6 +22,7 @@
     "client.ChatComponentMixin",
     "client.ClientLevelMixin",
     "client.CreativeScreenMixin",
+    "client.EntityRenderDispatcherMixin",
     "client.FluidSpriteCacheMixin",
     "client.HumanoidArmorLayerFadeMixin",
     "client.InventoryScreenMixin",

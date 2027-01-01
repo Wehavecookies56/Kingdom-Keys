@@ -96,8 +96,9 @@ public class GummiShotEntity extends ThrowableProjectile{
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        // Enemy fire is stopped by the hull, never by those riding inside, nor by other enemies
-        if (enemyFire && (target instanceof GummiEnemyEntity || target.getVehicle() instanceof GummiShipEntity)) {
+        // Shots are stopped by the hull, never by those riding inside, by other enemies nor by the ship they come out of
+        if (target.getVehicle() instanceof GummiShipEntity || enemyFire && target instanceof GummiEnemyEntity
+                || getOwner() != null && getOwner().getVehicle() == target) {
             return false;
         }
         return super.canHitEntity(target);

@@ -1,12 +1,13 @@
 package online.kingdomkeys.kingdomkeys.client;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
@@ -14,9 +15,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -59,12 +59,14 @@ public class GummiShipClientEffects {
 	private static final ResourceLocation SIGHT = KingdomKeys.rl("textures/gui/gummi_sight.png");
 	private static final ResourceLocation SIGHT_LOCKED = KingdomKeys.rl("textures/gui/gummi_sight_locked.png");
 
-	private static final double CRASH_SPEED = 0.4, RING_PUSH = 3, RING_TOP_SPEED = 4;
+	private static final double CRASH_SPEED = 0.4, TUBE_SPEED = 4, TUBE_ACCELERATION = 0.5, TUBE_PULL = 0.025;
+	private static final int TUBE_VIEW = 320, TUBE_STEP = 5, TUBE_SIDES = 24, TUBE_MOUTH = 15;
+	private static final ResourceLocation TUBE = KingdomKeys.rl("textures/environment/gummi_tube.png");
 
 	private static final Map<Integer, GummiEngineSoundInstance> ENGINES = new HashMap<>();
-	private static List<GummiRoutes.Ring> rings = List.of();
-	private static int ringBoost, crashCooldown, lastBoostCooldown;
-	private static float kick, oldKick;
+	private static List<GummiRoutes.Tube> tubes = List.of();
+	private static int tubeBoost, tubeWay = 1, crashCooldown, lastBoostCooldown;
+	private static float kick, oldKick, tubeFlow;
 	private static Vec3 lastMotion = Vec3.ZERO;
 
 	@SubscribeEvent
@@ -72,7 +74,7 @@ public class GummiShipClientEffects {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) {
 			ENGINES.clear();
-			rings = List.of();
+			tubes = List.of();
 			kick = oldKick = 0;
 			return;
 		}
@@ -92,13 +94,14 @@ public class GummiShipClientEffects {
 		LocalPlayer player = mc.player;
 		boolean inSpace = mc.level.dimension().equals(ModDimensions.OCEAN_BETWEEN);
 		if (inSpace && player.tickCount % 20 == 0) {
-			refreshRings(player);
+			refreshTubes(player);
 		} else if (!inSpace) {
-			rings = List.of();
+			tubes = List.of();
 		}
 
-		if (ringBoost > 0)
-			ringBoost--;
+		tubeFlow -= tubeWay * 0.01F;
+		if (tubeBoost > 0)
+			tubeBoost--;
 		if (crashCooldown > 0)
 			crashCooldown--;
 
@@ -117,8 +120,7 @@ public class GummiShipClientEffects {
 			return;
 		}
 
-		Vec3 previous = new Vec3(ship.xo, ship.yo, ship.zo);
-		Vec3 motion = ship.position().subtract(previous);
+		Vec3 motion = ship.position().subtract(ship.xo, ship.yo, ship.zo);
 		if (inSpace) {
 			if (crashCooldown == 0 && (ship.horizontalCollision || ship.verticalCollision) && lastMotion.length() > CRASH_SPEED) {
 				float speed = (float) lastMotion.length();
@@ -126,14 +128,14 @@ public class GummiShipClientEffects {
 				PacketHandler.sendToServer(new CSGummiCrashPacket(ship.getId(), speed));
 				crashCooldown = 15;
 			}
-			crossRings(ship, previous, motion);
+			followTube(player, ship, motion);
 		}
 		lastMotion = motion;
 	}
 
-	/** Whether the player's own ship is being propelled, by the boost key or by a ring */
+	/** Whether the player's own ship is being propelled, by the boost key or by a tube */
 	public static boolean isBoosting() {
-		return ClientEvents.gummiBoostTicks > 0 || ringBoost > 0;
+		return ClientEvents.gummiBoostTicks > 0 || tubeBoost > 0;
 	}
 
 	// Entity.playSound does nothing on the client, so it goes through the sound manager
@@ -141,73 +143,113 @@ public class GummiShipClientEffects {
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.gummiBoost.get(), 1F, 0.9F));
 	}
 
-	private static void refreshRings(LocalPlayer player) {
+	private static void refreshTubes(LocalPlayer player) {
 		PlayerData data = PlayerData.get(player);
 		if (data == null) {
 			return;
 		}
 		Collection<GummiWorld> worlds = GummiWorldLoader.all().values();
-		rings = GummiRoutes.rings(worlds, worlds.stream().filter(data::knowsWorld).collect(Collectors.toSet()));
+		tubes = GummiRoutes.tubes(worlds, worlds.stream().filter(data::knowsWorld).collect(Collectors.toSet()));
 	}
 
-	private static void crossRings(GummiShipEntity ship, Vec3 previous, Vec3 motion) {
-		if (motion.lengthSqr() < 0.01) {
+	private static void followTube(LocalPlayer player, GummiShipEntity ship, Vec3 motion) {
+		// Going backwards is the way to stop, and a crash lets go of the ship for a moment
+		if (ship.inputBackward || crashCooldown > 0) {
 			return;
 		}
-		for (GummiRoutes.Ring ring : rings) {
-			double before = previous.subtract(ring.pos()).dot(ring.direction());
-			double after = ship.position().subtract(ring.pos()).dot(ring.direction());
-			if (before * after > 0 || before == after) {
-				continue;
-			}
-			Vec3 crossing = previous.add(motion.scale(before / (before - after)));
-			if (crossing.distanceTo(ring.pos()) <= GummiRoutes.RADIUS) {
-				// Pushes whichever way the ship is going along the route
-				Vec3 way = ring.direction().scale(after > before ? 1 : -1);
-				// Capped, so a row of rings doesn't keep piling speed up
-				Vec3 push = way.scale(Mth.clamp(RING_TOP_SPEED - motion.dot(way), 0, RING_PUSH));
-				ship.push(push.x, 0, push.z);
-				ship.boostVertically(push.y);
-				playBoost();
-				ringBoost = 20;
+		Vec3 pos = ship.getBoundingBox().getCenter();
+		for (GummiRoutes.Tube tube : tubes) {
+			if (tube.contains(pos, 0)) {
+				double along = tube.nearest(pos);
+				Vec3 way = tube.way(along);
+				// Whichever way the ship is looking along the tube
+				tubeWay = ship.getLookAngle().dot(way) < 0 ? -1 : 1;
+				double speed = Math.max(0, motion.dot(way) * tubeWay);
+				// Getting ahead of the chunks would throw the player off the ship
+				boolean loaded = ship.level().isLoaded(BlockPos.containing(pos.add(way.scale(tubeWay * 24))));
+				speed = loaded ? Math.min(TUBE_SPEED, speed + TUBE_ACCELERATION) : speed * 0.7;
+				// Moving sideways is the way out
+				boolean leaving = ship.inputLeft || ship.inputRight || ship.inputUp || ship.inputDown;
+				ship.carry(way.scale(tubeWay), speed, leaving ? Vec3.ZERO : tube.centre(along).subtract(pos).scale(TUBE_PULL));
+				// The view turns with the bends, and the ship follows it
+				Vec3 next = tube.way(along + speed * tubeWay);
+				player.setYRot(player.getYRot() + (float) Math.asin(way.z * next.x - way.x * next.z) * -Mth.RAD_TO_DEG);
+				if (tubeBoost == 0) {
+					playBoost();
+				}
+				tubeBoost = 10;
 				return;
 			}
 		}
 	}
 
 	@SubscribeEvent
-	public static void renderRings(RenderLevelStageEvent event) {
-		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || rings.isEmpty()) {
+	public static void renderTubes(RenderLevelStageEvent event) {
+		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || tubes.isEmpty()) {
 			return;
 		}
-		Minecraft mc = Minecraft.getInstance();
 		Vec3 camera = event.getCamera().getPosition();
-		MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-		VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
 		Matrix4f m = event.getPoseStack().last().pose();
-		float time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+		float flow = tubeFlow - tubeWay * 0.01F * event.getPartialTick().getGameTimeDeltaPartialTick(false);
+		BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
-		for (GummiRoutes.Ring ring : rings) {
-			Vec3 centre = ring.pos().subtract(camera);
-			if (centre.lengthSqr() > 200 * 200) {
-				continue;
-			}
-			Vec3 side = ring.direction().cross(Math.abs(ring.direction().y) < 0.99 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize();
-			Vec3 up = ring.direction().cross(side).normalize();
-			int segments = 32;
-			for (int i = 0; i < segments; i++) {
-				float a = Mth.TWO_PI * i / segments, b = Mth.TWO_PI * (i + 1) / segments;
-				int alpha = (int) (110 + 90 * Mth.sin(a * 3 + time * 0.2F));
-				Vec3 da = side.scale(Mth.cos(a)).add(up.scale(Mth.sin(a)));
-				Vec3 db = side.scale(Mth.cos(b)).add(up.scale(Mth.sin(b)));
-				Vec3[] q = {centre.add(da.scale(GummiRoutes.RADIUS)), centre.add(db.scale(GummiRoutes.RADIUS)), centre.add(db.scale(GummiRoutes.RADIUS + 0.6)), centre.add(da.scale(GummiRoutes.RADIUS + 0.6))};
-				// Both windings, so the ring shows from either side
-				for (int v : new int[]{0, 1, 2, 3, 3, 2, 1, 0}) {
-					consumer.addVertex(m, (float) q[v].x, (float) q[v].y, (float) q[v].z).setColor(90, 210, 255, alpha);
+		for (GummiRoutes.Tube tube : tubes) {
+			double nearest = tube.nearest(camera);
+			// Not as bright from inside, to see where it goes
+			float glow = tube.contains(camera, 0) ? 0.5F : 1F;
+			int last = Mth.ceil(Math.min(tube.length() + TUBE_MOUTH, nearest + TUBE_VIEW) / TUBE_STEP);
+			Vec3[] before = null;
+			float[] lightBefore = null;
+			for (int step = Mth.floor(Math.max(-TUBE_MOUTH, nearest - TUBE_VIEW) / TUBE_STEP); step <= last; step++) {
+				double along = step * TUBE_STEP;
+				Vec3 centre = tube.centre(along).subtract(camera), way = tube.way(along);
+				Vec3 side = way.cross(Math.abs(way.y) < 0.99 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize(), up = side.cross(way);
+				// Both ends open up like a trumpet, fading out
+				double mouth = Mth.clamp((TUBE_MOUTH - Math.min(along, tube.length() - along)) / (TUBE_MOUTH * 2.0), 0, 1);
+				double radius = GummiRoutes.RADIUS * (1 + 1.5 * mouth * mouth);
+				double strength = glow * (1 - mouth * mouth * mouth) * Math.max(0, 1 - centre.length() / TUBE_VIEW);
+				Vec3[] points = new Vec3[TUBE_SIDES + 1];
+				float[] light = new float[TUBE_SIDES + 1];
+				for (int i = 0; i <= TUBE_SIDES; i++) {
+					float angle = Mth.TWO_PI * i / TUBE_SIDES;
+					Vec3 out = side.scale(Mth.cos(angle)).add(up.scale(Mth.sin(angle)));
+					points[i] = centre.add(out.scale(radius));
+					// Brighter at its edges, where there is more of it to look through
+					light[i] = (float) (strength * (1 - 0.6 * Math.abs(out.dot(points[i].normalize()))));
 				}
+				if (before != null) {
+					// Two layers at different speeds, the second one mirrored
+					for (int layer = 0; layer < 2; layer++) {
+						for (int i = 0; i < TUBE_SIDES; i++) {
+							for (int[] corner : new int[][]{{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
+								int around = i + corner[1];
+								Vec3 v = corner[0] == 0 ? before[around] : points[around];
+								float u = (float) around / TUBE_SIDES, length = (step - 1 + corner[0]) * TUBE_STEP / 80F;
+								buffer.addVertex(m, (float) v.x, (float) v.y, (float) v.z).setUv(layer == 0 ? u : 0.4F - u, layer == 0 ? length + flow : length * 0.7F + flow * 1.8F)
+										.setColor(1F, 1F, 1F, corner[0] == 0 ? lightBefore[around] : light[around]);
+							}
+						}
+					}
+				}
+				before = points;
+				lightBefore = light;
 			}
 		}
-		buffers.endBatch(RenderType.lightning());
+		MeshData mesh = buffer.build();
+		if (mesh == null) {
+			return;
+		}
+		RenderSystem.disableCull();
+		RenderSystem.depthMask(false);
+		RenderSystem.enableBlend();
+		RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+		RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+		RenderSystem.setShaderTexture(0, TUBE);
+		BufferUploader.drawWithShader(mesh);
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.disableBlend();
+		RenderSystem.depthMask(true);
+		RenderSystem.enableCull();
 	}
 
 	/** How far up the camera has to go for the line to the sight to pass over the whole ship */

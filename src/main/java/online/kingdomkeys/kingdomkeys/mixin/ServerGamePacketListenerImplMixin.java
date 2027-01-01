@@ -1,9 +1,13 @@
 package online.kingdomkeys.kingdomkeys.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import online.kingdomkeys.kingdomkeys.entity.GummiHull;
 import online.kingdomkeys.kingdomkeys.world.StruggleHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,6 +26,12 @@ public class ServerGamePacketListenerImplMixin {
         } else {
             return original;
         }
+    }
+
+    // Turned gummi ships can be clicked out of their bounding box
+    @ModifyExpressionValue(method = "handleInteract", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
+    private AABB kk$reachTurnedShips(AABB box, @Local Entity entity) {
+        return GummiHull.of(entity, 1F) == null ? box : box.inflate(box.getXsize() / 2);
     }
 
     /** Blocks switching hotbar slots (number keys or mouse wheel both funnel through this same packet)

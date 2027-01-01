@@ -32,6 +32,8 @@ import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 import online.kingdomkeys.kingdomkeys.world.worldmap.GummiEnemyDesigns;
 
+import javax.annotation.Nullable;
+
 /** Heartless craft of the Ocean Between: circles the nearest piloted gummi ship and shoots at it */
 public class GummiEnemyEntity extends FlyingMob implements Enemy {
 	private static final double SIGHT = 96, ORBIT = 18, SPEED = 0.45;
@@ -43,6 +45,7 @@ public class GummiEnemyEntity extends FlyingMob implements Enemy {
 	private int fireCooldown = 40, lonelyTicks;
 	private float shotDamage;
 	private GummiStructure structure;
+	private GummiHull.Shape hullShape;
 	// Middle of the blocks actually placed, and how much room they take up
 	private Vec3 centre = Vec3.ZERO;
 	private float width = 2.4F, height = 1.4F, length = 2.4F;
@@ -97,11 +100,29 @@ public class GummiEnemyEntity extends FlyingMob implements Enemy {
 		width = bounds[1] - bounds[0] + 1;
 		height = bounds[3] - bounds[2] + 1;
 		length = bounds[5] - bounds[4] + 1;
+		hullShape = GummiHull.Shape.of(structure, centre.reverse());
+	}
+
+	@Nullable
+	public GummiHull getHull(float partialTick) {
+		return hullShape == null ? null : new GummiHull(hullShape, getPosition(partialTick), Mth.rotLerp(partialTick, yRotO, getYRot()), 0, 0, Vec3.ZERO);
+	}
+
+	/** Where to shoot at it, as its middle may be empty */
+	public Vec3 getCore(float partialTick) {
+		GummiHull hull = getHull(partialTick);
+		return hull == null ? getPosition(partialTick).add(0, getBbHeight() / 2, 0) : hull.core();
 	}
 
 	@Override
 	protected EntityDimensions getDefaultDimensions(Pose pose) {
 		return EntityDimensions.scalable(Math.max(width, length), height);
+	}
+
+	@Override
+	public void onAddedToLevel() {
+		super.onAddedToLevel();
+		GummiHull.load(this);
 	}
 
 	public GummiStructure getStructure() {
@@ -159,7 +180,7 @@ public class GummiEnemyEntity extends FlyingMob implements Enemy {
 
 		if (--fireCooldown <= 0 && toShip.length() < 40 + length) {
 			fireCooldown = 40 + random.nextInt(30);
-			shootAt(target);
+			shootAt(ship.getHull(1F).core());
 		}
 	}
 
