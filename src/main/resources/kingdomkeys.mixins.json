@@ -36,7 +36,6 @@
     "client.SoundBufferLibraryMixin",
     "client.SoundOptionsScreenMixin",
     "epicfight.ControlEngineMixin",
-    "epicfight.EpicFightScaleMixin",
     "epicfight.FirstPersonRendererMixin",
     "epicfight.PHumanoidRendererMixin",
     "epicfight.RenderEngineEventsMixin",
