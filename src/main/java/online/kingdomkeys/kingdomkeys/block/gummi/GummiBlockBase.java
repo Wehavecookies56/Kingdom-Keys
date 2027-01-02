@@ -323,7 +323,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     }
 
     @Nullable
-    private VoxelShape customShape(BlockState state) {
+    protected VoxelShape customShape(BlockState state) {
         Map<Corner, Map<Half, VoxelShape>> byCorner = CORNER_SHAPES.get(shape);
 
         if (byCorner != null && state.hasProperty(CORNER) && state.hasProperty(HALF)) {
@@ -351,7 +351,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     }
 
     /** Matches the x rotation the generated blockstate gives each quarter */
-    private static int xRotation(Quarter quarter) {
+    protected static int xRotation(Quarter quarter) {
         return switch (quarter) {
             case BOTTOM -> 0;
             case RIGHT -> 90;
@@ -361,7 +361,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
     }
 
     /** Matches the y rotation the generated blockstate gives each facing */
-    private static int yRotation(Direction facing) {
+    protected static int yRotation(Direction facing) {
         return switch (facing) {
             case NORTH -> 90;
             case EAST -> 180;
@@ -370,7 +370,7 @@ public class GummiBlockBase extends BaseBlock implements ICreativeTab {
         };
     }
 
-    private static VoxelShape buildRotated(List<double[]> boxes, int xRot, int yRot) {
+    protected static VoxelShape buildRotated(List<double[]> boxes, int xRot, int yRot) {
         VoxelShape shape = Shapes.empty();
 
         for (double[] box : boxes) {

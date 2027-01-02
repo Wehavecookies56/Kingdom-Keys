@@ -1,5 +1,6 @@
 package online.kingdomkeys.kingdomkeys.entity;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.MapMaker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,17 +11,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import online.kingdomkeys.kingdomkeys.lib.GummiStructure;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.DoubleStream;
 
 /** The blocks of a gummi ship where they are seen, for what has to hit them and not the empty space of its bounding box */
 public record GummiHull(Shape shape, Vec3 pos, float yaw, float pitch, float roll, Vec3 pivot) {
@@ -34,8 +39,8 @@ public record GummiHull(Shape shape, Vec3 pos, float yaw, float pitch, float rol
 	// By identity, as the client and the server have the same ids
 	private static final Set<Entity> LOADED = Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
 
-	/** The ship before turning it, with the targets being what shots have to hit. The core is the middle of its most central block */
-	public record Shape(List<AABB> boxes, List<AABB> targets, AABB bounds, Vec3 core) {
+	/** The ship before turning it, with the targets being what shots have to hit. The core is the middle of its most central block, and the outline both ends of each line */
+	public record Shape(List<AABB> boxes, List<AABB> targets, AABB bounds, Vec3 core, Supplier<List<Vec3>> outline) {
 
 		/** Null without blocks. The corner is where the block 0 0 0 is drawn */
 		@Nullable
@@ -56,7 +61,38 @@ public record GummiHull(Shape shape, Vec3 pos, float yaw, float pitch, float rol
 				return null;
 			}
 			AABB bounds = boxes.stream().reduce(AABB::minmax).get().inflate(MARGIN);
-			return new Shape(boxes, boxes.stream().map(box -> box.inflate(MARGIN)).toList(), bounds, boxes.stream().map(AABB::getCenter).min(Comparator.comparingDouble(bounds.getCenter()::distanceToSqr)).get());
+			return new Shape(boxes, boxes.stream().map(box -> box.inflate(MARGIN)).toList(), bounds, boxes.stream().map(AABB::getCenter).min(Comparator.comparingDouble(bounds.getCenter()::distanceToSqr)).get(), Suppliers.memoize(() -> outline(boxes)));
+		}
+
+		/** The edges left after joining all the blocks, with a grid that has a line wherever a box starts or ends */
+		private static List<Vec3> outline(List<AABB> boxes) {
+			double[] x = lines(boxes, Direction.Axis.X), y = lines(boxes, Direction.Axis.Y), z = lines(boxes, Direction.Axis.Z);
+			BitSetDiscreteVoxelShape grid = new BitSetDiscreteVoxelShape(x.length - 1, y.length - 1, z.length - 1);
+			for (AABB box : boxes) {
+				for (int i = line(x, box.minX); i < line(x, box.maxX); i++) {
+					for (int j = line(y, box.minY); j < line(y, box.maxY); j++) {
+						for (int k = line(z, box.minZ); k < line(z, box.maxZ); k++) {
+							grid.fill(i, j, k);
+						}
+					}
+				}
+			}
+			List<Vec3> outline = new ArrayList<>();
+			grid.forAllEdges((x1, y1, z1, x2, y2, z2) -> Collections.addAll(outline, new Vec3(x[x1], y[y1], z[z1]), new Vec3(x[x2], y[y2], z[z2])), true);
+			return outline;
+		}
+
+		private static double[] lines(List<AABB> boxes, Direction.Axis axis) {
+			return boxes.stream().flatMapToDouble(box -> DoubleStream.of(round(box.min(axis)), round(box.max(axis)))).distinct().sorted().toArray();
+		}
+
+		private static int line(double[] lines, double at) {
+			return Arrays.binarySearch(lines, round(at));
+		}
+
+		// Turned blocks are not exact, and would leave lines between them
+		private static double round(double at) {
+			return Math.round(at * 1024) / 1024.0;
 		}
 	}
 
